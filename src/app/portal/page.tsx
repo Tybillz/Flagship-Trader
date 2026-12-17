@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase/client";
 interface LicenseRow {
   id: string;
   license_key: string;
-  license_type: string;
+  access_type: string;
   status: string;
   bound_account_number: string | null;
   expires_at: string | null;
@@ -253,7 +253,7 @@ export default function PortalPage() {
                       {lic.license_key}
                     </p>
                     <p className="text-xs text-slate-500">
-                      Type: {lic.license_type}
+                      Type: {lic.access_type}
                     </p>
                     <p className="mt-0.5 font-mono text-xs text-slate-600">
                       Bound Account: {lic.bound_account_number ?? "Unbound"}

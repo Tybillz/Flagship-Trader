@@ -56,7 +56,7 @@ export async function POST(req: Request) {
             license_key: generateLicenseKey(),
             product_id: productId,
             user_id: userId,
-            license_type: licenseType,
+            access_type: licenseType,
             status: "active",
             expires_at: expiresAt,
             payment_reference: reference,
@@ -67,12 +67,7 @@ export async function POST(req: Request) {
         if (error) {
           console.error("License upsert error:", error);
           return NextResponse.json(
-            {
-              error: "Failed to provision license.",
-              details: error.message,
-              code: error.code,
-              hint: error.hint,
-            },
+            { error: "Failed to provision license." },
             { status: 500 }
           );
         }
