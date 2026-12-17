@@ -40,8 +40,11 @@ export async function POST(req: Request) {
       const metadata = event.data?.metadata ?? {};
       const productId = metadata.product_id;
       const userId = metadata.user_id ?? null;
+      const rawType = String(metadata.license_type ?? "").trim().toUpperCase();
       const licenseType =
-        metadata.license_type === "RENT" ? "RENT" : "PURCHASE";
+        rawType === "RENT" || rawType === "RENTAL" || rawType === "MONTHLY"
+          ? "RENT"
+          : "PURCHASE";
       const reference = event.data?.reference ?? null;
       const amountPaidNgn = Math.round(Number(event.data?.amount ?? 0) / 100);
 
@@ -58,7 +61,7 @@ export async function POST(req: Request) {
             product_id: productId,
             user_id: userId,
             access_type: licenseType,
-            status: "active",
+            status: "ACTIVE",
             expires_at: expiresAt,
             paystack_reference: reference,
             amount_paid_ngn: amountPaidNgn,
