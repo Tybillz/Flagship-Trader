@@ -42,18 +42,22 @@ export async function POST(req: Request) {
     }
 
     const isRent = licenseType === "RENT";
-    const unitAmount =
+    const rawAmount =
       currency === "USD"
         ? isRent
-          ? Number(product.usd_monthly ?? product.usdMonthly ?? 0)
-          : Number(product.usd_lifetime ?? product.usdLifetime ?? 0)
+          ? (product.rent_monthly_usd ?? product.usd_monthly ?? product.usdMonthly)
+          : (product.buy_price_usd ?? product.usd_lifetime ?? product.usdLifetime)
         : isRent
-          ? Number(product.ngn_monthly ?? product.ngnMonthly ?? 0)
-          : Number(product.ngn_lifetime ?? product.ngnLifetime ?? 0);
+          ? (product.rent_monthly_ngn ?? product.ngn_monthly ?? product.ngnMonthly)
+          : (product.buy_price_ngn ?? product.ngn_lifetime ?? product.ngnLifetime);
 
-    if (!unitAmount || unitAmount <= 0) {
+    const unitAmount = Number(rawAmount);
+
+    if (!Number.isFinite(unitAmount) || unitAmount <= 0) {
       return NextResponse.json(
-        { error: "Invalid product pricing." },
+        {
+          error: `Missing or invalid ${currency} ${isRent ? "monthly rent" : "lifetime purchase"} price for this product.`,
+        },
         { status: 400 }
       );
     }

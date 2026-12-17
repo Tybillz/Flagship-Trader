@@ -31,19 +31,26 @@ export default function ProductsPage() {
 
       if (dbProducts && dbProducts.length > 0) {
         setProducts(
-          dbProducts.map((p) => ({
-            id: p.id,
-            name: p.name,
-            category: p.category ?? "Expert Advisor",
-            platform: p.platform ?? "MT5",
-            winRate: p.win_rate ?? "72.0%",
-            maxDD: p.max_dd ?? "4.5%",
-            usdLifetime: Number(p.usd_lifetime ?? 450),
-            usdMonthly: Number(p.usd_monthly ?? 85),
-            ngnLifetime: Number(p.ngn_lifetime ?? 720000),
-            ngnMonthly: Number(p.ngn_monthly ?? 136000),
-            summary: p.summary ?? "",
-          }))
+          dbProducts.map((p) => {
+            const rawWin = p.win_rate != null ? String(p.win_rate) : "72.0";
+            const winRate = rawWin.endsWith("%") ? rawWin : `${rawWin}%`;
+            const rawDd = p.max_dd != null ? String(p.max_dd) : "4.5";
+            const maxDD = rawDd.endsWith("%") ? rawDd : `${rawDd}%`;
+
+            return {
+              id: p.id,
+              name: p.title ?? p.name ?? "Untitled Product",
+              category: p.category ?? "Expert Advisor",
+              platform: p.platform ?? "MT5",
+              winRate,
+              maxDD,
+              usdLifetime: Number(p.buy_price_usd ?? p.usd_lifetime ?? 450),
+              usdMonthly: Number(p.rent_monthly_usd ?? p.usd_monthly ?? 85),
+              ngnLifetime: Number(p.buy_price_ngn ?? p.ngn_lifetime ?? 720000),
+              ngnMonthly: Number(p.rent_monthly_ngn ?? p.ngn_monthly ?? 136000),
+              summary: p.description ?? p.summary ?? "",
+            };
+          })
         );
       }
     }
