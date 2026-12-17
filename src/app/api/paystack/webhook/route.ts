@@ -43,8 +43,9 @@ export async function POST(req: Request) {
       const licenseType =
         metadata.license_type === "RENT" ? "RENT" : "PURCHASE";
       const reference = event.data?.reference ?? null;
+      const amountPaidNgn = Math.round(Number(event.data?.amount ?? 0) / 100);
 
-      if (productId) {
+      if (productId && reference) {
         const supabaseAdmin = getSupabaseAdmin();
         const expiresAt =
           licenseType === "RENT"
@@ -59,15 +60,21 @@ export async function POST(req: Request) {
             access_type: licenseType,
             status: "active",
             expires_at: expiresAt,
-            payment_reference: reference,
+            paystack_reference: reference,
+            amount_paid_ngn: amountPaidNgn,
           },
-          { onConflict: "payment_reference" }
+          { onConflict: "paystack_reference" }
         );
 
         if (error) {
           console.error("License upsert error:", error);
           return NextResponse.json(
-            { error: "Failed to provision license." },
+            {
+              error: "Failed to provision license.",
+              details: error.message,
+              code: error.code,
+              hint: error.hint,
+            },
             { status: 500 }
           );
         }
