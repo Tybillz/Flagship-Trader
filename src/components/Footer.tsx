@@ -1,0 +1,81 @@
+import Link from "next/link";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-[#E5E7EB] bg-[#FAFAFA]">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-4">
+          <div className="md:col-span-2">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded border border-[#D4AF37]/50 bg-white font-mono text-xs font-bold text-[#B8860B]">
+                FT
+              </span>
+              <span className="text-sm font-semibold text-slate-900">
+                Flagshiptrader
+              </span>
+            </div>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+              Institutional-grade algorithmic copytrading, custom MT4/MT5
+              engineering, and High-Water Mark 70/30 profit alignment with
+              direct-broker capital isolation.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+              Platform
+            </h3>
+            <ul className="mt-3 space-y-2 text-sm text-slate-600">
+              <li>
+                <Link href="/strategies" className="hover:text-[#B8860B]">
+                  Copytrading Strategies
+                </Link>
+              </li>
+              <li>
+                <Link href="/products" className="hover:text-[#B8860B]">
+                  EAs &amp; Indicators
+                </Link>
+              </li>
+              <li>
+                <Link href="/automation-lab" className="hover:text-[#B8860B]">
+                  Automation Lab
+                </Link>
+              </li>
+              <li>
+                <Link href="/portal" className="hover:text-[#B8860B]">
+                  Client Portal
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+              Structure
+            </h3>
+            <ul className="mt-3 space-y-2 text-sm text-slate-600">
+              <li>
+                <Link href="/how-it-works" className="hover:text-[#B8860B]">
+                  Capital Isolation
+                </Link>
+              </li>
+              <li>
+                <Link href="/pricing" className="hover:text-[#B8860B]">
+                  70/30 High-Water Mark
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[#E5E7EB] pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
+          <p>© 2026 Flagshiptrader. All rights reserved.</p>
+          <p>
+            Trading leveraged derivatives involves risk. Past performance does
+            not guarantee future results.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

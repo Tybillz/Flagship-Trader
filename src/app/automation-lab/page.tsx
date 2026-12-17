@@ -1,0 +1,214 @@
+"use client";
+
+import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+import { AUTOMATION_TIERS } from "@/lib/data";
+
+const WORKFLOW_STEPS = [
+  {
+    step: "01",
+    title: "Strategy Specification",
+    desc: "Submit your entry, exit, risk, and session rules.",
+  },
+  {
+    step: "02",
+    title: "Quantitative Architecture",
+    desc: "We map edge-cases, spread guards, and drawdown locks.",
+  },
+  {
+    step: "03",
+    title: "MQL4 / MQL5 Engineering",
+    desc: "Clean, low-latency code compiled and stress-tested.",
+  },
+  {
+    step: "04",
+    title: "Delivery & License Binding",
+    desc: "Receive your compiled binary, guide, and portal license.",
+  },
+];
+
+export default function AutomationLabPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [tier, setTier] = useState("Level 2");
+  const [platform, setPlatform] = useState("MT5");
+  const [rules, setRules] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="max-w-2xl">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+          Custom Bot Engineering
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+          Automation Lab
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">
+          Turn your discretionary trading rules into a disciplined, automated
+          MT4/MT5 Expert Advisor or custom indicator.
+        </p>
+      </div>
+
+      {/* 4-Step Workflow */}
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {WORKFLOW_STEPS.map((w) => (
+          <div
+            key={w.step}
+            className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-5"
+          >
+            <span className="font-mono text-xs font-semibold text-[#B8860B]">
+              STEP {w.step}
+            </span>
+            <h2 className="mt-2 text-base font-semibold text-slate-900">
+              {w.title}
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">{w.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Tiers */}
+      <div className="mt-14 grid gap-6 lg:grid-cols-3">
+        {AUTOMATION_TIERS.map((t) => (
+          <div
+            key={t.level}
+            className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-semibold text-[#B8860B]">
+                  {t.level}
+                </span>
+                <span className="text-xs text-slate-500">{t.turnaround}</span>
+              </div>
+              <h3 className="mt-2 text-lg font-semibold text-slate-900">
+                {t.name}
+              </h3>
+              <p className="mt-2 font-mono text-2xl font-semibold text-slate-900">
+                {t.price}
+              </p>
+              <ul className="mt-4 space-y-2 text-sm text-slate-600">
+                {t.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF37]" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Intake Form */}
+      <div className="mt-14 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-8">
+        <h2 className="text-xl font-semibold text-slate-900">
+          Submit Custom Bot Specification
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Share your strategy parameters and our engineering desk will respond
+          with a build scope.
+        </p>
+
+        {submitted ? (
+          <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+            <div className="flex items-center gap-2 font-semibold">
+              <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+              Specification Received
+            </div>
+            <p className="mt-1">
+              Thank you, {name}. Your {tier} ({platform}) request has been
+              logged and can be tracked in your Client Portal.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-slate-700">
+                Full Name
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700">
+                Email Address
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@domain.com"
+                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700">
+                Engineering Tier
+              </label>
+              <select
+                value={tier}
+                onChange={(e) => setTier(e.target.value)}
+                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
+              >
+                <option value="Level 1">Level 1 — Indicator &amp; Alert</option>
+                <option value="Level 2">Level 2 — Full Expert Advisor</option>
+                <option value="Level 3">
+                  Level 3 — Institutional Multi-Asset
+                </option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700">
+                Target Platform
+              </label>
+              <select
+                value={platform}
+                onChange={(e) => setPlatform(e.target.value)}
+                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
+              >
+                <option value="MT5">MetaTrader 5 (MT5)</option>
+                <option value="MT4">MetaTrader 4 (MT4)</option>
+                <option value="MT4 & MT5">Both MT4 &amp; MT5</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-slate-700">
+                Strategy Rules &amp; Risk Parameters
+              </label>
+              <textarea
+                rows={4}
+                required
+                value={rules}
+                onChange={(e) => setRules(e.target.value)}
+                placeholder="Describe entry triggers, stop loss, take profit, max daily drawdown, and target symbols..."
+                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <button
+                type="submit"
+                className="rounded-md bg-[#B8860B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
+              >
+                Submit Engineering Request
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
