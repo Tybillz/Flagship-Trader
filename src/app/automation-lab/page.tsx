@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { AUTOMATION_TIERS } from "@/lib/data";
+import { supabase } from "@/lib/supabase/client";
 
 const WORKFLOW_STEPS = [
   {
@@ -33,10 +34,31 @@ export default function AutomationLabPage() {
   const [tier, setTier] = useState("Level 2");
   const [platform, setPlatform] = useState("MT5");
   const [rules, setRules] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    const { data: userData } = await supabase.auth.getUser();
+    const { error } = await supabase.from("bot_requests").insert({
+      user_id: userData?.user?.id ?? null,
+      client_name: name,
+      client_email: email,
+      tier,
+      platform,
+      strategy_rules: rules,
+      status: "Pending Review",
+    });
+
+    setSubmitting(false);
+    if (error) {
+      setErrorMsg("Unable to submit request right now. Please try again.");
+      return;
+    }
     setSubmitted(true);
   };
 
@@ -115,6 +137,12 @@ export default function AutomationLabPage() {
           Share your strategy parameters and our engineering desk will respond
           with a build scope.
         </p>
+
+        {errorMsg && (
+          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {errorMsg}
+          </div>
+        )}
 
         {submitted ? (
           <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
@@ -201,9 +229,10 @@ export default function AutomationLabPage() {
             <div className="sm:col-span-2">
               <button
                 type="submit"
-                className="rounded-md bg-[#B8860B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
+                disabled={submitting}
+                className="rounded-md bg-[#B8860B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-60"
               >
-                Submit Engineering Request
+                {submitting ? "Submitting..." : "Submit Engineering Request"}
               </button>
             </div>
           </form>

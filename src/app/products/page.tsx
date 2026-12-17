@@ -1,18 +1,97 @@
 "use client";
 
-import { useState } from "react";
-import { PRODUCTS } from "@/lib/data";
+import { useEffect, useState } from "react";
+import { PRODUCTS, Product } from "@/lib/data";
+import { supabase } from "@/lib/supabase/client";
 
 export default function ProductsPage() {
-  const [currency, setCurrency] = useState<"USD" | "NGN">("USD");
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [currency, setCurrency] = useState<"USD" | "NGN">("NGN");
   const [billing, setBilling] = useState<"lifetime" | "monthly">("lifetime");
-  const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
+  const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
+  const [email, setEmail] = useState("");
+  const [userId, setUserId] = useState<string | undefined>(undefined);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const [{ data: userRes }, { data: dbProducts }] = await Promise.all([
+        supabase.auth.getUser(),
+        supabase.from("products").select("*").eq("is_active", true),
+      ]);
+
+      if (!active) return;
+
+      if (userRes?.user) {
+        setEmail(userRes.user.email ?? "");
+        setUserId(userRes.user.id);
+      }
+
+      if (dbProducts && dbProducts.length > 0) {
+        setProducts(
+          dbProducts.map((p) => ({
+            id: p.id,
+            name: p.name,
+            category: p.category ?? "Expert Advisor",
+            platform: p.platform ?? "MT5",
+            winRate: p.win_rate ?? "72.0%",
+            maxDD: p.max_dd ?? "4.5%",
+            usdLifetime: Number(p.usd_lifetime ?? 450),
+            usdMonthly: Number(p.usd_monthly ?? 85),
+            ngnLifetime: Number(p.ngn_lifetime ?? 720000),
+            ngnMonthly: Number(p.ngn_monthly ?? 136000),
+            summary: p.summary ?? "",
+          }))
+        );
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const formatPrice = (usd: number, ngn: number) => {
-    if (currency === "USD") {
-      return `$${usd.toLocaleString()}`;
-    }
+    if (currency === "USD") return `$${usd.toLocaleString()}`;
     return `₦${ngn.toLocaleString()}`;
+  };
+
+  const startCheckout = async (product: Product, customerEmail: string) => {
+    setErrorMsg(null);
+    setLoadingId(product.id);
+    try {
+      const res = await fetch("/api/paystack/initialize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: product.id,
+          email: customerEmail,
+          userId,
+          licenseType: billing === "lifetime" ? "PURCHASE" : "RENT",
+          currency,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.authorization_url) {
+        setErrorMsg(data.error || "Unable to start checkout.");
+        return;
+      }
+      window.location.href = data.authorization_url;
+    } catch {
+      setErrorMsg("Network error while initializing checkout.");
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
+  const handleActionClick = (product: Product) => {
+    if (email) {
+      startCheckout(product, email);
+    } else {
+      setCheckoutProduct(product);
+    }
   };
 
   return (
@@ -76,8 +155,14 @@ export default function ProductsPage() {
         </div>
       </div>
 
+      {errorMsg && (
+        <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {errorMsg}
+        </div>
+      )}
+
       <div className="mt-10 grid gap-6 md:grid-cols-2">
-        {PRODUCTS.map((product) => {
+        {products.map((product) => {
           const price =
             billing === "lifetime"
               ? formatPrice(product.usdLifetime, product.ngnLifetime)
@@ -136,10 +221,15 @@ export default function ProductsPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSelectedProduct(product.name)}
-                  className="rounded-md bg-[#B8860B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09]"
+                  disabled={loadingId === product.id}
+                  onClick={() => handleActionClick(product)}
+                  className="rounded-md bg-[#B8860B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09] disabled:opacity-60"
                 >
-                  {billing === "lifetime" ? "Purchase License" : "Start Rental"}
+                  {loadingId === product.id
+                    ? "Redirecting..."
+                    : billing === "lifetime"
+                      ? "Purchase License"
+                      : "Start Rental"}
                 </button>
               </div>
             </div>
@@ -147,16 +237,48 @@ export default function ProductsPage() {
         })}
       </div>
 
-      {selectedProduct && (
-        <div className="mt-8 rounded-xl border border-[#D4AF37]/50 bg-[#FAFAFA] p-5 text-sm text-slate-800">
-          Selected <span className="font-semibold">{selectedProduct}</span> (
-          <span className="font-mono">{currency}</span> ·{" "}
-          {billing === "lifetime" ? "Lifetime" : "Monthly"}). License
-          provisioning and MT4/MT5 account binding are managed in your{" "}
-          <a href="/portal" className="font-medium text-[#B8860B] underline">
-            Client Portal
-          </a>
-          .
+      {checkoutProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xl">
+            <h3 className="text-lg font-semibold text-slate-900">
+              Complete Checkout
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Enter your email to receive your license key for{" "}
+              <span className="font-semibold">{checkoutProduct.name}</span>.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                startCheckout(checkoutProduct, email);
+              }}
+              className="mt-4 space-y-4"
+            >
+              <input
+                type="email"
+                required
+                placeholder="you@domain.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-md border border-[#E5E7EB] px-3 py-2 text-sm"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCheckoutProduct(null)}
+                  className="w-1/2 rounded-md border border-[#E5E7EB] px-4 py-2 text-sm font-medium text-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="w-1/2 rounded-md bg-[#B8860B] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09]"
+                >
+                  Continue
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

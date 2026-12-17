@@ -1,56 +1,230 @@
 "use client";
 
-import { useState } from "react";
-import { KeyRound, Link2, Activity, Wrench } from "lucide-react";
+import { useEffect, useState, useCallback } from "react";
+import { KeyRound, Link2, Activity, Wrench, LogOut } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase/client";
 
-const INITIAL_LICENSES = [
-  {
-    key: "FT-V75-9941-882A",
-    product: "V75 Institutional Scalper EA",
-    type: "Lifetime",
-    boundAccount: "50294811 (Deriv MT5)",
-    status: "Active",
-  },
-  {
-    key: "FT-SPK-4410-109C",
-    product: "Crash & Boom Spike Detector Pro",
-    type: "Monthly",
-    boundAccount: "Unbound",
-    status: "Pending Binding",
-  },
-];
+interface LicenseRow {
+  id: string;
+  license_key: string;
+  license_type: string;
+  status: string;
+  bound_account_number: string | null;
+  expires_at: string | null;
+}
+
+interface CopySubRow {
+  id: string;
+  strategy_name: string;
+  broker_server: string;
+  account_number: string;
+  status: string;
+}
+
+interface BotRequestRow {
+  id: string;
+  tier: string;
+  platform: string;
+  status: string;
+}
 
 export default function PortalPage() {
-  const [licenses, setLicenses] = useState(INITIAL_LICENSES);
-  const [bindingInput, setBindingInput] = useState("");
-  const [selectedKey, setSelectedKey] = useState(INITIAL_LICENSES[1].key);
+  const [user, setUser] = useState<User | null>(null);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authMessage, setAuthMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const handleBind = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!bindingInput.trim()) return;
-    setLicenses((prev) =>
-      prev.map((l) =>
-        l.key === selectedKey
-          ? { ...l, boundAccount: bindingInput.trim(), status: "Active" }
-          : l
-      )
+  const [licenses, setLicenses] = useState<LicenseRow[]>([]);
+  const [copySubs, setCopySubs] = useState<CopySubRow[]>([]);
+  const [botRequests, setBotRequests] = useState<BotRequestRow[]>([]);
+
+  const [selectedLicenseId, setSelectedLicenseId] = useState("");
+  const [bindingInput, setBindingInput] = useState("");
+
+  const loadPortalData = useCallback(async (uid: string) => {
+    const [licRes, subRes, botRes] = await Promise.all([
+      supabase.from("licenses").select("*").eq("user_id", uid),
+      supabase.from("copy_subscriptions").select("*").eq("user_id", uid),
+      supabase.from("bot_requests").select("*").eq("user_id", uid),
+    ]);
+
+    const licData = (licRes.data ?? []) as LicenseRow[];
+    setLicenses(licData);
+    if (licData.length > 0) setSelectedLicenseId(licData[0].id);
+    setCopySubs((subRes.data ?? []) as CopySubRow[]);
+    setBotRequests((botRes.data ?? []) as BotRequestRow[]);
+  }, []);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user ?? null);
+      if (data.user) loadPortalData(data.user.id);
+      setLoading(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
+        if (currentUser) loadPortalData(currentUser.id);
+      }
     );
-    setBindingInput("");
+
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, [loadPortalData]);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthMessage(null);
+
+    if (authMode === "login") {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) setAuthError(error.message);
+    } else {
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        setAuthError(error.message);
+      } else {
+        setAuthMessage(
+          "Account created. Check your email to confirm, then sign in."
+        );
+      }
+    }
   };
+
+  const handleBind = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedLicenseId || !bindingInput.trim()) return;
+
+    const { error } = await supabase
+      .from("licenses")
+      .update({ bound_account_number: bindingInput.trim() })
+      .eq("id", selectedLicenseId);
+
+    if (!error && user) {
+      setBindingInput("");
+      loadPortalData(user.id);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-slate-500 sm:px-6 lg:px-8">
+        Loading Client Portal...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+            Client Workspace
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold text-slate-900">
+            {authMode === "login" ? "Sign In to Portal" : "Create Client Account"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Access your active licenses, MT4/MT5 bindings, and copytrading
+            allocations.
+          </p>
+
+          {authError && (
+            <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+              {authError}
+            </div>
+          )}
+          {authMessage && (
+            <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+              {authMessage}
+            </div>
+          )}
+
+          <form onSubmit={handleAuth} className="mt-6 space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-700">
+                Email Address
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full rounded-md bg-[#B8860B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
+            >
+              {authMode === "login" ? "Sign In" : "Create Account"}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAuthMode(authMode === "login" ? "signup" : "login");
+              setAuthError(null);
+              setAuthMessage(null);
+            }}
+            className="mt-4 w-full text-center text-xs font-medium text-[#B8860B] hover:underline"
+          >
+            {authMode === "login"
+              ? "Need an account? Sign up"
+              : "Already have an account? Sign in"}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
-          Client Workspace
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-          Client Portal
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          Manage your active software licenses, MT4/MT5 account bindings,
-          copytrading allocations, and custom bot engineering requests.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+            Client Workspace
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+            Client Portal
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Signed in as <span className="font-mono">{user.email}</span>
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => supabase.auth.signOut()}
+          className="inline-flex w-fit items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-[#FAFAFA]"
+        >
+          <LogOut className="h-4 w-4" />
+          Sign Out
+        </button>
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-3">
@@ -64,31 +238,33 @@ export default function PortalPage() {
           </div>
 
           <div className="mt-4 space-y-3">
-            {licenses.map((lic) => (
-              <div
-                key={lic.key}
-                className="flex flex-col justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <p className="font-mono text-sm font-semibold text-slate-900">
-                    {lic.key}
-                  </p>
-                  <p className="text-sm text-slate-700">{lic.product}</p>
-                  <p className="mt-0.5 font-mono text-xs text-slate-500">
-                    Account: {lic.boundAccount}
-                  </p>
-                </div>
-                <span
-                  className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-medium ${
-                    lic.status === "Active"
-                      ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
-                      : "bg-amber-50 text-[#B8860B] ring-1 ring-[#D4AF37]/40"
-                  }`}
+            {licenses.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                No active licenses found for this account yet.
+              </p>
+            ) : (
+              licenses.map((lic) => (
+                <div
+                  key={lic.id}
+                  className="flex flex-col justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center"
                 >
-                  {lic.status}
-                </span>
-              </div>
-            ))}
+                  <div>
+                    <p className="font-mono text-sm font-semibold text-slate-900">
+                      {lic.license_key}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Type: {lic.license_type}
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs text-slate-600">
+                      Bound Account: {lic.bound_account_number ?? "Unbound"}
+                    </p>
+                  </div>
+                  <span className="inline-flex w-fit rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
+                    {lic.status}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
@@ -103,28 +279,29 @@ export default function PortalPage() {
           <form onSubmit={handleBind} className="mt-4 space-y-4">
             <div>
               <label className="block text-xs font-medium text-slate-700">
-                Select License Key
+                Select License
               </label>
               <select
-                value={selectedKey}
-                onChange={(e) => setSelectedKey(e.target.value)}
+                value={selectedLicenseId}
+                onChange={(e) => setSelectedLicenseId(e.target.value)}
+                disabled={licenses.length === 0}
                 className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 font-mono text-xs text-slate-900"
               >
                 {licenses.map((l) => (
-                  <option key={l.key} value={l.key}>
-                    {l.key}
+                  <option key={l.id} value={l.id}>
+                    {l.license_key}
                   </option>
                 ))}
               </select>
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700">
-                MT4 / MT5 Account &amp; Broker
+                MT4 / MT5 Account Number
               </label>
               <input
                 type="text"
                 required
-                placeholder="e.g. 61029384 (Deriv MT5)"
+                placeholder="e.g. 61029384"
                 value={bindingInput}
                 onChange={(e) => setBindingInput(e.target.value)}
                 className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-xs text-slate-900"
@@ -132,7 +309,8 @@ export default function PortalPage() {
             </div>
             <button
               type="submit"
-              className="w-full rounded-md bg-[#B8860B] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09]"
+              disabled={licenses.length === 0}
+              className="w-full rounded-md bg-[#B8860B] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-50"
             >
               Bind Account
             </button>
@@ -144,28 +322,34 @@ export default function PortalPage() {
           <div className="flex items-center gap-2">
             <Activity className="h-5 w-5 text-[#B8860B]" />
             <h2 className="text-lg font-semibold text-slate-900">
-              Copytrading Accounts
+              Copytrading Subscriptions
             </h2>
           </div>
-          <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-white p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-sm font-semibold text-slate-900">
-                  VolHunter 75 Alpha
-                </p>
-                <p className="font-mono text-xs text-slate-500">
-                  Account: 50294811 · Deriv MT5
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="font-mono text-sm font-semibold text-emerald-700">
-                  +18.4% (30D)
-                </p>
-                <p className="font-mono text-xs text-slate-500">
-                  HWM: $5,920.00
-                </p>
-              </div>
-            </div>
+          <div className="mt-4 space-y-3">
+            {copySubs.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                No active copytrading subscriptions yet.
+              </p>
+            ) : (
+              copySubs.map((sub) => (
+                <div
+                  key={sub.id}
+                  className="flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-white p-4"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {sub.strategy_name}
+                    </p>
+                    <p className="font-mono text-xs text-slate-500">
+                      {sub.account_number} · {sub.broker_server}
+                    </p>
+                  </div>
+                  <span className="text-xs font-medium text-[#B8860B]">
+                    {sub.status}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
@@ -177,14 +361,26 @@ export default function PortalPage() {
               Custom Bot Tracker
             </h2>
           </div>
-          <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-4">
-            <p className="font-mono text-xs text-[#B8860B]">REQ-2026-041</p>
-            <p className="mt-1 text-sm font-semibold text-slate-900">
-              Level 2 — V75 Session Breakout EA
-            </p>
-            <p className="mt-1 text-xs text-slate-600">
-              Status: Quantitative Architecture Review
-            </p>
+          <div className="mt-4 space-y-3">
+            {botRequests.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                No custom bot requests submitted.
+              </p>
+            ) : (
+              botRequests.map((req) => (
+                <div
+                  key={req.id}
+                  className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-4"
+                >
+                  <p className="font-mono text-xs text-[#B8860B]">
+                    {req.tier} · {req.platform}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-700">
+                    Status: {req.status}
+                  </p>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
