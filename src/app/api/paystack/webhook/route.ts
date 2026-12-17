@@ -67,7 +67,12 @@ export async function POST(req: Request) {
         if (error) {
           console.error("License upsert error:", error);
           return NextResponse.json(
-            { error: "Failed to provision license." },
+            {
+              error: "Failed to provision license.",
+              details: error.message,
+              code: error.code,
+              hint: error.hint,
+            },
             { status: 500 }
           );
         }
