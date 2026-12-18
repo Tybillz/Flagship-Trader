@@ -6,46 +6,61 @@ export interface Strategy {
   maxDD: string;
   winRate: string;
   minDeposit: string;
+  maxHardStop?: string;
   riskProfile: "Conservative" | "Balanced" | "Aggressive";
   description: string;
 }
 
 export const STRATEGIES: Strategy[] = [
   {
-    id: "volhunter-75-alpha",
-    name: "VolHunter 75 Alpha",
-    market: "Volatility 75 Index",
-    gain30d: "+18.4%",
-    maxDD: "4.2%",
-    winRate: "71.8%",
-    minDeposit: "$500",
-    riskProfile: "Balanced",
-    description:
-      "Mean-reversion and volatility-expansion execution engine calibrated for V75 intraday liquidity sweeps.",
-  },
-  {
-    id: "crash-boom-spike-shield",
-    name: "Crash & Boom Spike Shield",
-    market: "Crash 1000 / Boom 1000",
-    gain30d: "+14.9%",
-    maxDD: "2.8%",
-    winRate: "78.4%",
-    minDeposit: "$300",
+    id: "gold-capital-shield",
+    name: "Gold Capital Shield",
+    market: "XAUUSD",
+    gain30d: "+11.4%",
+    maxDD: "15.5%",
+    winRate: "74.0%",
+    minDeposit: "¢50,000 cents",
     riskProfile: "Conservative",
     description:
-      "Anti-spike filtering architecture that captures structured tick-momentum while isolating sudden spike exposure.",
+      "Selective trend-continuation execution on XAUUSD engineered for lower drawdown, disciplined risk per trade, and steady compounding.",
   },
   {
-    id: "step-index-trend-breakout",
-    name: "Step Index Trend Breakout",
-    market: "Step Index",
-    gain30d: "+24.1%",
-    maxDD: "6.5%",
-    winRate: "66.2%",
-    minDeposit: "$1,000",
+    id: "gold-momentum-engine",
+    name: "Gold Momentum Engine",
+    market: "XAUUSD",
+    gain30d: "+22.6%",
+    maxDD: "9.8%",
+    winRate: "68.5%",
+    minDeposit: "$200",
+    riskProfile: "Balanced",
+    description:
+      "Session-aware XAUUSD execution balancing breakout entries with structured stop-losses and adaptive risk management.",
+  },
+  {
+    id: "gold-volatility-accelerator",
+    name: "Gold Volatility Accelerator",
+    market: "XAUUSD",
+    gain30d: "+30.2%",
+    maxDD: "33.5%",
+    winRate: "61.0%",
+    maxHardStop: "40.0%",
+    minDeposit: "¢100,000 cents",
     riskProfile: "Aggressive",
     description:
-      "Multi-timeframe breakout model designed to ride sustained Step Index directional expansions with trailing equity stops.",
+      "High-beta XAUUSD hedge model with wider equity swings and trailing profit protection.",
+  },
+  {
+    id: "echobeat-multi-currency-aggregator",
+    name: "EchoBeat Multi-Currency Aggregator",
+    market: "Multi Currency Basket",
+    gain30d: "+10.2%",
+    maxDD: "33.9%",
+    winRate: "61.0%",
+    maxHardStop: "40.0%",
+    minDeposit: "¢20,000 cents",
+    riskProfile: "Balanced",
+    description:
+      "Strategic Trend continuation model with medium equity swings and trailing profit protection.",
   },
 ];
 

@@ -143,6 +143,14 @@ export default function StrategiesPage() {
                     {strategy.minDeposit}
                   </p>
                 </div>
+                {strategy.maxHardStop && (
+                  <div>
+                    <p className="text-xs text-slate-500">Max Hard Stop</p>
+                    <p className="mt-0.5 font-mono text-base font-semibold text-slate-900">
+                      {strategy.maxHardStop}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
