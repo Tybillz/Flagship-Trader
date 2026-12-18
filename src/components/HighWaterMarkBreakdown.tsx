@@ -1,44 +1,46 @@
-interface HwmPeriod {
-  period: string;
-  startEquity: string;
-  endEquity: string;
-  hwmBefore: string;
-  newProfitAboveHwm: string;
-  performanceFee: string;
-  hwmAfter: string;
-  note: string;
+interface LedgerRow {
+  trade: string;
+  runningPnl: string;
+  priorPeak: string;
+  accrual: string;
+  peakAfter: string;
+  summary: string;
+  isLoss?: boolean;
 }
 
-const HWM_EXAMPLE_PERIODS: HwmPeriod[] = [
+const LEDGER_ROWS: LedgerRow[] = [
   {
-    period: "Cycle 1",
-    startEquity: "$2,000",
-    endEquity: "$2,400",
-    hwmBefore: "$2,000",
-    newProfitAboveHwm: "+$400",
-    performanceFee: "$120 (30%)",
-    hwmAfter: "$2,400",
-    note: "New peak reached; fee applies only to +$400 gain.",
+    trade: "+$120.00",
+    runningPnl: "+$120.00",
+    priorPeak: "$0.00",
+    accrual: "$30.00",
+    peakAfter: "$120.00",
+    summary: "First equity ceiling; credit accrues on net gain.",
   },
   {
-    period: "Cycle 2",
-    startEquity: "$2,400",
-    endEquity: "$2,150",
-    hwmBefore: "$2,400",
-    newProfitAboveHwm: "$0",
-    performanceFee: "$0",
-    hwmAfter: "$2,400",
-    note: "Drawdown cycle; no performance fee charged.",
+    trade: "-$70.00",
+    runningPnl: "+$50.00",
+    priorPeak: "$120.00",
+    accrual: "$0.00",
+    peakAfter: "$120.00",
+    summary: "Pullback below ceiling; no accrual.",
+    isLoss: true,
   },
   {
-    period: "Cycle 3",
-    startEquity: "$2,150",
-    endEquity: "$2,650",
-    hwmBefore: "$2,400",
-    newProfitAboveHwm: "+$250",
-    performanceFee: "$75 (30%)",
-    hwmAfter: "$2,650",
-    note: "Recovery to $2,400 is fee-free; fee applies only to +$250 above HWM.",
+    trade: "+$35.00",
+    runningPnl: "+$85.00",
+    priorPeak: "$120.00",
+    accrual: "$0.00",
+    peakAfter: "$120.00",
+    summary: "Partial recovery; still under prior ceiling.",
+  },
+  {
+    trade: "+$95.00",
+    runningPnl: "+$180.00",
+    priorPeak: "$120.00",
+    accrual: "$15.00",
+    peakAfter: "$180.00",
+    summary: "Clears prior peak by $60; fee applies only to the excess.",
   },
 ];
 
@@ -51,11 +53,11 @@ export default function HighWaterMarkBreakdown() {
             High-Water Mark Accounting
           </span>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
-            Billing &amp; High-Water Mark Breakdown
+            Performance Credit &amp; Equity Ceiling
           </h2>
         </div>
         <span className="rounded-md border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-medium text-slate-600">
-          Illustrative example
+          Illustrative Ledger (Sample Only)
         </span>
       </div>
 
@@ -65,68 +67,77 @@ export default function HighWaterMarkBreakdown() {
             Direct Broker Custody
           </p>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Your capital remains in your own MT4/MT5 brokerage account at all
-            times. Flagshiptrader never holds client deposits or withdrawals.
+            Your capital stays in your own MT4/MT5 brokerage account. All
+            deposits, margin, and withdrawals remain under your direct control.
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E5E7EB] bg-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
-            30-Day Terminal Access
+            30-Day Terminal Routing
           </p>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             Each active XAUUSD or Multi-Currency Forex copytrading subscription
-            includes 30-day dedicated copier bridge routing to your terminal.
+            provides 30-day dedicated signal routing to your connected terminal.
           </p>
         </div>
 
         <div className="rounded-lg border border-[#E5E7EB] bg-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
-            70 / 30 HWM Split
+            75 / 25 Ceiling Rule
           </p>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Performance fees (30%) are assessed only on net new equity above your
-            all-time High-Water Mark—never on recovered drawdown.
+            A 25% performance credit is calculated solely on net realized gains
+            that exceed your highest recorded equity ceiling.
           </p>
         </div>
       </div>
 
       {/* Mobile stacked cards (no horizontal overflow) */}
       <div className="mt-6 space-y-3 md:hidden">
-        {HWM_EXAMPLE_PERIODS.map((row) => (
+        {LEDGER_ROWS.map((row, idx) => (
           <div
-            key={row.period}
+            key={idx}
             className="rounded-lg border border-[#E5E7EB] bg-white p-4 text-xs"
           >
             <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2">
-              <span className="font-semibold text-slate-900">{row.period}</span>
+              <span
+                className={`font-mono font-semibold ${
+                  row.isLoss ? "text-red-700" : "text-emerald-700"
+                }`}
+              >
+                Trade: {row.trade}
+              </span>
               <span className="font-mono font-semibold text-[#B8860B]">
-                Fee: {row.performanceFee}
+                Accrual: {row.accrual}
               </span>
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-2">
               <div>
-                <p className="text-slate-500">Start / End Equity</p>
+                <p className="text-slate-500">Running P&amp;L</p>
                 <p className="font-mono font-medium text-slate-900">
-                  {row.startEquity} → {row.endEquity}
+                  {row.runningPnl}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500">HWM Before / After</p>
+                <p className="text-slate-500">Prior → Peak After</p>
                 <p className="font-mono font-medium text-slate-900">
-                  {row.hwmBefore} → {row.hwmAfter}
-                </p>
-              </div>
-              <div>
-                <p className="text-slate-500">New Profit &gt; HWM</p>
-                <p className="font-mono font-medium text-emerald-700">
-                  {row.newProfitAboveHwm}
+                  {row.priorPeak} → {row.peakAfter}
                 </p>
               </div>
             </div>
-            <p className="mt-2 text-[11px] text-slate-500">{row.note}</p>
+            <p className="mt-2 text-[11px] text-slate-500">{row.summary}</p>
           </div>
         ))}
+        <div className="rounded-lg border border-[#D4AF37]/40 bg-amber-50/50 p-4 text-xs">
+          <div className="flex items-center justify-between font-semibold text-slate-900">
+            <span>Net Realized: +$180.00</span>
+            <span className="font-mono text-[#B8860B]">Total Accrual: $45.00</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-600">
+            Closing Peak $180.00 · Client retains 75% ($135.00 net of accrual).
+          </p>
+        </div>
       </div>
 
       {/* Desktop table */}
@@ -134,41 +145,49 @@ export default function HighWaterMarkBreakdown() {
         <table className="w-full text-left text-xs">
           <thead className="border-b border-[#E5E7EB] bg-[#FAFAFA] text-[11px] font-semibold uppercase tracking-wider text-slate-600">
             <tr>
-              <th className="px-4 py-3">Period</th>
-              <th className="px-4 py-3">Start Equity</th>
-              <th className="px-4 py-3">End Equity</th>
-              <th className="px-4 py-3">HWM Before</th>
-              <th className="px-4 py-3">New Profit &gt; HWM</th>
-              <th className="px-4 py-3">30% Fee</th>
-              <th className="px-4 py-3">HWM After</th>
+              <th className="px-4 py-3">Trade</th>
+              <th className="px-4 py-3">Running P&amp;L</th>
+              <th className="px-4 py-3">Prior Peak</th>
+              <th className="px-4 py-3">Accrual</th>
+              <th className="px-4 py-3">Peak After</th>
+              <th className="px-4 py-3">Summary</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5E7EB]">
-            {HWM_EXAMPLE_PERIODS.map((row) => (
-              <tr key={row.period} className="hover:bg-[#FAFAFA]/60">
-                <td className="px-4 py-3 font-semibold text-slate-900">
-                  {row.period}
-                </td>
-                <td className="px-4 py-3 font-mono text-slate-700">
-                  {row.startEquity}
+            {LEDGER_ROWS.map((row, idx) => (
+              <tr key={idx} className="hover:bg-[#FAFAFA]/60">
+                <td
+                  className={`px-4 py-3 font-mono font-semibold ${
+                    row.isLoss ? "text-red-700" : "text-emerald-700"
+                  }`}
+                >
+                  {row.trade}
                 </td>
                 <td className="px-4 py-3 font-mono text-slate-900">
-                  {row.endEquity}
+                  {row.runningPnl}
                 </td>
                 <td className="px-4 py-3 font-mono text-slate-700">
-                  {row.hwmBefore}
-                </td>
-                <td className="px-4 py-3 font-mono font-medium text-emerald-700">
-                  {row.newProfitAboveHwm}
+                  {row.priorPeak}
                 </td>
                 <td className="px-4 py-3 font-mono font-semibold text-[#B8860B]">
-                  {row.performanceFee}
+                  {row.accrual}
                 </td>
                 <td className="px-4 py-3 font-mono text-slate-900">
-                  {row.hwmAfter}
+                  {row.peakAfter}
                 </td>
+                <td className="px-4 py-3 text-slate-600">{row.summary}</td>
               </tr>
             ))}
+            <tr className="bg-amber-50/50 font-semibold">
+              <td className="px-4 py-3 text-slate-900">Net Realized</td>
+              <td className="px-4 py-3 font-mono text-emerald-700">+$180.00</td>
+              <td className="px-4 py-3 font-mono text-slate-600">—</td>
+              <td className="px-4 py-3 font-mono text-[#B8860B]">$45.00</td>
+              <td className="px-4 py-3 font-mono text-slate-900">$180.00</td>
+              <td className="px-4 py-3 text-slate-700">
+                Client retains 75% ($135.00 net of accrual).
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
