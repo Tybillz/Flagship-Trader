@@ -79,64 +79,7 @@ export interface Product {
   summary: string;
 }
 
-export const PRODUCTS: Product[] = [
-  {
-    id: "v75-institutional-ea",
-    name: "V75 Institutional Scalper EA",
-    category: "Expert Advisor",
-    platform: "MT5",
-    winRate: "73.2%",
-    maxDD: "4.5%",
-    usdLifetime: 450,
-    usdMonthly: 85,
-    ngnLifetime: 720000,
-    ngnMonthly: 136000,
-    summary:
-      "Automated Volatility 75 execution suite with built-in spread guard, daily drawdown lock, and session filtering.",
-  },
-  {
-    id: "spike-detector-pro",
-    name: "Crash & Boom Spike Detector Pro",
-    category: "Indicator",
-    platform: "MT5",
-    winRate: "79.1%",
-    maxDD: "3.1%",
-    usdLifetime: 220,
-    usdMonthly: 45,
-    ngnLifetime: 352000,
-    ngnMonthly: 72000,
-    summary:
-      "Non-repainting institutional order-block and spike-exhaustion indicator with real-time mobile & desktop alerts.",
-  },
-  {
-    id: "step-breakout-ea",
-    name: "Step Index Precision Breakout EA",
-    category: "Expert Advisor",
-    platform: "MT5",
-    winRate: "68.5%",
-    maxDD: "5.8%",
-    usdLifetime: 380,
-    usdMonthly: 75,
-    ngnLifetime: 608000,
-    ngnMonthly: 120000,
-    summary:
-      "ATR-adaptive breakout bot engineered for Step Index with dynamic lot sizing and partial take-profit scaling.",
-  },
-  {
-    id: "liquidity-sweep-hud",
-    name: "Flagship Liquidity Sweep HUD",
-    category: "Indicator",
-    platform: "MT4 / MT5",
-    winRate: "75.0%",
-    maxDD: "2.9%",
-    usdLifetime: 180,
-    usdMonthly: 35,
-    ngnLifetime: 288000,
-    ngnMonthly: 56000,
-    summary:
-      "Clean chart overlay mapping Asian/London/NY liquidity pools, fair value gaps, and institutional pivot zones.",
-  },
-];
+export const PRODUCTS: Product[] = [];
 
 export const AUTOMATION_TIERS = [
   {

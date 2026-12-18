@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PRODUCTS, Product } from "@/lib/data";
+import { Product } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
   const [currency, setCurrency] = useState<"USD" | "NGN">("NGN");
   const [billing, setBilling] = useState<"lifetime" | "monthly">("lifetime");
   const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
@@ -53,6 +54,7 @@ export default function ProductsPage() {
           })
         );
       }
+      setLoadingProducts(false);
     }
     load();
     return () => {
@@ -112,8 +114,8 @@ export default function ProductsPage() {
             EAs &amp; Institutional Indicators
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            Standalone MT4/MT5 software engineered for synthetic indices and
-            major FX pairs.
+            Standalone MT4/MT5 software engineered for XAUUSD and major Forex
+            pairs.
           </p>
         </div>
 
@@ -169,7 +171,15 @@ export default function ProductsPage() {
       )}
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
-        {products.map((product) => {
+        {loadingProducts ? (
+          [0, 1, 2, 3].map((idx) => (
+            <div
+              key={idx}
+              className="h-64 animate-pulse rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6"
+            />
+          ))
+        ) : (
+          products.map((product) => {
           const price =
             billing === "lifetime"
               ? formatPrice(product.usdLifetime, product.ngnLifetime)
@@ -241,7 +251,8 @@ export default function ProductsPage() {
               </div>
             </div>
           );
-        })}
+        })
+        )}
       </div>
 
       {checkoutProduct && (
