@@ -6,26 +6,22 @@ import { X, CheckCircle2 } from "lucide-react";
 import { STRATEGIES, Strategy } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
 
-const BROKER_PRESETS = [
-  "Deriv MT5",
+const BROKER_EXAMPLES = [
   "Deriv-Demo",
   "Deriv-Server",
-  "IC Markets Raw",
-  "Exness Pro",
-  "Exness-MT5Real",
+  "HFMarketsGlobal-Live1",
+  "HFMarketsSC-Live1",
+  "Exness-MT5Real8",
+  "Exness-MT5Trial9",
+  "ICMarketsSC-MT5",
   "XMGlobal-MT5",
   "Pepperstone-MT5",
-  "Vantage",
-  "FBS",
-  "Weltrade",
-  "HFM",
 ];
 
 export default function StrategiesPage() {
   const [selected, setSelected] = useState<Strategy | null>(null);
   const [platform, setPlatform] = useState<"MT4" | "MT5">("MT5");
-  const [broker, setBroker] = useState("Deriv MT5");
-  const [customBroker, setCustomBroker] = useState("");
+  const [broker, setBroker] = useState("");
   const [accountId, setAccountId] = useState("");
   const [riskMultiplier, setRiskMultiplier] = useState("1.0");
   const [submitting, setSubmitting] = useState(false);
@@ -48,9 +44,6 @@ export default function StrategiesPage() {
       return;
     }
 
-    const effectiveBroker =
-      broker === "__OTHER__" ? customBroker.trim() : broker;
-
     try {
       const res = await fetch("/api/copytrading/subscribe", {
         method: "POST",
@@ -62,7 +55,7 @@ export default function StrategiesPage() {
           strategy_id: selected.id,
           strategy_name: selected.name,
           platform,
-          broker_server: effectiveBroker,
+          broker_server: broker.trim(),
           account_number: accountId,
           risk_multiplier: Number(riskMultiplier),
         }),
@@ -250,28 +243,25 @@ export default function StrategiesPage() {
                   <label className="block text-xs font-medium text-slate-700">
                     Broker Server
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    name="broker_server"
+                    list="broker-server-examples"
+                    required
+                    placeholder="e.g. HFMarketsGlobal-Live12 or Exness-MT5Real37"
                     value={broker}
                     onChange={(e) => setBroker(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-sm text-slate-900"
-                  >
-                    {BROKER_PRESETS.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
+                    className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-slate-900"
+                  />
+                  <datalist id="broker-server-examples">
+                    {BROKER_EXAMPLES.map((b) => (
+                      <option key={b} value={b} />
                     ))}
-                    <option value="__OTHER__">Other (Enter manually)</option>
-                  </select>
-                  {broker === "__OTHER__" && (
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Deriv-Server-02 or Exness-MT5Real15"
-                      value={customBroker}
-                      onChange={(e) => setCustomBroker(e.target.value)}
-                      className="mt-2 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-slate-900"
-                    />
-                  )}
+                  </datalist>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Enter the exact server name shown in your MT5 terminal
+                    (Navigator → Accounts) or broker dashboard.
+                  </p>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700">
