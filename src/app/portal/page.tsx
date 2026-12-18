@@ -18,8 +18,10 @@ interface LicenseRow {
 interface CopySubRow {
   id: string;
   strategy_name: string;
+  platform: string;
   broker_server: string;
   account_number: string;
+  risk_multiplier: number;
   status: string;
 }
 
@@ -34,6 +36,13 @@ interface BotRequestRow {
   quote_amount_ngn: number | null;
   delivery_file_url: string | null;
 }
+
+const COPY_STATUS_BADGE: Record<string, string> = {
+  CONNECTING: "bg-amber-50 text-[#B8860B] ring-[#D4AF37]/40",
+  ACTIVE: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  PAUSED: "bg-slate-100 text-slate-700 ring-slate-200",
+  DISCONNECTED: "bg-red-50 text-red-700 ring-red-200",
+};
 
 const STATUS_BADGE: Record<string, string> = {
   SUBMITTED: "bg-slate-100 text-slate-700 ring-slate-200",
@@ -59,6 +68,7 @@ export default function PortalPage() {
 
   const [selectedLicenseId, setSelectedLicenseId] = useState("");
   const [bindingInput, setBindingInput] = useState("");
+  const [updatingSubId, setUpdatingSubId] = useState<string | null>(null);
 
   const loadPortalData = useCallback(async (uid: string) => {
     const [licRes, subRes, botRes] = await Promise.all([
@@ -134,6 +144,33 @@ export default function PortalPage() {
       setBindingInput("");
       loadPortalData(user.id);
     }
+  };
+
+  const handleCopyStatus = async (
+    subId: string,
+    nextStatus: "ACTIVE" | "PAUSED" | "DISCONNECTED"
+  ) => {
+    setUpdatingSubId(subId);
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) {
+      setUpdatingSubId(null);
+      return;
+    }
+
+    const res = await fetch(`/api/copytrading/${subId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ status: nextStatus }),
+    });
+
+    if (res.ok && user) {
+      await loadPortalData(user.id);
+    }
+    setUpdatingSubId(null);
   };
 
   if (loading) {
@@ -338,11 +375,19 @@ export default function PortalPage() {
 
         {/* Copytrading Accounts */}
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 lg:col-span-2">
-          <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-[#B8860B]" />
-            <h2 className="text-lg font-semibold text-slate-900">
-              Copytrading Subscriptions
-            </h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Activity className="h-5 w-5 text-[#B8860B]" />
+              <h2 className="text-lg font-semibold text-slate-900">
+                Copytrading Subscriptions
+              </h2>
+            </div>
+            <Link
+              href="/strategies"
+              className="text-xs font-medium text-[#B8860B] hover:underline"
+            >
+              + Add Strategy
+            </Link>
           </div>
           <div className="mt-4 space-y-3">
             {copySubs.length === 0 ? (
@@ -353,19 +398,59 @@ export default function PortalPage() {
               copySubs.map((sub) => (
                 <div
                   key={sub.id}
-                  className="flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-white p-4"
+                  className="flex flex-col justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      {sub.strategy_name}
-                    </p>
-                    <p className="font-mono text-xs text-slate-500">
-                      {sub.account_number} · {sub.broker_server}
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-semibold text-slate-900">
+                        {sub.strategy_name}
+                      </p>
+                      <span
+                        className={`inline-flex rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ring-1 ${
+                          COPY_STATUS_BADGE[sub.status] ??
+                          "bg-slate-100 text-slate-700 ring-slate-200"
+                        }`}
+                      >
+                        {sub.status}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-mono text-xs text-slate-500">
+                      {sub.platform ?? "MT5"} · {sub.account_number} ·{" "}
+                      {sub.broker_server} · {sub.risk_multiplier ?? 1}x Risk
                     </p>
                   </div>
-                  <span className="text-xs font-medium text-[#B8860B]">
-                    {sub.status}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {sub.status === "ACTIVE" && (
+                      <button
+                        type="button"
+                        disabled={updatingSubId === sub.id}
+                        onClick={() => handleCopyStatus(sub.id, "PAUSED")}
+                        className="rounded border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                      >
+                        Pause
+                      </button>
+                    )}
+                    {sub.status === "PAUSED" && (
+                      <button
+                        type="button"
+                        disabled={updatingSubId === sub.id}
+                        onClick={() => handleCopyStatus(sub.id, "ACTIVE")}
+                        className="rounded border border-[#D4AF37]/40 bg-amber-50 px-2.5 py-1 text-xs font-medium text-[#B8860B] hover:bg-amber-100 disabled:opacity-50"
+                      >
+                        Resume
+                      </button>
+                    )}
+                    {sub.status !== "DISCONNECTED" && (
+                      <button
+                        type="button"
+                        disabled={updatingSubId === sub.id}
+                        onClick={() => handleCopyStatus(sub.id, "DISCONNECTED")}
+                        className="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                      >
+                        Disconnect
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))
             )}

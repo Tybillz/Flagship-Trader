@@ -1,23 +1,70 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { X, CheckCircle2 } from "lucide-react";
 import { STRATEGIES, Strategy } from "@/lib/data";
+import { supabase } from "@/lib/supabase/client";
 
 export default function StrategiesPage() {
   const [selected, setSelected] = useState<Strategy | null>(null);
+  const [platform, setPlatform] = useState<"MT4" | "MT5">("MT5");
   const [broker, setBroker] = useState("Deriv MT5");
   const [accountId, setAccountId] = useState("");
+  const [riskMultiplier, setRiskMultiplier] = useState("1.0");
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleCopySubmit = (e: React.FormEvent) => {
+  const handleCopySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (!selected) return;
+
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+
+    if (!token) {
+      setSubmitting(false);
+      setErrorMsg("Please sign in through the Client Portal to connect an account.");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/copytrading/subscribe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          strategy_id: selected.id,
+          strategy_name: selected.name,
+          platform,
+          broker_server: broker,
+          account_number: accountId,
+          risk_multiplier: Number(riskMultiplier),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || "Unable to create subscription.");
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setErrorMsg("Network error while connecting account.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const closeModal = () => {
     setSelected(null);
     setSubmitted(false);
+    setErrorMsg(null);
     setAccountId("");
   };
 
@@ -119,29 +166,67 @@ export default function StrategiesPage() {
               </button>
             </div>
 
+            {errorMsg && (
+              <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                {errorMsg}{" "}
+                <Link href="/portal" className="font-semibold underline">
+                  Go to Portal →
+                </Link>
+              </div>
+            )}
+
             {submitted ? (
               <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                 <div className="flex items-center gap-2 font-medium">
                   <CheckCircle2 className="h-5 w-5 text-emerald-700" />
-                  Copy Request Queued
+                  Subscription Queued
                 </div>
                 <p className="mt-2 text-emerald-800">
-                  Your MT5 account{" "}
+                  Your {platform} account{" "}
                   <span className="font-mono font-semibold">{accountId}</span>{" "}
-                  ({broker}) is queued for{" "}
-                  <span className="font-semibold">{selected.name}</span>.
-                  Manage active bindings in your Client Portal.
+                  ({broker} · {riskMultiplier}x risk) is now{" "}
+                  <span className="font-mono font-semibold">CONNECTING</span>.
                 </p>
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="mt-4 w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+                <Link
+                  href="/portal"
+                  className="mt-4 block w-full rounded-md bg-slate-900 px-4 py-2 text-center text-sm font-medium text-white"
                 >
-                  Done
-                </button>
+                  Manage in Client Portal
+                </Link>
               </div>
             ) : (
               <form onSubmit={handleCopySubmit} className="mt-5 space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700">
+                      Platform
+                    </label>
+                    <select
+                      value={platform}
+                      onChange={(e) =>
+                        setPlatform(e.target.value as "MT4" | "MT5")
+                      }
+                      className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-sm text-slate-900"
+                    >
+                      <option value="MT5">MT5</option>
+                      <option value="MT4">MT4</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700">
+                      Risk Multiplier
+                    </label>
+                    <select
+                      value={riskMultiplier}
+                      onChange={(e) => setRiskMultiplier(e.target.value)}
+                      className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 font-mono text-sm text-slate-900"
+                    >
+                      <option value="0.5">0.5x (Conservative)</option>
+                      <option value="1.0">1.0x (Standard)</option>
+                      <option value="2.0">2.0x (Aggressive)</option>
+                    </select>
+                  </div>
+                </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700">
                     Broker Server
@@ -178,9 +263,10 @@ export default function StrategiesPage() {
                 </p>
                 <button
                   type="submit"
-                  className="w-full rounded-md bg-[#B8860B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
+                  disabled={submitting}
+                  className="w-full rounded-md bg-[#B8860B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-60"
                 >
-                  Confirm Copy Binding
+                  {submitting ? "Connecting..." : "Confirm Copy Binding"}
                 </button>
               </form>
             )}
