@@ -82,7 +82,12 @@ export async function POST(req: Request) {
 
     if (error) {
       return NextResponse.json(
-        { error: "Failed to create copytrading subscription." },
+        {
+          error: "Failed to create copytrading subscription.",
+          details: error.message,
+          code: error.code,
+          hint: error.hint,
+        },
         { status: 500 }
       );
     }
