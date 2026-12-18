@@ -1,186 +1,513 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, TrendingUp, Cpu } from "lucide-react";
+import {
+  ArrowRight,
+  ShieldCheck,
+  TrendingUp,
+  Cpu,
+  ChevronDown,
+  Server,
+  Lock,
+} from "lucide-react";
 import { STRATEGIES } from "@/lib/data";
 
+const FAQ_ITEMS = [
+  {
+    q: "How does copytrading work with Flagshiptrader?",
+    a: "You connect your own MT4/MT5 brokerage account to our dedicated execution bridge. Whenever a verified Flagshiptrader strategy opens, modifies, or closes a position on XAUUSD or major Forex pairs, your terminal mirrors the trade proportionally based on your configured risk multiplier.",
+  },
+  {
+    q: "Is my money safe, and do you hold my trading capital?",
+    a: "Your capital remains 100% in your own regulated brokerage account at all times. Flagshiptrader never holds client deposits and has zero withdrawal or transfer permissions.",
+  },
+  {
+    q: "Which markets and platforms are supported?",
+    a: "Our managed copytrading strategies focus strictly on XAUUSD (Gold) and major Forex pairs across MetaTrader 4 and MetaTrader 5.",
+  },
+  {
+    q: "How does the $8/month VPS Hosting and 70/30 High-Water Mark work?",
+    a: "You pay a flat $8/month VPS hosting fee per connected MT5 terminal with no separate 30-day platform access fee. Performance fees are 30% of net realized profits—settled daily at end-of-day from your prepaid credit buffer (minimum $20 per $500 account balance)—only when your account reaches a new High-Water Mark.",
+  },
+  {
+    q: "What happens if my prepaid credit buffer reaches $0.00?",
+    a: "Copying automatically transitions to PAUSED until you refill your credit buffer. Pausing stops new trading cycles only once any currently open position sequence closes, so active positions are never abandoned mid-sequence.",
+  },
+  {
+    q: "Can I purchase standalone trading bots without copytrading?",
+    a: "Yes. Visit our Products catalog to purchase lifetime licenses or monthly rentals for standalone MT4/MT5 Expert Advisors and indicators.",
+  },
+  {
+    q: "Can you convert my custom manual trading strategy into an automated bot?",
+    a: "Yes. Through our Automation Lab, our quantitative engineers convert your exact entry, exit, and risk rules into compiled MT4/MT5 Expert Advisors with unencrypted MQL5 source code.",
+  },
+  {
+    q: "How do I manage or disconnect my subscription?",
+    a: "You can pause, resume, or permanently disconnect any copytrading subscription directly from your Client Portal at any time.",
+  },
+];
+
 export default function HomePage() {
+  const [marketFilter, setMarketFilter] = useState<string>("ALL");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const filteredStrategies =
+    marketFilter === "ALL"
+      ? STRATEGIES
+      : STRATEGIES.filter((s) => s.market === marketFilter);
+
   return (
-    <div className="bg-white">
-      {/* Hero */}
-      <section className="border-b border-[#E5E7EB] bg-[#FAFAFA]">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-white px-3 py-1 text-xs font-medium text-[#B8860B]">
-              Institutional Algorithmic Execution
+    <div className="bg-[#2B0A10] text-[#F5E9EC]">
+      {/* 1. Hero Section (Two-column split) */}
+      <section className="border-b border-[#5A222C] bg-[#2B0A10]">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            {/* Left Column */}
+            <div className="lg:col-span-7">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#3A1118] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+                MT4 / MT5 Automation Technology
+              </span>
+              <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Your Trading Strategy.{" "}
+                <span className="text-[#D4AF37]">Automated.</span>
+              </h1>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#E2D0D4] sm:text-lg">
+                Institutional-grade algorithmic execution for{" "}
+                <strong className="text-white">XAUUSD</strong> and{" "}
+                <strong className="text-white">major Forex pairs</strong>. Keep
+                100% of your capital in your own brokerage account under a
+                transparent{" "}
+                <span className="font-mono font-semibold text-[#D4AF37]">
+                  70/30
+                </span>{" "}
+                High-Water Mark model.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href="/strategies"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-[#2B0A10] shadow-sm transition hover:bg-[#E5C158]"
+                >
+                  Explore Strategies
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/automation-lab"
+                  className="inline-flex items-center gap-2 rounded-md border border-[#5A222C] bg-[#3A1118] px-5 py-3 text-sm font-semibold text-white transition hover:border-[#D4AF37]/60"
+                >
+                  Automate Your Strategy
+                </Link>
+                <Link
+                  href="/how-it-works"
+                  className="inline-flex items-center gap-2 rounded-md px-4 py-3 text-sm font-medium text-[#E2D0D4] transition hover:text-[#D4AF37]"
+                >
+                  How It Works
+                </Link>
+              </div>
+
+              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-[#5A222C] bg-[#3A1118] px-3.5 py-2.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                    Fund Safety
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-white">
+                    Direct Broker Custody
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#5A222C] bg-[#3A1118] px-3.5 py-2.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                    Fee Model
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-white">
+                    70/30 High-Water Mark
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#5A222C] bg-[#3A1118] px-3.5 py-2.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                    VPS Hosting
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-white">
+                    $8/mo per MT5 Terminal
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Floating Terminal Card */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-[#5A222C] bg-[#3A1118] p-6 shadow-2xl">
+                <div className="flex items-center justify-between border-b border-[#5A222C] pb-4">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                      Supported MT5 Terminal
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-white">
+                      Direct Broker Account
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#2B0A10] px-2.5 py-1 font-mono text-[11px] font-medium text-[#D4AF37]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    ACTIVE
+                  </span>
+                </div>
+
+                <div className="mt-5 grid grid-cols-2 gap-4">
+                  <div className="rounded-lg border border-[#5A222C] bg-[#2B0A10] p-4">
+                    <p className="text-[11px] text-[#E2D0D4]">
+                      Sample Account Equity
+                    </p>
+                    <p className="mt-1 font-mono text-lg font-bold text-white">
+                      $3,842.50
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-[#5A222C] bg-[#2B0A10] p-4">
+                    <p className="text-[11px] text-[#E2D0D4]">
+                      Sample Session P&amp;L
+                    </p>
+                    <p className="mt-1 font-mono text-lg font-bold text-emerald-400">
+                      +$348.20
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-lg border border-[#5A222C] bg-[#2B0A10] p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-semibold text-white">
+                        Gold Capital Shield (XAUUSD)
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#E2D0D4]">
+                        Auto-Replication Active · 1.0x Risk
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs font-semibold text-[#D4AF37]">
+                      70/30 HWM
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Trust Strip */}
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#5A222C] pt-6 text-xs text-[#E2D0D4]">
+            <span>
+              Automated execution for{" "}
+              <strong className="text-white">
+                XAUUSD &amp; Major Forex Pairs
+              </strong>
             </span>
-            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
-              Precision Copytrading &amp; Custom MT4/MT5 Engineering.
-            </h1>
-            <p className="mt-5 text-lg leading-relaxed text-slate-600">
-              Keep your capital in your own regulated broker account while
-              mirroring disciplined synthetic and index algorithms—governed by a
-              transparent{" "}
-              <span className="font-mono font-semibold text-slate-900">
-                70/30
-              </span>{" "}
-              High-Water Mark model.
+            <span className="font-mono text-[#D4AF37]">
+              $8/mo VPS Hosting · 70/30 High-Water Mark · Full MQL5 Source Code
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Featured Strategies Grid */}
+      <section className="border-b border-[#5A222C] bg-[#2B0A10] py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+                Verified Master Accounts
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
+                Featured Systematic Strategies
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: "All Strategies", value: "ALL" },
+                { label: "XAUUSD", value: "XAUUSD" },
+                { label: "Multi Currency Basket", value: "Multi Currency Basket" },
+              ].map((tab) => (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => setMarketFilter(tab.value)}
+                  className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
+                    marketFilter === tab.value
+                      ? "bg-[#D4AF37] text-[#2B0A10]"
+                      : "border border-[#5A222C] bg-[#3A1118] text-[#E2D0D4] hover:border-[#D4AF37]/50"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredStrategies.map((strategy) => (
+              <div
+                key={strategy.id}
+                className="flex flex-col justify-between rounded-xl border border-[#5A222C] bg-[#3A1118] p-6"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#D4AF37]">
+                      {strategy.market}
+                    </span>
+                    <span className="rounded border border-[#5A222C] bg-[#2B0A10] px-2.5 py-0.5 text-[11px] font-medium text-[#E2D0D4]">
+                      {strategy.riskProfile}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-xl font-bold text-white">
+                    {strategy.name}
+                  </h3>
+                  <p className="mt-1 font-mono text-2xl font-bold text-emerald-400">
+                    {strategy.gain30d}{" "}
+                    <span className="text-xs font-normal text-[#E2D0D4]">
+                      30-Day Gain
+                    </span>
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-[#E2D0D4]">
+                    {strategy.description}
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-2 gap-3 rounded-lg border border-[#5A222C] bg-[#2B0A10] p-3.5 text-xs">
+                    <div>
+                      <p className="text-[11px] text-[#E2D0D4]">Max DD</p>
+                      <p className="mt-0.5 font-mono font-semibold text-white">
+                        {strategy.maxDD}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-[#E2D0D4]">Win Rate</p>
+                      <p className="mt-0.5 font-mono font-semibold text-white">
+                        {strategy.winRate}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-[#E2D0D4]">Min Deposit</p>
+                      <p className="mt-0.5 font-mono font-semibold text-white">
+                        {strategy.minDeposit}
+                      </p>
+                    </div>
+                    {strategy.maxHardStop && (
+                      <div>
+                        <p className="text-[11px] text-[#E2D0D4]">
+                          Max Hard Stop
+                        </p>
+                        <p className="mt-0.5 font-mono font-semibold text-[#D4AF37]">
+                          {strategy.maxHardStop}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <Link
+                  href="/strategies"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-md bg-[#D4AF37] px-4 py-2.5 text-sm font-semibold text-[#2B0A10] transition hover:bg-[#E5C158]"
+                >
+                  Copy Strategy
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Value / Benefits Section */}
+      <section className="border-b border-[#5A222C] bg-[#2B0A10] py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+              Why Flagshiptrader
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
+              Trading that works around your life. Not the other way around.
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            <div className="rounded-xl border border-[#5A222C] bg-[#3A1118] p-6">
+              <ShieldCheck className="h-6 w-6 text-[#D4AF37]" />
+              <h3 className="mt-4 text-lg font-bold text-white">
+                Your Money Stays in Your Broker
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#E2D0D4]">
+                Direct MT4/MT5 trade mirroring with zero withdrawal or transfer
+                permissions. You retain full custody of your capital at all
+                times.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[#5A222C] bg-[#3A1118] p-6">
+              <Server className="h-6 w-6 text-[#D4AF37]" />
+              <h3 className="mt-4 text-lg font-bold text-white">
+                $8/mo Dedicated VPS Hosting
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#E2D0D4]">
+                Flat $8/month per connected MT5 terminal with no separate 30-day
+                platform access fee. Continuous low-latency execution without
+                leaving your PC on.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[#5A222C] bg-[#3A1118] p-6">
+              <Lock className="h-6 w-6 text-[#D4AF37]" />
+              <h3 className="mt-4 text-lg font-bold text-white">
+                70/30 High-Water Mark Protection
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#E2D0D4]">
+                Keep 70% of net realized profits. The 30% EOD share settles from
+                your $20/$500 prepaid credit buffer only on new highs—and
+                zero-buffer safe pause stops new cycles only once any open
+                position sequence closes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Automation Pipeline Steps */}
+      <section className="border-b border-[#5A222C] bg-[#2B0A10] py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+              From Your Rules to a Deployed EA
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
+              Turn Your XAUUSD &amp; Forex Strategy Into a Custom MT5 Bot.
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                step: "01",
+                title: "Strategy Submission",
+                desc: "Share your entry rules, indicators, confirmations, and risk parameters.",
+              },
+              {
+                step: "02",
+                title: "Technical Analysis",
+                desc: "We review mathematical conditions, resolve edge cases, and author a technical spec.",
+              },
+              {
+                step: "03",
+                title: "Development & Testing",
+                desc: "Custom EA programmed in MQL5 and verified against tick-level historical data.",
+              },
+              {
+                step: "04",
+                title: "Delivery & Support",
+                desc: "Compiled EA, unencrypted MQL5 source code, parameter guide, and 14-day warranty.",
+              },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="rounded-xl border border-[#5A222C] bg-[#3A1118] p-6"
+              >
+                <span className="font-mono text-sm font-bold text-[#D4AF37]">
+                  {item.step}.
+                </span>
+                <h3 className="mt-2 text-lg font-bold text-white">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#E2D0D4]">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#5A222C] bg-[#3A1118] p-6">
+            <div className="flex items-center gap-3">
+              <Cpu className="h-6 w-6 text-[#D4AF37]" />
+              <p className="text-sm font-semibold text-white">
+                Have a Strategy in Mind? Let&apos;s Evaluate Its Feasibility.
+              </p>
+            </div>
+            <Link
+              href="/automation-lab"
+              className="inline-flex items-center gap-2 rounded-md bg-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#2B0A10] transition hover:bg-[#E5C158]"
+            >
+              Open Automation Lab
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. FAQ Accordion */}
+      <section className="border-b border-[#5A222C] bg-[#2B0A10] py-16 lg:py-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+              Clarity &amp; Governance
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
+              Frequently Asked Questions
+            </h2>
+          </div>
+
+          <div className="mt-10 space-y-3">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-xl border border-[#5A222C] bg-[#3A1118]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                  >
+                    <span className="text-sm font-semibold text-white">
+                      {item.q}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#D4AF37] transition-transform ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-[#5A222C] px-5 py-4 text-sm leading-relaxed text-[#E2D0D4]">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. CTA Banner */}
+      <section className="bg-[#2B0A10] py-16 lg:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#3A1118] p-8 text-center sm:p-12">
+            <TrendingUp className="mx-auto h-8 w-8 text-[#D4AF37]" />
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-white">
+              Start copytrading on XAUUSD &amp; Forex today
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#E2D0D4]">
+              Connect your MT4/MT5 account in minutes, keep full broker custody,
+              and pay performance fees only when your equity reaches new highs.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
                 href="/strategies"
-                className="inline-flex items-center gap-2 rounded-md bg-[#B8860B] px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-[#9A6F09]"
+                className="inline-flex items-center gap-2 rounded-md bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-[#2B0A10] transition hover:bg-[#E5C158]"
               >
                 Explore Strategies
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/how-it-works"
-                className="inline-flex items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-5 py-3 text-sm font-medium text-slate-800 transition hover:bg-[#FAFAFA]"
+                href="/portal"
+                className="inline-flex items-center gap-2 rounded-md border border-[#5A222C] bg-[#2B0A10] px-5 py-3 text-sm font-semibold text-white transition hover:border-[#D4AF37]/60"
               >
-                How Capital Isolation Works
+                Client Portal Sign In
               </Link>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Metrics Strip */}
-      <section className="border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-[#E5E7EB] sm:grid-cols-4 sm:divide-y-0">
-          {[
-            { label: "Capital Custody", value: "100% Client" },
-            { label: "Profit Split", value: "70 / 30 HWM" },
-            { label: "Avg. Max Drawdown", value: "4.5%" },
-            { label: "Execution Latency", value: "< 18ms" },
-          ].map((stat) => (
-            <div key={stat.label} className="px-6 py-6">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                {stat.label}
-              </p>
-              <p className="mt-1 font-mono text-xl font-semibold text-slate-900">
-                {stat.value}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured Strategies */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-              Featured Copytrading Strategies
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Verified live execution profiles with strict drawdown controls.
-            </p>
-          </div>
-          <Link
-            href="/strategies"
-            className="text-sm font-medium text-[#B8860B] hover:underline"
-          >
-            View all strategies →
-          </Link>
-        </div>
-
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {STRATEGIES.map((s) => (
-            <div
-              key={s.id}
-              className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#B8860B]">
-                    {s.market}
-                  </span>
-                  <span className="rounded border border-[#E5E7EB] bg-white px-2 py-0.5 text-xs text-slate-600">
-                    {s.riskProfile}
-                  </span>
-                </div>
-                <h3 className="mt-3 text-lg font-semibold text-slate-900">
-                  {s.name}
-                </h3>
-                <p className="mt-2 text-sm text-slate-600">{s.description}</p>
-              </div>
-
-              <div className="mt-6 grid grid-cols-3 gap-2 border-t border-[#E5E7EB] pt-4">
-                <div>
-                  <p className="text-[11px] text-slate-500">30D Gain</p>
-                  <p className="font-mono text-sm font-semibold text-emerald-700">
-                    {s.gain30d}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-slate-500">Max DD</p>
-                  <p className="font-mono text-sm font-semibold text-slate-900">
-                    {s.maxDD}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-slate-500">Win Rate</p>
-                  <p className="font-mono text-sm font-semibold text-slate-900">
-                    {s.winRate}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* High-Water Mark Summary */}
-      <section className="border-t border-[#E5E7EB] bg-[#FAFAFA]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-3">
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-6">
-              <ShieldCheck className="h-6 w-6 text-[#B8860B]" />
-              <h3 className="mt-4 text-base font-semibold text-slate-900">
-                Direct-Broker Isolation
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Your funds never leave your broker. Flagshiptrader connects via
-                read/trade execution permissions with zero withdrawal access.
-              </p>
-            </div>
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-6">
-              <TrendingUp className="h-6 w-6 text-[#B8860B]" />
-              <h3 className="mt-4 text-base font-semibold text-slate-900">
-                70/30 High-Water Mark
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                You keep 70% of net new profits. Performance fees apply only
-                when your account equity exceeds its previous peak.
-              </p>
-            </div>
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-6">
-              <Cpu className="h-6 w-6 text-[#B8860B]" />
-              <h3 className="mt-4 text-base font-semibold text-slate-900">
-                Bespoke Automation Lab
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Have a proprietary edge? Our quantitative engineers convert your
-                discretionary rules into institutional MT4/MT5 software.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-xl border border-[#D4AF37]/40 bg-white p-8 sm:flex-row sm:items-center">
-            <div>
-              <h3 className="text-lg font-semibold text-slate-900">
-                Ready to deploy institutional automation?
-              </h3>
-              <p className="mt-1 text-sm text-slate-600">
-                Model your returns with our interactive 70/30 High-Water Mark
-                calculator.
-              </p>
-            </div>
-            <Link
-              href="/pricing"
-              className="rounded-md bg-[#B8860B] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09]"
-            >
-              Open Profit Calculator
-            </Link>
           </div>
         </div>
       </section>
