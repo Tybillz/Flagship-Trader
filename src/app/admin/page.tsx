@@ -394,7 +394,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-600">
-                    MetaApi Account ID
+                    VPS Terminal ID
                   </label>
                   <input
                     type="text"
@@ -408,7 +408,7 @@ export default function AdminDashboardPage() {
                         )
                       )
                     }
-                    placeholder="MetaApi UUID"
+                    placeholder="VPS Terminal ID"
                     className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
                   />
                 </div>
