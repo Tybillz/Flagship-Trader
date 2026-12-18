@@ -118,6 +118,7 @@ export default function AdminDashboardPage() {
       body: JSON.stringify({
         status: sub.status,
         metaapi_account_id: sub.metaapi_account_id,
+        risk_multiplier: sub.risk_multiplier,
       }),
     });
 
@@ -367,7 +368,7 @@ export default function AdminDashboardPage() {
                 )}
               </div>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div className="mt-4 grid gap-3 sm:grid-cols-4">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-600">
                     Status
@@ -409,6 +410,32 @@ export default function AdminDashboardPage() {
                       )
                     }
                     placeholder="VPS Terminal ID"
+                    className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600">
+                    Risk Multiplier (0.1 - 5.0)
+                  </label>
+                  <input
+                    type="number"
+                    min={0.1}
+                    max={5.0}
+                    step={0.1}
+                    value={sub.risk_multiplier ?? 1.0}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setCopySubs((prev) =>
+                        prev.map((s) =>
+                          s.id === sub.id
+                            ? {
+                                ...s,
+                                risk_multiplier: Number.isFinite(val) ? val : 1.0,
+                              }
+                            : s
+                        )
+                      );
+                    }}
                     className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
                   />
                 </div>

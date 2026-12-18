@@ -17,6 +17,16 @@ export async function PATCH(
   if (body.metaapi_account_id !== undefined) {
     updatePayload.metaapi_account_id = body.metaapi_account_id || null;
   }
+  if (body.risk_multiplier !== undefined) {
+    const parsed = Number(body.risk_multiplier);
+    if (!Number.isFinite(parsed)) {
+      return NextResponse.json(
+        { error: "Invalid risk_multiplier value." },
+        { status: 400 }
+      );
+    }
+    updatePayload.risk_multiplier = Math.min(5.0, Math.max(0.1, parsed));
+  }
 
   const admin = getSupabaseAdmin();
   const { data, error } = await admin
