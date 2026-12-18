@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { KeyRound, Link2, Activity, Wrench, LogOut } from "lucide-react";
+import Link from "next/link";
+import { KeyRound, Link2, Activity, Wrench, LogOut, Download } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
 
@@ -24,10 +25,24 @@ interface CopySubRow {
 
 interface BotRequestRow {
   id: string;
-  tier: string;
+  title: string;
   platform: string;
+  market_pairs: string;
+  timeframe: string;
+  budget_tier: string;
   status: string;
+  quote_amount_ngn: number | null;
+  delivery_file_url: string | null;
 }
+
+const STATUS_BADGE: Record<string, string> = {
+  SUBMITTED: "bg-slate-100 text-slate-700 ring-slate-200",
+  SCOPING: "bg-amber-50 text-[#B8860B] ring-[#D4AF37]/40",
+  QUOTED: "bg-amber-50 text-[#B8860B] ring-[#D4AF37]/50",
+  IN_DEVELOPMENT: "bg-blue-50 text-blue-700 ring-blue-200",
+  DELIVERED: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  CANCELLED: "bg-red-50 text-red-700 ring-red-200",
+};
 
 export default function PortalPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -49,7 +64,11 @@ export default function PortalPage() {
     const [licRes, subRes, botRes] = await Promise.all([
       supabase.from("licenses").select("*").eq("user_id", uid),
       supabase.from("copy_subscriptions").select("*").eq("user_id", uid),
-      supabase.from("bot_requests").select("*").eq("user_id", uid),
+      supabase
+        .from("custom_bot_requests")
+        .select("*")
+        .eq("user_id", uid)
+        .order("created_at", { ascending: false }),
     ]);
 
     const licData = (licRes.data ?? []) as LicenseRow[];
@@ -355,11 +374,19 @@ export default function PortalPage() {
 
         {/* Custom Bot Request Tracker */}
         <div className="rounded-xl border border-[#E5E7EB] bg-white p-6">
-          <div className="flex items-center gap-2">
-            <Wrench className="h-5 w-5 text-[#B8860B]" />
-            <h2 className="text-lg font-semibold text-slate-900">
-              Custom Bot Tracker
-            </h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Wrench className="h-5 w-5 text-[#B8860B]" />
+              <h2 className="text-lg font-semibold text-slate-900">
+                Custom Bot Tracker
+              </h2>
+            </div>
+            <Link
+              href="/automation-lab"
+              className="text-xs font-medium text-[#B8860B] hover:underline"
+            >
+              + New Request
+            </Link>
           </div>
           <div className="mt-4 space-y-3">
             {botRequests.length === 0 ? (
@@ -372,12 +399,38 @@ export default function PortalPage() {
                   key={req.id}
                   className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-4"
                 >
-                  <p className="font-mono text-xs text-[#B8860B]">
-                    {req.tier} · {req.platform}
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {req.title}
+                    </p>
+                    <span
+                      className={`inline-flex shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ring-1 ${
+                        STATUS_BADGE[req.status] ??
+                        "bg-slate-100 text-slate-700 ring-slate-200"
+                      }`}
+                    >
+                      {req.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-mono text-xs text-slate-500">
+                    {req.platform} · {req.timeframe} · {req.market_pairs}
                   </p>
-                  <p className="mt-1 text-xs text-slate-700">
-                    Status: {req.status}
-                  </p>
+                  {req.status === "QUOTED" && req.quote_amount_ngn != null && (
+                    <p className="mt-2 font-mono text-xs font-semibold text-[#B8860B]">
+                      Quote: ₦{req.quote_amount_ngn.toLocaleString()}
+                    </p>
+                  )}
+                  {req.status === "DELIVERED" && req.delivery_file_url && (
+                    <a
+                      href={req.delivery_file_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:underline"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download Compiled Bot
+                    </a>
+                  )}
                 </div>
               ))
             )}

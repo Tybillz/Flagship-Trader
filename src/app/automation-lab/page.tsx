@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { AUTOMATION_TIERS } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
@@ -29,10 +30,11 @@ const WORKFLOW_STEPS = [
 ];
 
 export default function AutomationLabPage() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [tier, setTier] = useState("Level 2");
-  const [platform, setPlatform] = useState("MT5");
+  const [title, setTitle] = useState("");
+  const [platform, setPlatform] = useState<"MT4" | "MT5" | "BOTH">("MT5");
+  const [marketPairs, setMarketPairs] = useState("");
+  const [timeframe, setTimeframe] = useState("M15");
+  const [budgetTier, setBudgetTier] = useState("Level 2");
   const [rules, setRules] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -43,23 +45,42 @@ export default function AutomationLabPage() {
     setSubmitting(true);
     setErrorMsg(null);
 
-    const { data: userData } = await supabase.auth.getUser();
-    const { error } = await supabase.from("bot_requests").insert({
-      user_id: userData?.user?.id ?? null,
-      client_name: name,
-      client_email: email,
-      tier,
-      platform,
-      strategy_rules: rules,
-      status: "Pending Review",
-    });
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
 
-    setSubmitting(false);
-    if (error) {
-      setErrorMsg("Unable to submit request right now. Please try again.");
+    if (!token) {
+      setSubmitting(false);
+      setErrorMsg("Please sign in through the Client Portal before submitting a request.");
       return;
     }
-    setSubmitted(true);
+
+    try {
+      const res = await fetch("/api/custom-bot-requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          title,
+          platform,
+          market_pairs: marketPairs,
+          timeframe,
+          strategy_rules: rules,
+          budget_tier: budgetTier,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || "Unable to submit request.");
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setErrorMsg("Network error while submitting request.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -134,8 +155,11 @@ export default function AutomationLabPage() {
           Submit Custom Bot Specification
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Share your strategy parameters and our engineering desk will respond
-          with a build scope.
+          Share your strategy parameters and track engineering progress in your{" "}
+          <Link href="/portal" className="font-medium text-[#B8860B] underline">
+            Client Portal
+          </Link>
+          .
         </p>
 
         {errorMsg && (
@@ -148,48 +172,55 @@ export default function AutomationLabPage() {
           <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
             <div className="flex items-center gap-2 font-semibold">
               <CheckCircle2 className="h-5 w-5 text-emerald-700" />
-              Specification Received
+              Specification Submitted
             </div>
             <p className="mt-1">
-              Thank you, {name}. Your {tier} ({platform}) request has been
-              logged and can be tracked in your Client Portal.
+              Your request <span className="font-semibold">{title}</span> (
+              {platform} · {timeframe}) is now{" "}
+              <span className="font-mono font-semibold">SUBMITTED</span>.{" "}
+              <Link href="/portal" className="underline">
+                View in Client Portal →
+              </Link>
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div>
+            <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-slate-700">
-                Full Name
+                Project Title
               </label>
               <input
                 type="text"
                 required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. V75 London Session Breakout EA"
                 className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700">
-                Email Address
+                Target Platform
               </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@domain.com"
+              <select
+                value={platform}
+                onChange={(e) =>
+                  setPlatform(e.target.value as "MT4" | "MT5" | "BOTH")
+                }
                 className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
-              />
+              >
+                <option value="MT5">MetaTrader 5 (MT5)</option>
+                <option value="MT4">MetaTrader 4 (MT4)</option>
+                <option value="BOTH">Both MT4 &amp; MT5</option>
+              </select>
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700">
                 Engineering Tier
               </label>
               <select
-                value={tier}
-                onChange={(e) => setTier(e.target.value)}
+                value={budgetTier}
+                onChange={(e) => setBudgetTier(e.target.value)}
                 className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
               >
                 <option value="Level 1">Level 1 — Indicator &amp; Alert</option>
@@ -201,17 +232,29 @@ export default function AutomationLabPage() {
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700">
-                Target Platform
+                Market Pairs / Indices
               </label>
-              <select
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value)}
+              <input
+                type="text"
+                required
+                value={marketPairs}
+                onChange={(e) => setMarketPairs(e.target.value)}
+                placeholder="e.g. Volatility 75, XAUUSD, EURUSD"
                 className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
-              >
-                <option value="MT5">MetaTrader 5 (MT5)</option>
-                <option value="MT4">MetaTrader 4 (MT4)</option>
-                <option value="MT4 & MT5">Both MT4 &amp; MT5</option>
-              </select>
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700">
+                Primary Timeframe
+              </label>
+              <input
+                type="text"
+                required
+                value={timeframe}
+                onChange={(e) => setTimeframe(e.target.value)}
+                placeholder="e.g. M15, H1"
+                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-sm"
+              />
             </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-slate-700">
@@ -222,7 +265,7 @@ export default function AutomationLabPage() {
                 required
                 value={rules}
                 onChange={(e) => setRules(e.target.value)}
-                placeholder="Describe entry triggers, stop loss, take profit, max daily drawdown, and target symbols..."
+                placeholder="Describe entry triggers, stop loss, take profit, max daily drawdown, and session filters..."
                 className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
               />
             </div>
