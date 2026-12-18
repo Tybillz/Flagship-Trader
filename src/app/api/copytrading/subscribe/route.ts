@@ -72,6 +72,7 @@ export async function POST(req: Request) {
         strategy_id: strategy_id.trim(),
         strategy_name: strategy_name.trim(),
         platform: normalizedPlatform,
+        broker: broker_server.trim(),
         broker_server: broker_server.trim(),
         account_number: account_number.trim(),
         risk_multiplier: multiplier,
@@ -82,12 +83,7 @@ export async function POST(req: Request) {
 
     if (error) {
       return NextResponse.json(
-        {
-          error: "Failed to create copytrading subscription.",
-          details: error.message,
-          code: error.code,
-          hint: error.hint,
-        },
+        { error: "Failed to create copytrading subscription." },
         { status: 500 }
       );
     }

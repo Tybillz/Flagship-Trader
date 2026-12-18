@@ -50,11 +50,7 @@ export default function StrategiesPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(
-          data.details
-            ? `${data.error} (${data.details})`
-            : data.error || "Unable to create subscription."
-        );
+        setErrorMsg(data.error || "Unable to create subscription.");
         return;
       }
       setSubmitted(true);
