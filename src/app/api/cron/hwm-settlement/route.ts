@@ -14,7 +14,7 @@ function isAuthorizedCron(request: Request): boolean {
   return bearer === secret || headerSecret === secret;
 }
 
-export async function POST(request: Request) {
+async function handleSettlement(request: Request) {
   if (!process.env.CRON_SECRET) {
     return NextResponse.json(
       { error: "CRON_SECRET is not configured." },
@@ -115,4 +115,12 @@ export async function POST(request: Request) {
     skipped,
     paused_for_buffer: pausedForBuffer,
   });
+}
+
+export async function GET(request: Request) {
+  return handleSettlement(request);
+}
+
+export async function POST(request: Request) {
+  return handleSettlement(request);
 }

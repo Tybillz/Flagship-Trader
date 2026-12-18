@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/hwm-settlement",
+      "schedule": "59 23 * * *"
+    }
+  ]
+}
