@@ -6,10 +6,26 @@ import { X, CheckCircle2 } from "lucide-react";
 import { STRATEGIES, Strategy } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
 
+const BROKER_PRESETS = [
+  "Deriv MT5",
+  "Deriv-Demo",
+  "Deriv-Server",
+  "IC Markets Raw",
+  "Exness Pro",
+  "Exness-MT5Real",
+  "XMGlobal-MT5",
+  "Pepperstone-MT5",
+  "Vantage",
+  "FBS",
+  "Weltrade",
+  "HFM",
+];
+
 export default function StrategiesPage() {
   const [selected, setSelected] = useState<Strategy | null>(null);
   const [platform, setPlatform] = useState<"MT4" | "MT5">("MT5");
   const [broker, setBroker] = useState("Deriv MT5");
+  const [customBroker, setCustomBroker] = useState("");
   const [accountId, setAccountId] = useState("");
   const [riskMultiplier, setRiskMultiplier] = useState("1.0");
   const [submitting, setSubmitting] = useState(false);
@@ -32,6 +48,9 @@ export default function StrategiesPage() {
       return;
     }
 
+    const effectiveBroker =
+      broker === "__OTHER__" ? customBroker.trim() : broker;
+
     try {
       const res = await fetch("/api/copytrading/subscribe", {
         method: "POST",
@@ -43,7 +62,7 @@ export default function StrategiesPage() {
           strategy_id: selected.id,
           strategy_name: selected.name,
           platform,
-          broker_server: broker,
+          broker_server: effectiveBroker,
           account_number: accountId,
           risk_multiplier: Number(riskMultiplier),
         }),
@@ -236,10 +255,23 @@ export default function StrategiesPage() {
                     onChange={(e) => setBroker(e.target.value)}
                     className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-sm text-slate-900"
                   >
-                    <option>Deriv MT5</option>
-                    <option>IC Markets Raw</option>
-                    <option>Exness Pro</option>
+                    {BROKER_PRESETS.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                    <option value="__OTHER__">Other (Enter manually)</option>
                   </select>
+                  {broker === "__OTHER__" && (
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Deriv-Server-02 or Exness-MT5Real15"
+                      value={customBroker}
+                      onChange={(e) => setCustomBroker(e.target.value)}
+                      className="mt-2 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-slate-900"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700">
