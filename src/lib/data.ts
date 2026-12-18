@@ -17,7 +17,7 @@ export const STRATEGIES: Strategy[] = [
     name: "Gold Capital Shield",
     market: "XAUUSD",
     gain30d: "+11.4%",
-    maxDD: "5.2%",
+    maxDD: "20.0%",
     winRate: "74.0%",
     minDeposit: "50,000 USC",
     riskProfile: "Balanced",
