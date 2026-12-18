@@ -136,7 +136,7 @@ export default function CopytradingBillingCards() {
                   </strong>{" "}
                   When the buffer reaches $0.00, copying automatically transitions
                   to PAUSED until refilled. Pausing stops new trading cycles
-                  only once any currently open martingale/grid basket closes.
+                  only once any currently open position sequence closes.
                 </span>
               </li>
             </ul>
