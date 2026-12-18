@@ -65,6 +65,8 @@ export default function PortalPage() {
   const [licenses, setLicenses] = useState<LicenseRow[]>([]);
   const [copySubs, setCopySubs] = useState<CopySubRow[]>([]);
   const [botRequests, setBotRequests] = useState<BotRequestRow[]>([]);
+  const [disconnectTarget, setDisconnectTarget] = useState<CopySubRow | null>(null);
+  const [disconnectError, setDisconnectError] = useState<string | null>(null);
 
   const [selectedLicenseId, setSelectedLicenseId] = useState("");
   const [bindingInput, setBindingInput] = useState("");
@@ -149,29 +151,58 @@ export default function PortalPage() {
   const handleCopyStatus = async (
     subId: string,
     nextStatus: "ACTIVE" | "PAUSED" | "DISCONNECTED"
-  ) => {
+  ): Promise<boolean> => {
     setUpdatingSubId(subId);
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
     if (!token) {
       setUpdatingSubId(null);
-      return;
+      if (nextStatus === "DISCONNECTED") {
+        setDisconnectError("Session expired. Please sign in again.");
+      }
+      return false;
     }
 
-    const res = await fetch(`/api/copytrading/${subId}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ status: nextStatus }),
-    });
+    try {
+      const res = await fetch(`/api/copytrading/${subId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: nextStatus }),
+      });
 
-    if (res.ok && user) {
-      await loadPortalData(user.id);
+      if (res.ok && user) {
+        await loadPortalData(user.id);
+        setUpdatingSubId(null);
+        return true;
+      }
+
+      if (nextStatus === "DISCONNECTED") {
+        const data = await res.json().catch(() => ({}));
+        setDisconnectError(data.error || "Unable to disconnect subscription.");
+      }
+    } catch {
+      if (nextStatus === "DISCONNECTED") {
+        setDisconnectError("Network error while disconnecting subscription.");
+      }
     }
     setUpdatingSubId(null);
+    return false;
   };
+
+  useEffect(() => {
+    if (!disconnectTarget) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && updatingSubId !== disconnectTarget.id) {
+        setDisconnectTarget(null);
+        setDisconnectError(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [disconnectTarget, updatingSubId]);
 
   if (loading) {
     return (
@@ -444,7 +475,10 @@ export default function PortalPage() {
                       <button
                         type="button"
                         disabled={updatingSubId === sub.id}
-                        onClick={() => handleCopyStatus(sub.id, "DISCONNECTED")}
+                        onClick={() => {
+                          setDisconnectError(null);
+                          setDisconnectTarget(sub);
+                        }}
                         className="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
                       >
                         Disconnect
@@ -522,6 +556,88 @@ export default function PortalPage() {
           </div>
         </div>
       </div>
+
+      {disconnectTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="disconnect-dialog-title"
+          onClick={() => {
+            if (updatingSubId !== disconnectTarget.id) {
+              setDisconnectTarget(null);
+              setDisconnectError(null);
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xl"
+          >
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+              Confirm Disconnection
+            </p>
+            <h3
+              id="disconnect-dialog-title"
+              className="mt-1 text-lg font-semibold text-slate-900"
+            >
+              Disconnect Copytrading Subscription?
+            </h3>
+            <p className="mt-2 text-sm text-slate-600">
+              Disconnecting is final, permanently stops copytrading for this
+              subscription, and cannot be undone.
+            </p>
+
+            <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-3 text-xs">
+              <p className="font-semibold text-slate-900">
+                {disconnectTarget.strategy_name}
+              </p>
+              <p className="mt-0.5 font-mono text-slate-600">
+                Account / Terminal ID: {disconnectTarget.account_number}
+              </p>
+            </div>
+
+            {disconnectError && (
+              <p className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                {disconnectError}
+              </p>
+            )}
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={updatingSubId === disconnectTarget.id}
+                onClick={() => {
+                  setDisconnectTarget(null);
+                  setDisconnectError(null);
+                }}
+                className="rounded-md border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={updatingSubId === disconnectTarget.id}
+                onClick={async () => {
+                  const ok = await handleCopyStatus(
+                    disconnectTarget.id,
+                    "DISCONNECTED"
+                  );
+                  if (ok) {
+                    setDisconnectTarget(null);
+                    setDisconnectError(null);
+                  }
+                }}
+                className="rounded-md bg-red-600 px-4 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                {updatingSubId === disconnectTarget.id
+                  ? "Disconnecting..."
+                  : "Disconnect"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
