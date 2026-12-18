@@ -23,6 +23,11 @@ interface CopySubRow {
   account_number: string;
   risk_multiplier: number;
   status: string;
+  hwm_usd?: number | null;
+  cumulative_net_pnl_usd?: number | null;
+  credit_buffer_usd?: number | null;
+  account_balance_usd?: number | null;
+  pause_reason?: string | null;
 }
 
 interface BotRequestRow {
@@ -449,6 +454,24 @@ export default function PortalPage() {
                       {sub.platform ?? "MT5"} · {sub.account_number} ·{" "}
                       {sub.broker_server} · {sub.risk_multiplier ?? 1}x Risk
                     </p>
+                    <p className="mt-1 font-mono text-[11px] text-slate-600">
+                      Buffer: ${(sub.credit_buffer_usd ?? 0).toFixed(2)} / Min $
+                      {Math.max(
+                        20,
+                        Math.ceil((sub.account_balance_usd ?? 500) / 500) * 20
+                      )}{" "}
+                      · HWM: ${(sub.hwm_usd ?? 0).toFixed(2)}
+                    </p>
+                    {sub.status === "PAUSED" &&
+                      ((sub.credit_buffer_usd ?? 0) <= 0 ||
+                        sub.pause_reason === "BUFFER_DEPLETED") && (
+                        <Link
+                          href="/pricing"
+                          className="mt-2 inline-block rounded border border-[#D4AF37]/50 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-[#B8860B] hover:bg-amber-100"
+                        >
+                          Refill Buffer to Resume
+                        </Link>
+                      )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {sub.status === "ACTIVE" && (
