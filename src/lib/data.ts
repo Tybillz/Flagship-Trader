@@ -19,6 +19,7 @@ export const STRATEGIES: Strategy[] = [
     gain30d: "+11.4%",
     maxDD: "20.0%",
     winRate: "74.0%",
+    maxHardStop: "35.0%",
     minDeposit: "50,000 USC",
     riskProfile: "Balanced",
     description:
@@ -56,7 +57,7 @@ export const STRATEGIES: Strategy[] = [
     gain30d: "+6.2%",
     maxDD: "20.4%",
     winRate: "64.0%",
-    maxHardStop: "30.0%",
+    maxHardStop: "35.0%",
     minDeposit: "20,000 USC",
     riskProfile: "Balanced",
     description:
