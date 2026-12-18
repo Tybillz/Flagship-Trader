@@ -8,7 +8,7 @@ export default function CopytradingBillingCards() {
           Copytrading Structure
         </p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
-          Two-Part Execution &amp; Performance Billing
+          Monthly VPS Hosting &amp; 70/30 High-Water Mark Share
         </h2>
         <p className="mt-2 text-sm text-slate-600">
           Transparent billing for XAUUSD and Multi-Currency Forex copytrading
@@ -17,49 +17,49 @@ export default function CopytradingBillingCards() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        {/* Left Card: 30-Day Execution Access */}
+        {/* Left Card: Monthly VPS Hosting */}
         <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
-                30-Day Execution Access
+                Monthly VPS Hosting
               </span>
-              <span className="rounded border border-[#D4AF37]/40 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-[#B8860B]">
-                Flat Access Fee
+              <span className="rounded border border-[#D4AF37]/40 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#B8860B]">
+                $8 / month
               </span>
             </div>
             <h3 className="mt-3 text-xl font-semibold text-slate-900">
-              Dedicated Terminal &amp; Bridge Routing
+              Dedicated MT5 Terminal Hosting
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Covers continuous low-latency signal routing and position
-              synchronization between Flagshiptrader strategies and your
-              connected MT4/MT5 account for 30 calendar days.
+              A flat $8/month fee per connected MT5 terminal covers continuous
+              low-latency execution routing. There is no separate 30-day
+              platform access fee.
             </p>
 
             <ul className="mt-5 space-y-2.5 border-t border-[#E5E7EB] pt-4 text-xs text-slate-600">
               <li className="flex items-start gap-2">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
                 <span>
-                  <strong className="text-slate-900">Renewal Notice:</strong>{" "}
-                  Reminders are issued 5 days before each 30-day cycle expires
-                  so you can renew or pause without interruption.
+                  <strong className="text-slate-900">No Platform Access Fee:</strong>{" "}
+                  Your $8/month hosting covers full terminal connectivity with no
+                  additional 30-day access surcharge.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
                 <span>
-                  <strong className="text-slate-900">Separate Accounting:</strong>{" "}
-                  Access fees are billed independently from High-Water Mark
-                  performance credits.
+                  <strong className="text-slate-900">Separate Billing:</strong>{" "}
+                  Monthly VPS hosting is billed independently from your prepaid
+                  performance credit buffer.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
                 <span>
                   <strong className="text-slate-900">Non-Refundable:</strong>{" "}
-                  Once terminal routing is provisioned and active, the 30-day
-                  access fee is non-refundable.
+                  Once your terminal is provisioned and active, the monthly
+                  hosting fee is non-refundable.
                 </span>
               </li>
             </ul>
@@ -73,39 +73,39 @@ export default function CopytradingBillingCards() {
           </Link>
         </div>
 
-        {/* Right Card: High-Water Mark Performance Share */}
+        {/* Right Card: 70/30 High-Water Mark Profit Share */}
         <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
-                High-Water Mark Share
+                70/30 High-Water Mark
               </span>
               <span className="rounded border border-[#D4AF37]/40 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-[#B8860B]">
-                Pay-On-New-Highs
+                End-of-Day Settlement
               </span>
             </div>
             <h3 className="mt-3 text-xl font-semibold text-slate-900">
-              Performance Credit Accounting
+              Prepaid Credit Buffer &amp; Profit Share
             </h3>
 
             {/* Top Metric Bar */}
             <div className="mt-4 grid grid-cols-3 divide-x divide-[#E5E7EB] rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] text-center">
               <div className="p-3">
-                <p className="text-[11px] text-slate-500">Client Share</p>
+                <p className="text-[11px] text-slate-500">Client Keeps</p>
                 <p className="mt-0.5 font-mono text-base font-semibold text-slate-900">
-                  75%
+                  70%
                 </p>
               </div>
               <div className="p-3">
-                <p className="text-[11px] text-slate-500">Perf. Credit</p>
+                <p className="text-[11px] text-slate-500">EOD Share</p>
                 <p className="mt-0.5 font-mono text-base font-semibold text-[#B8860B]">
-                  25%
+                  30%
                 </p>
               </div>
               <div className="p-3">
                 <p className="text-[11px] text-slate-500">Min. Buffer</p>
                 <p className="mt-0.5 font-mono text-base font-semibold text-slate-900">
-                  $25
+                  $20 / $500
                 </p>
               </div>
             </div>
@@ -114,25 +114,29 @@ export default function CopytradingBillingCards() {
               <li className="flex items-start gap-2">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
                 <span>
-                  <strong className="text-slate-900">Zero Drawdown Fee:</strong>{" "}
-                  No performance credit is assessed during drawdowns or while
-                  recovering back to your prior equity ceiling.
+                  <strong className="text-slate-900">Daily HWM Settlement:</strong>{" "}
+                  30% is settled daily at end-of-day strictly from your prepaid
+                  credit buffer when net realized P&amp;L clears your High-Water
+                  Mark.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
                 <span>
-                  <strong className="text-slate-900">Low-Balance Alerts:</strong>{" "}
-                  Automated notices trigger when your credit buffer drops below
-                  the $25 minimum threshold so copying stays uninterrupted.
+                  <strong className="text-slate-900">Credit Buffer Rule:</strong>{" "}
+                  Minimum $20 prepaid credit buffer per $500 of trading account
+                  balance (e.g., $40 for $1,000, $80 for $2,000).
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
                 <span>
-                  <strong className="text-slate-900">Unused Credits:</strong>{" "}
-                  Any unallocated credit balance above settled fees remains
-                  eligible for withdrawal upon subscription closure.
+                  <strong className="text-slate-900">
+                    Zero-Buffer Safe Pause:
+                  </strong>{" "}
+                  When the buffer reaches $0.00, copying automatically transitions
+                  to PAUSED until refilled. Pausing stops new trading cycles
+                  only once any currently open martingale/grid basket closes.
                 </span>
               </li>
             </ul>
