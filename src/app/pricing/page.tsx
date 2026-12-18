@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import HighWaterMarkBreakdown from "@/components/HighWaterMarkBreakdown";
 
 export default function PricingPage() {
   const [capital, setCapital] = useState(5000);
@@ -162,6 +163,8 @@ export default function PricingPage() {
           </div>
         </div>
       </div>
+
+      <HighWaterMarkBreakdown />
     </div>
   );
 }
