@@ -575,6 +575,34 @@ export default function PortalPage() {
                       </div>
                     </div>
 
+                    {/* Explicit HWM Drawdown / Accrued Fee Status */}
+                    {(() => {
+                      const hwm = Number(sub.hwm_usd ?? 0);
+                      const netPnl = Number(sub.cumulative_net_pnl_usd ?? 0);
+                      const inDrawdown = netPnl < hwm;
+                      const accruedFee = inDrawdown
+                        ? 0
+                        : Math.max(0, Math.round((netPnl - hwm) * 0.3 * 100) / 100);
+                      return (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-[11px]">
+                          <span
+                            className={
+                              inDrawdown
+                                ? "font-medium text-slate-700"
+                                : "font-medium text-emerald-700"
+                            }
+                          >
+                            {inDrawdown
+                              ? "HWM Status: In Drawdown (No Profit Share Charged)"
+                              : "HWM Status: At / Above High-Water Mark"}
+                          </span>
+                          <span className="font-mono text-slate-700">
+                            Accrued HWM Fee: ${accruedFee.toFixed(2)}
+                          </span>
+                        </div>
+                      );
+                    })()}
+
                     {/* Lock Banner & Top-Up Action */}
                     {(isAdminOrBillingLocked || isBelowMinBuffer) && (
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">

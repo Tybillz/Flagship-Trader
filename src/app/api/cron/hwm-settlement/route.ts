@@ -66,23 +66,25 @@ async function handleSettlement(request: Request) {
     const netRealizedPnl = Number(sub.cumulative_net_pnl_usd ?? 0);
     const bufferBefore = Number(sub.credit_buffer_usd ?? 0);
 
-    const deltaAboveHwm = Math.max(0, netRealizedPnl - prevHwm);
-    const fee =
-      deltaAboveHwm > 0 ? Math.round(deltaAboveHwm * 0.3 * 100) / 100 : 0;
-    const newHwm = deltaAboveHwm > 0 ? netRealizedPnl : prevHwm;
-    const bufferAfter = Math.max(
-      0,
-      Math.round((bufferBefore - fee) * 100) / 100
-    );
+    const netNewGain = Math.max(0, netRealizedPnl - prevHwm);
+    const inDrawdownOrFlat = netNewGain <= 0;
 
-    const shouldPause = bufferAfter <= 0;
+    // Never charge profit-share or deduct from credit buffer during drawdown or flat periods.
+    const fee = inDrawdownOrFlat ? 0 : Math.round(netNewGain * 0.3 * 100) / 100;
+    const newHwm = inDrawdownOrFlat ? prevHwm : netRealizedPnl;
+    const bufferAfter = inDrawdownOrFlat
+      ? bufferBefore
+      : Math.max(0, Math.round((bufferBefore - fee) * 100) / 100);
+
+    // Only transition to PAUSED for buffer depletion when an actual HWM fee was charged.
+    const shouldPause = !inDrawdownOrFlat && fee > 0 && bufferAfter <= 0;
     const statusAfter = shouldPause ? "PAUSED" : sub.status;
     const pauseReason = shouldPause ? "BUFFER_DEPLETED" : sub.pause_reason;
 
     const { error: logErr } = await admin.from("hwm_settlement_logs").insert({
       subscription_id: sub.id,
       settlement_date: settlementDate,
-      realized_pnl_delta: Math.round(deltaAboveHwm * 100) / 100,
+      realized_pnl_delta: Math.round(netNewGain * 100) / 100,
       prev_hwm: prevHwm,
       new_hwm: newHwm,
       deduction_usd: fee,
@@ -95,14 +97,20 @@ async function handleSettlement(request: Request) {
       continue;
     }
 
+    const subUpdate: Record<string, unknown> = {
+      hwm_usd: newHwm,
+      credit_buffer_usd: bufferAfter,
+      status: statusAfter,
+      pause_reason: pauseReason,
+    };
+    if (shouldPause) {
+      subUpdate.paused_by = "SYSTEM";
+      subUpdate.paused_at = new Date().toISOString();
+    }
+
     await admin
       .from("copy_subscriptions")
-      .update({
-        hwm_usd: newHwm,
-        credit_buffer_usd: bufferAfter,
-        status: statusAfter,
-        pause_reason: pauseReason,
-      })
+      .update(subUpdate)
       .eq("id", sub.id);
 
     processed++;
