@@ -51,6 +51,7 @@ const STATUS_BADGE_STYLES: Record<string, string> = {
 export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [authState, setAuthState] = useState<"ok" | "unauth" | "forbidden">("ok");
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [botRequests, setBotRequests] = useState<BotRequest[]>([]);
   const [copySubs, setCopySubs] = useState<CopySubscription[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -59,6 +60,7 @@ export default function AdminDashboardPage() {
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
 
@@ -69,6 +71,7 @@ export default function AdminDashboardPage() {
     }
 
     const res = await fetch("/api/admin/overview", {
+      cache: "no-store",
       headers: { Authorization: `Bearer ${token}` },
     });
 
@@ -88,6 +91,11 @@ export default function AdminDashboardPage() {
       setBotRequests(data.botRequests ?? []);
       setCopySubs(data.copySubscriptions ?? []);
       setAuthState("ok");
+    } else {
+      const errBody = await res.json().catch(() => ({}));
+      setLoadError(
+        errBody.error || `Failed to load admin overview (HTTP ${res.status}).`
+      );
     }
     setLoading(false);
   }, []);
@@ -235,18 +243,33 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
-          Operations Console
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-          Admin Dashboard
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Manage custom bot quotes, engineering deliveries, and copytrading
-          account activations.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
+            Operations Console
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+            Admin Dashboard
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            Manage custom bot quotes, engineering deliveries, and copytrading
+            account activations.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => loadOverview()}
+          className="rounded-md border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:border-[#181a4a]/40 hover:text-[#181a4a]"
+        >
+          Refresh Data
+        </button>
       </div>
+
+      {loadError && (
+        <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {loadError}
+        </div>
+      )}
 
       {/* Custom Bot Requests */}
       <section className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6">

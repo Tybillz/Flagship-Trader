@@ -47,8 +47,15 @@ export async function GET(request: Request) {
       : null,
   }));
 
-  return NextResponse.json({
-    botRequests: botRes.data ?? [],
-    copySubscriptions,
-  });
+  return NextResponse.json(
+    {
+      botRequests: botRes.data ?? [],
+      copySubscriptions,
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store, max-age=0",
+      },
+    }
+  );
 }
