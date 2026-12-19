@@ -4,6 +4,82 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+
+    // Credit Buffer Top-Up flow
+    if (body.payment_type === "BUFFER_TOPUP") {
+      const { subscription_id, amount_usd, email, userId } = body as {
+        subscription_id?: string;
+        amount_usd?: number;
+        email?: string;
+        userId?: string;
+      };
+
+      const amountUsd = Number(amount_usd);
+      if (!subscription_id || !email || !Number.isFinite(amountUsd) || amountUsd < 20) {
+        return NextResponse.json(
+          { error: "Valid subscription_id, email, and amount_usd (minimum $20) are required." },
+          { status: 400 }
+        );
+      }
+
+      const paystackSecret = process.env.PAYSTACK_SECRET_KEY;
+      if (!paystackSecret) {
+        return NextResponse.json(
+          { error: "Payment gateway is not configured." },
+          { status: 500 }
+        );
+      }
+
+      const supabaseAdmin = getSupabaseAdmin();
+      const { data: sub, error: subError } = await supabaseAdmin
+        .from("copy_subscriptions")
+        .select("id, user_id, account_number")
+        .eq("id", subscription_id)
+        .single();
+
+      if (subError || !sub) {
+        return NextResponse.json(
+          { error: "Copytrading subscription not found." },
+          { status: 404 }
+        );
+      }
+
+      const paystackRes = await fetch(
+        "https://api.paystack.co/transaction/initialize",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${paystackSecret}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            amount: Math.round(amountUsd * 100),
+            currency: "USD",
+            metadata: {
+              payment_type: "BUFFER_TOPUP",
+              subscription_id: sub.id,
+              amount_usd: Number(amountUsd.toFixed(2)),
+              user_id: userId ?? sub.user_id ?? null,
+            },
+          }),
+        }
+      );
+
+      const paystackData = await paystackRes.json();
+      if (!paystackRes.ok || !paystackData.status) {
+        return NextResponse.json(
+          { error: paystackData.message || "Unable to initialize buffer top-up." },
+          { status: 502 }
+        );
+      }
+
+      return NextResponse.json({
+        authorization_url: paystackData.data.authorization_url,
+        reference: paystackData.data.reference,
+      });
+    }
+
     const { productId, email, userId, licenseType, currency = "NGN" } = body as {
       productId: string;
       email: string;

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
@@ -613,12 +613,48 @@ export default function PortalPage() {
                                 2
                               )} minimum required for your account tier ($20 per $500).`}
                         </span>
-                        <Link
-                          href="/how-it-works#pricing"
-                          className="shrink-0 rounded bg-[#181a4a] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09]"
+                        <button
+                          type="button"
+                          disabled={updatingSubId === sub.id}
+                          onClick={async () => {
+                            if (!user?.email) {
+                              setSubActionError("Please sign in again to top up your credit buffer.");
+                              return;
+                            }
+                            setSubActionError(null);
+                            setUpdatingSubId(sub.id);
+                            try {
+                              const currentBuf = Number(sub.credit_buffer_usd ?? 0);
+                              const shortfall = Math.max(20, Math.ceil(minRequiredBuffer - currentBuf));
+                              const res = await fetch("/api/paystack/initialize", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  payment_type: "BUFFER_TOPUP",
+                                  subscription_id: sub.id,
+                                  amount_usd: shortfall,
+                                  email: user.email,
+                                  userId: user.id,
+                                }),
+                              });
+                              const data = await res.json().catch(() => ({}));
+                              if (!res.ok || !data.authorization_url) {
+                                setSubActionError(
+                                  data.error || "Unable to initialize Paystack buffer top-up."
+                                );
+                                return;
+                              }
+                              window.location.href = data.authorization_url;
+                            } catch {
+                              setSubActionError("Network error while initializing Paystack checkout.");
+                            } finally {
+                              setUpdatingSubId(null);
+                            }
+                          }}
+                          className="shrink-0 rounded bg-[#181a4a] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09] disabled:opacity-50"
                         >
-                          Top Up Buffer
-                        </Link>
+                          {updatingSubId === sub.id ? "Redirecting..." : "Top Up Buffer"}
+                        </button>
                       </div>
                     )}
                   </div>
