@@ -12,12 +12,16 @@ export async function PATCH(
   const { id } = await context.params;
   const body = await request.json();
 
+  const admin = getSupabaseAdmin();
   const updatePayload: Record<string, unknown> = {};
+
   if (body.status !== undefined) {
     const nextStatus = String(body.status).toUpperCase();
     updatePayload.status = nextStatus;
     if (nextStatus === "PAUSED") {
-      const requestedReason = String(body.pause_reason ?? "ADMIN_HOLD").toUpperCase();
+      const requestedReason = String(
+        body.pause_reason ?? "ADMIN_HOLD"
+      ).toUpperCase();
       updatePayload.paused_by = "ADMIN";
       updatePayload.paused_at = new Date().toISOString();
       updatePayload.pause_reason =
@@ -30,12 +34,15 @@ export async function PATCH(
       updatePayload.pause_reason = "NONE";
     }
   }
+
   if (body.pause_reason !== undefined && body.status === undefined) {
     updatePayload.pause_reason = String(body.pause_reason).toUpperCase();
   }
+
   if (body.metaapi_account_id !== undefined) {
     updatePayload.metaapi_account_id = body.metaapi_account_id || null;
   }
+
   if (body.risk_multiplier !== undefined) {
     const parsed = Number(body.risk_multiplier);
     if (!Number.isFinite(parsed)) {
@@ -47,7 +54,42 @@ export async function PATCH(
     updatePayload.risk_multiplier = Math.min(5.0, Math.max(0.1, parsed));
   }
 
-  const admin = getSupabaseAdmin();
+  if (body.credit_buffer_usd !== undefined) {
+    const parsed = Number(body.credit_buffer_usd);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      return NextResponse.json(
+        { error: "Invalid credit_buffer_usd value." },
+        { status: 400 }
+      );
+    }
+    updatePayload.credit_buffer_usd = Number(parsed.toFixed(2));
+  }
+
+  if (body.credit_buffer_delta !== undefined) {
+    const delta = Number(body.credit_buffer_delta);
+    if (!Number.isFinite(delta)) {
+      return NextResponse.json(
+        { error: "Invalid credit_buffer_delta value." },
+        { status: 400 }
+      );
+    }
+    const { data: current, error: fetchError } = await admin
+      .from("copy_subscriptions")
+      .select("credit_buffer_usd")
+      .eq("id", id)
+      .single();
+
+    if (fetchError || !current) {
+      return NextResponse.json(
+        { error: "Subscription not found." },
+        { status: 404 }
+      );
+    }
+
+    const base = Number(current.credit_buffer_usd ?? 0);
+    updatePayload.credit_buffer_usd = Number(Math.max(0, base + delta).toFixed(2));
+  }
+
   const { data, error } = await admin
     .from("copy_subscriptions")
     .update(updatePayload)

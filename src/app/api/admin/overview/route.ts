@@ -25,8 +25,30 @@ export async function GET(request: Request) {
     );
   }
 
+  // Enrich subscriptions with client email when available
+  const emailByUserId = new Map<string, string>();
+  try {
+    const { data: usersData } = await admin.auth.admin.listUsers({
+      perPage: 1000,
+    });
+    for (const u of usersData?.users ?? []) {
+      if (u.id && u.email) {
+        emailByUserId.set(u.id, u.email);
+      }
+    }
+  } catch {
+    // Non-fatal: table will fall back to user_id if email lookup fails
+  }
+
+  const copySubscriptions = (copyRes.data ?? []).map((sub) => ({
+    ...sub,
+    client_email: sub.user_id
+      ? emailByUserId.get(sub.user_id) ?? null
+      : null,
+  }));
+
   return NextResponse.json({
     botRequests: botRes.data ?? [],
-    copySubscriptions: copyRes.data ?? [],
+    copySubscriptions,
   });
 }

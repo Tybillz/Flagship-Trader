@@ -20,20 +20,40 @@ interface BotRequest {
 
 interface CopySubscription {
   id: string;
+  user_id?: string | null;
+  client_email?: string | null;
   strategy_name: string;
   platform: string;
   broker_server: string;
   account_number: string;
   risk_multiplier: number;
+  credit_buffer_usd?: number | null;
   status: string;
+  pause_reason?: string | null;
   metaapi_account_id: string | null;
 }
+
+const COPY_STATUS_FILTERS = [
+  "ALL",
+  "CONNECTING",
+  "ACTIVE",
+  "PAUSED",
+  "DISCONNECTED",
+] as const;
+
+const STATUS_BADGE_STYLES: Record<string, string> = {
+  CONNECTING: "bg-amber-50 text-amber-800 ring-amber-200",
+  ACTIVE: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  PAUSED: "bg-red-50 text-red-700 ring-red-200",
+  DISCONNECTED: "bg-slate-100 text-slate-600 ring-slate-200",
+};
 
 export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [authState, setAuthState] = useState<"ok" | "unauth" | "forbidden">("ok");
   const [botRequests, setBotRequests] = useState<BotRequest[]>([]);
   const [copySubs, setCopySubs] = useState<CopySubscription[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
 
@@ -103,11 +123,38 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const saveCopySub = async (sub: CopySubscription) => {
+  const saveCopySub = async (
+    sub: CopySubscription,
+    override?: Partial<CopySubscription>
+  ) => {
     setSavingId(sub.id);
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
-    if (!token) return;
+    if (!token) {
+      setSavingId(null);
+      return;
+    }
+
+    const payload: Record<string, unknown> = {
+      status: override?.status ?? sub.status,
+      metaapi_account_id:
+        override?.metaapi_account_id !== undefined
+          ? override.metaapi_account_id
+          : sub.metaapi_account_id,
+      risk_multiplier: override?.risk_multiplier ?? sub.risk_multiplier,
+    };
+
+    if (override?.pause_reason !== undefined) {
+      payload.pause_reason = override.pause_reason;
+    }
+
+    const bufferVal =
+      override?.credit_buffer_usd !== undefined
+        ? override.credit_buffer_usd
+        : sub.credit_buffer_usd;
+    if (bufferVal !== undefined && bufferVal !== null) {
+      payload.credit_buffer_usd = Number(bufferVal);
+    }
 
     const res = await fetch(`/api/admin/copy-subscriptions/${sub.id}`, {
       method: "PATCH",
@@ -115,19 +162,30 @@ export default function AdminDashboardPage() {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({
-        status: sub.status,
-        metaapi_account_id: sub.metaapi_account_id,
-        risk_multiplier: sub.risk_multiplier,
-      }),
+      body: JSON.stringify(payload),
     });
 
     setSavingId(null);
     if (res.ok) {
+      const data = await res.json();
+      if (data.subscription) {
+        setCopySubs((prev) =>
+          prev.map((s) =>
+            s.id === sub.id
+              ? { ...data.subscription, client_email: s.client_email }
+              : s
+          )
+        );
+      }
       setSavedId(sub.id);
       setTimeout(() => setSavedId(null), 2500);
     }
   };
+
+  const filteredCopySubs =
+    statusFilter === "ALL"
+      ? copySubs
+      : copySubs.filter((s) => s.status === statusFilter);
 
   if (loading) {
     return (
@@ -141,7 +199,7 @@ export default function AdminDashboardPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 text-center">
-          <Shield className="mx-auto h-8 w-8 text-[#B8860B]" />
+          <Shield className="mx-auto h-8 w-8 text-[#181a4a]" />
           <h1 className="mt-3 text-xl font-semibold text-slate-900">
             Admin Sign-In Required
           </h1>
@@ -150,7 +208,7 @@ export default function AdminDashboardPage() {
           </p>
           <Link
             href="/portal"
-            className="mt-5 inline-block rounded-md bg-[#B8860B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
+            className="mt-5 inline-block rounded-md bg-[#181a4a] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
           >
             Sign In at Portal
           </Link>
@@ -178,7 +236,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
           Operations Console
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
@@ -193,7 +251,7 @@ export default function AdminDashboardPage() {
       {/* Custom Bot Requests */}
       <section className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6">
         <div className="flex items-center gap-2">
-          <Wrench className="h-5 w-5 text-[#B8860B]" />
+          <Wrench className="h-5 w-5 text-[#181a4a]" />
           <h2 className="text-lg font-semibold text-slate-900">
             Custom Bot Requests ({botRequests.length})
           </h2>
@@ -325,7 +383,7 @@ export default function AdminDashboardPage() {
                   type="button"
                   disabled={savingId === req.id}
                   onClick={() => saveBotRequest(req)}
-                  className="rounded-md bg-[#B8860B] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#9A6F09] disabled:opacity-50"
+                  className="rounded-md bg-[#181a4a] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#9A6F09] disabled:opacity-50"
                 >
                   {savingId === req.id ? "Saving..." : "Save Request"}
                 </button>
@@ -337,121 +395,284 @@ export default function AdminDashboardPage() {
 
       {/* Copytrading Subscriptions */}
       <section className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6">
-        <div className="flex items-center gap-2">
-          <Activity className="h-5 w-5 text-[#B8860B]" />
-          <h2 className="text-lg font-semibold text-slate-900">
-            Copytrading Subscriptions ({copySubs.length})
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Activity className="h-5 w-5 text-[#181a4a]" />
+            <h2 className="text-lg font-semibold text-slate-900">
+              Copytrading Subscriptions ({copySubs.length})
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {COPY_STATUS_FILTERS.map((st) => {
+              const count =
+                st === "ALL"
+                  ? copySubs.length
+                  : copySubs.filter((s) => s.status === st).length;
+              const active = statusFilter === st;
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition ${
+                    active
+                      ? "bg-[#181a4a] text-white"
+                      : "border border-[#E5E7EB] bg-white text-slate-600 hover:border-[#181a4a]/40 hover:text-[#181a4a]"
+                  }`}
+                >
+                  {st} ({count})
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-5 space-y-4">
-          {copySubs.map((sub) => (
-            <div
-              key={sub.id}
-              className="rounded-lg border border-[#E5E7EB] bg-white p-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900">
-                    {sub.strategy_name}
-                  </h3>
-                  <p className="font-mono text-xs text-slate-500">
-                    {sub.platform} · {sub.account_number} · {sub.broker_server}{" "}
-                    · {sub.risk_multiplier}x Risk
-                  </p>
-                </div>
-                {savedId === sub.id && (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Saved
-                  </span>
-                )}
-              </div>
-
-              <div className="mt-4 grid gap-3 sm:grid-cols-4">
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
-                    Status
-                  </label>
-                  <select
-                    value={sub.status}
-                    onChange={(e) =>
-                      setCopySubs((prev) =>
-                        prev.map((s) =>
-                          s.id === sub.id ? { ...s, status: e.target.value } : s
-                        )
-                      )
-                    }
-                    className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-1.5 font-mono text-xs"
-                  >
-                    {["CONNECTING", "ACTIVE", "PAUSED", "DISCONNECTED"].map(
-                      (s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
-                    VPS Terminal ID
-                  </label>
-                  <input
-                    type="text"
-                    value={sub.metaapi_account_id ?? ""}
-                    onChange={(e) =>
-                      setCopySubs((prev) =>
-                        prev.map((s) =>
-                          s.id === sub.id
-                            ? { ...s, metaapi_account_id: e.target.value }
-                            : s
-                        )
-                      )
-                    }
-                    placeholder="VPS Terminal ID"
-                    className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
-                    Risk Multiplier (0.1 - 5.0)
-                  </label>
-                  <input
-                    type="number"
-                    min={0.1}
-                    max={5.0}
-                    step={0.1}
-                    value={sub.risk_multiplier ?? 1.0}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setCopySubs((prev) =>
-                        prev.map((s) =>
-                          s.id === sub.id
-                            ? {
-                                ...s,
-                                risk_multiplier: Number.isFinite(val) ? val : 1.0,
-                              }
-                            : s
-                        )
-                      );
-                    }}
-                    className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
-                  />
-                </div>
-                <div className="flex items-end justify-end">
-                  <button
-                    type="button"
-                    disabled={savingId === sub.id}
-                    onClick={() => saveCopySub(sub)}
-                    className="rounded-md bg-[#B8860B] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#9A6F09] disabled:opacity-50"
-                  >
-                    {savingId === sub.id ? "Saving..." : "Save Subscription"}
-                  </button>
-                </div>
-              </div>
+          {filteredCopySubs.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-[#E5E7EB] bg-white p-8 text-center text-sm text-slate-500">
+              No copytrading subscriptions in{" "}
+              <span className="font-mono font-semibold">{statusFilter}</span>{" "}
+              status.
             </div>
-          ))}
+          ) : (
+            filteredCopySubs.map((sub) => {
+              const badgeStyle =
+                STATUS_BADGE_STYLES[sub.status] ??
+                "bg-slate-100 text-slate-700 ring-slate-200";
+              const vpsReady = Boolean(sub.metaapi_account_id?.trim());
+              return (
+                <div
+                  key={sub.id}
+                  className="rounded-lg border border-[#E5E7EB] bg-white p-5"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-semibold text-slate-900">
+                          {sub.strategy_name}
+                        </h3>
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ring-1 ring-inset ${badgeStyle}`}
+                        >
+                          {sub.status}
+                        </span>
+                        {sub.status === "PAUSED" &&
+                          sub.pause_reason &&
+                          sub.pause_reason !== "NONE" && (
+                            <span className="rounded bg-red-50 px-2 py-0.5 font-mono text-[10px] font-medium text-red-700 ring-1 ring-inset ring-red-200">
+                              {sub.pause_reason}
+                            </span>
+                          )}
+                        <span
+                          className={`rounded px-2 py-0.5 font-mono text-[10px] font-medium ring-1 ring-inset ${
+                            vpsReady
+                              ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                              : "bg-amber-50 text-amber-800 ring-amber-200"
+                          }`}
+                        >
+                          {vpsReady ? "VPS Ready" : "VPS Pending"}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-mono text-xs text-slate-600">
+                        {sub.client_email ||
+                          (sub.user_id
+                            ? `User: ${sub.user_id.slice(0, 8)}…`
+                            : "Unknown client")}{" "}
+                        · {sub.platform} {sub.account_number} ·{" "}
+                        {sub.broker_server} · {sub.risk_multiplier}x Risk
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                        Credit Buffer:{" "}
+                        <span className="font-semibold text-slate-900">
+                          ${Number(sub.credit_buffer_usd ?? 0).toFixed(2)}
+                        </span>
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {savedId === sub.id && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+                          <CheckCircle2 className="h-4 w-4" />
+                          Saved
+                        </span>
+                      )}
+                      {(sub.status === "CONNECTING" ||
+                        sub.status === "DISCONNECTED") && (
+                        <button
+                          type="button"
+                          disabled={savingId === sub.id}
+                          onClick={() => saveCopySub(sub, { status: "ACTIVE" })}
+                          className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+                        >
+                          Approve / Activate
+                        </button>
+                      )}
+                      {sub.status === "ACTIVE" && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={savingId === sub.id}
+                            onClick={() =>
+                              saveCopySub(sub, {
+                                status: "PAUSED",
+                                pause_reason: "ADMIN_HOLD",
+                              })
+                            }
+                            className="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                          >
+                            Pause (Admin Hold)
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingId === sub.id}
+                            onClick={() =>
+                              saveCopySub(sub, {
+                                status: "PAUSED",
+                                pause_reason: "BILLING_HOLD",
+                              })
+                            }
+                            className="rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                          >
+                            Billing Hold
+                          </button>
+                        </>
+                      )}
+                      {sub.status === "PAUSED" && (
+                        <button
+                          type="button"
+                          disabled={savingId === sub.id}
+                          onClick={() =>
+                            saveCopySub(sub, {
+                              status: "ACTIVE",
+                              pause_reason: "NONE",
+                            })
+                          }
+                          className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+                        >
+                          Resume (Clear Hold)
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid gap-3 sm:grid-cols-5">
+                    <div>
+                      <label className="block text-[11px] font-medium text-slate-600">
+                        Status
+                      </label>
+                      <select
+                        value={sub.status}
+                        onChange={(e) =>
+                          setCopySubs((prev) =>
+                            prev.map((s) =>
+                              s.id === sub.id
+                                ? { ...s, status: e.target.value }
+                                : s
+                            )
+                          )
+                        }
+                        className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-1.5 font-mono text-xs"
+                      >
+                        {["CONNECTING", "ACTIVE", "PAUSED", "DISCONNECTED"].map(
+                          (s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          )
+                        )}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-slate-600">
+                        VPS Terminal ID
+                      </label>
+                      <input
+                        type="text"
+                        value={sub.metaapi_account_id ?? ""}
+                        onChange={(e) =>
+                          setCopySubs((prev) =>
+                            prev.map((s) =>
+                              s.id === sub.id
+                                ? { ...s, metaapi_account_id: e.target.value }
+                                : s
+                            )
+                          )
+                        }
+                        placeholder="VPS Terminal ID"
+                        className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-slate-600">
+                        Credit Buffer (USD)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        step={0.01}
+                        value={sub.credit_buffer_usd ?? 0}
+                        onChange={(e) => {
+                          const val = Number(e.target.value);
+                          setCopySubs((prev) =>
+                            prev.map((s) =>
+                              s.id === sub.id
+                                ? {
+                                    ...s,
+                                    credit_buffer_usd: Number.isFinite(val)
+                                      ? Math.max(0, val)
+                                      : 0,
+                                  }
+                                : s
+                            )
+                          );
+                        }}
+                        className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-slate-600">
+                        Risk Multiplier (0.1 - 5.0)
+                      </label>
+                      <input
+                        type="number"
+                        min={0.1}
+                        max={5.0}
+                        step={0.1}
+                        value={sub.risk_multiplier ?? 1.0}
+                        onChange={(e) => {
+                          const val = Number(e.target.value);
+                          setCopySubs((prev) =>
+                            prev.map((s) =>
+                              s.id === sub.id
+                                ? {
+                                    ...s,
+                                    risk_multiplier: Number.isFinite(val)
+                                      ? val
+                                      : 1.0,
+                                  }
+                                : s
+                            )
+                          );
+                        }}
+                        className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
+                      />
+                    </div>
+                    <div className="flex items-end justify-end">
+                      <button
+                        type="button"
+                        disabled={savingId === sub.id}
+                        onClick={() => saveCopySub(sub)}
+                        className="w-full rounded-md bg-[#181a4a] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#9A6F09] disabled:opacity-50"
+                      >
+                        {savingId === sub.id ? "Saving..." : "Save Changes"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </section>
     </div>
