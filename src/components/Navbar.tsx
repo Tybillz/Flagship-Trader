@@ -8,12 +8,12 @@ import { useState } from "react";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/strategies", label: "Strategies" },
-  { href: "/how-it-works", label: "How It Works" },
-  { href: "/products", label: "Products" },
-  { href: "/automation-lab", label: "Automation Lab" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/portal", label: "Portal" },
+  { href: "/strategies", label: "Systems" },
+  { href: "/how-it-works", label: "Execution Flow" },
+  { href: "/products", label: "Software" },
+  { href: "/automation-lab", label: "Bot Studio" },
+  { href: "/pricing", label: "Plans & Rates" },
+  { href: "/portal", label: "Member Area" },
 ];
 
 export function Navbar() {
@@ -21,20 +21,20 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E5E7EB] bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-[#5A222C] bg-[#2B0A10]/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5 bg-transparent">
           <Image
             src="/logo-ft.png"
             alt="Flagshiptrader"
             width={36}
             height={36}
             priority
-            className="h-9 w-9 shrink-0 rounded-md object-contain"
+            className="h-9 w-9 shrink-0 bg-transparent object-contain"
           />
           <span className="text-[17px] tracking-tight">
-            <span className="font-bold text-slate-900">Flagship</span>
-            <span className="font-normal text-[#B8860B]">trader</span>
+            <span className="font-bold text-white">Flagship</span>
+            <span className="font-normal text-[#D4AF37]">trader</span>
           </span>
         </Link>
 
@@ -47,8 +47,8 @@ export function Navbar() {
                 href={item.href}
                 className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[#D4AF37]/10 text-[#B8860B] ring-1 ring-inset ring-[#D4AF37]/40"
-                    : "text-slate-600 hover:bg-[#FAFAFA] hover:text-slate-900"
+                    ? "bg-[#D4AF37]/15 text-[#D4AF37] ring-1 ring-inset ring-[#D4AF37]/40"
+                    : "text-[#E5D3D6] hover:bg-[#3A1118] hover:text-white"
                 }`}
               >
                 {item.label}
@@ -60,7 +60,7 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/strategies"
-            className="rounded-md bg-[#B8860B] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#9A6F09]"
+            className="rounded-md bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#2B0A10] shadow-sm transition hover:bg-[#E5C158]"
           >
             Start Copying
           </Link>
@@ -69,7 +69,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex items-center justify-center rounded-md border border-[#E5E7EB] p-2 text-slate-700 md:hidden"
+          className="inline-flex items-center justify-center rounded-md border border-[#5A222C] p-2 text-[#E5D3D6] hover:border-[#D4AF37]/60 hover:text-white md:hidden"
           aria-label="Toggle navigation"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -77,7 +77,7 @@ export function Navbar() {
       </div>
 
       {open && (
-        <div className="border-t border-[#E5E7EB] bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-[#5A222C] bg-[#2B0A10] px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
               const active = pathname === item.href;
@@ -88,8 +88,8 @@ export function Navbar() {
                   onClick={() => setOpen(false)}
                   className={`rounded-md px-3 py-2 text-sm font-medium ${
                     active
-                      ? "bg-[#D4AF37]/10 text-[#B8860B]"
-                      : "text-slate-700 hover:bg-[#FAFAFA]"
+                      ? "bg-[#D4AF37]/15 text-[#D4AF37]"
+                      : "text-[#E5D3D6] hover:bg-[#3A1118] hover:text-white"
                   }`}
                 >
                   {item.label}
