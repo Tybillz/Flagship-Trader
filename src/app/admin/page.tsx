@@ -136,10 +136,12 @@ export default function AdminDashboardPage() {
     override?: Partial<CopySubscription>
   ) => {
     setSavingId(sub.id);
+    setLoadError(null);
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
     if (!token) {
       setSavingId(null);
+      setLoadError("Session expired. Please sign in again.");
       return;
     }
 
@@ -187,6 +189,12 @@ export default function AdminDashboardPage() {
       }
       setSavedId(sub.id);
       setTimeout(() => setSavedId(null), 2500);
+    } else {
+      const errBody = await res.json().catch(() => ({}));
+      const msg =
+        errBody.error ||
+        `Failed to update subscription ${sub.account_number} (HTTP ${res.status}).`;
+      setLoadError(msg);
     }
   };
 

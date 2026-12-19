@@ -99,7 +99,12 @@ export async function PATCH(
 
   if (error) {
     return NextResponse.json(
-      { error: "Failed to update copytrading subscription." },
+      {
+        error: error.message || "Failed to update copytrading subscription.",
+        code: error.code ?? null,
+        details: error.details ?? null,
+        hint: error.hint ?? null,
+      },
       { status: 500 }
     );
   }
