@@ -255,9 +255,11 @@ export default function HomePage() {
                       {strategy.riskProfile}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-xl font-bold text-white">
-                    {strategy.name}
-                  </h3>
+                  <Link href={`/strategies/${strategy.slug}`} className="block">
+                    <h3 className="mt-3 text-xl font-bold text-white transition hover:text-[#D4AF37]">
+                      {strategy.name}
+                    </h3>
+                  </Link>
                   <p className="mt-1 font-mono text-2xl font-bold text-emerald-400">
                     {strategy.gain30d}{" "}
                     <span className="text-xs font-normal text-[#E2D0D4]">
@@ -301,7 +303,7 @@ export default function HomePage() {
                 </div>
 
                 <Link
-                  href="/strategies"
+                  href={`/strategies/${strategy.slug}`}
                   className="mt-6 inline-flex w-full items-center justify-center rounded-md bg-[#D4AF37] px-4 py-2.5 text-sm font-semibold text-[#2B0A10] transition hover:bg-[#E5C158]"
                 >
                   Copy Strategy
