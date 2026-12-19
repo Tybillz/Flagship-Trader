@@ -32,8 +32,9 @@ export function Navbar() {
             priority
             className="h-9 w-9 shrink-0 rounded-md object-contain"
           />
-          <span className="text-base font-semibold tracking-tight text-slate-900">
-            Flagshiptrader
+          <span className="text-[17px] tracking-tight">
+            <span className="font-bold text-slate-900">Flagship</span>
+            <span className="font-normal text-[#B8860B]">trader</span>
           </span>
         </Link>
 

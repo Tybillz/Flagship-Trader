@@ -15,8 +15,9 @@ export function Footer() {
                 height={32}
                 className="h-8 w-8 shrink-0 rounded-md object-contain"
               />
-              <span className="text-sm font-semibold text-slate-900">
-                Flagshiptrader
+              <span className="text-[15px] tracking-tight">
+                <span className="font-bold text-slate-900">Flagship</span>
+                <span className="font-normal text-[#B8860B]">trader</span>
               </span>
             </div>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
