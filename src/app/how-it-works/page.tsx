@@ -1,25 +1,27 @@
-import Link from "next/link";
-import { Lock, ArrowLeftRight, BarChart3 } from "lucide-react";
+﻿import { Lock, ArrowLeftRight, BarChart3 } from "lucide-react";
+import HighWaterMarkCalculator from "@/components/HighWaterMarkCalculator";
+import CopytradingBillingCards from "@/components/CopytradingBillingCards";
+import HighWaterMarkBreakdown from "@/components/HighWaterMarkBreakdown";
 
 export default function HowItWorksPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
           Architecture &amp; Alignment
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
           How Flagshiptrader Works
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          Designed around institutional capital isolation and strict
-          High-Water Mark fee alignment.
+          Designed around institutional capital isolation, transparent VPS
+          hosting, and strict High-Water Mark 70/30 fee alignment.
         </p>
       </div>
 
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6">
-          <Lock className="h-6 w-6 text-[#B8860B]" />
+          <Lock className="h-6 w-6 text-[#181a4a]" />
           <h2 className="mt-4 text-lg font-semibold text-slate-900">
             1. Direct-Broker Capital Isolation
           </h2>
@@ -30,7 +32,7 @@ export default function HowItWorksPage() {
           </p>
         </div>
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6">
-          <ArrowLeftRight className="h-6 w-6 text-[#B8860B]" />
+          <ArrowLeftRight className="h-6 w-6 text-[#181a4a]" />
           <h2 className="mt-4 text-lg font-semibold text-slate-900">
             2. Real-Time Trade Mirroring
           </h2>
@@ -41,7 +43,7 @@ export default function HowItWorksPage() {
           </p>
         </div>
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6">
-          <BarChart3 className="h-6 w-6 text-[#B8860B]" />
+          <BarChart3 className="h-6 w-6 text-[#181a4a]" />
           <h2 className="mt-4 text-lg font-semibold text-slate-900">
             3. High-Water Mark 70/30 Split
           </h2>
@@ -53,39 +55,13 @@ export default function HowItWorksPage() {
         </div>
       </div>
 
-      <div className="mt-12 rounded-xl border border-[#E5E7EB] bg-white p-8">
-        <h3 className="text-lg font-semibold text-slate-900">
-          High-Water Mark Example
-        </h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-4">
-            <p className="text-xs text-slate-500">Month 1: +$2,000 Profit</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-slate-900">
-              Client: +$1,400 · Fee: $600
-            </p>
-          </div>
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-4">
-            <p className="text-xs text-slate-500">Month 2: -$500 Drawdown</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-slate-900">
-              Client: -$500 · Fee: $0
-            </p>
-          </div>
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-4">
-            <p className="text-xs text-slate-500">Month 3: +$1,500 Recovery</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-slate-900">
-              Fee only on $1,000 net new high ($300)
-            </p>
-          </div>
-        </div>
-        <div className="mt-6">
-          <Link
-            href="/pricing"
-            className="text-sm font-medium text-[#B8860B] hover:underline"
-          >
-            Test your own numbers in the Profit Calculator →
-          </Link>
-        </div>
+      <div id="pricing" className="scroll-mt-24">
+        <CopytradingBillingCards />
       </div>
+
+      <HighWaterMarkCalculator />
+
+      <HighWaterMarkBreakdown />
     </div>
   );
 }

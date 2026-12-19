@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import Image from "next/image";
 
 export function Footer() {
@@ -17,7 +17,7 @@ export function Footer() {
               />
               <span className="text-[15px] tracking-tight">
                 <span className="font-bold text-slate-900">Flagship</span>
-                <span className="font-normal text-[#B8860B]">trader</span>
+                <span className="font-normal text-[#181a4a]">trader</span>
               </span>
             </div>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
@@ -33,22 +33,22 @@ export function Footer() {
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
               <li>
-                <Link href="/strategies" className="hover:text-[#B8860B]">
+                <Link href="/strategies" className="hover:text-[#181a4a]">
                   Copytrading Strategies
                 </Link>
               </li>
               <li>
-                <Link href="/products" className="hover:text-[#B8860B]">
+                <Link href="/products" className="hover:text-[#181a4a]">
                   EAs &amp; Indicators
                 </Link>
               </li>
               <li>
-                <Link href="/automation-lab" className="hover:text-[#B8860B]">
+                <Link href="/automation-lab" className="hover:text-[#181a4a]">
                   Automation Lab
                 </Link>
               </li>
               <li>
-                <Link href="/portal" className="hover:text-[#B8860B]">
+                <Link href="/portal" className="hover:text-[#181a4a]">
                   Client Portal
                 </Link>
               </li>
@@ -61,12 +61,12 @@ export function Footer() {
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
               <li>
-                <Link href="/how-it-works" className="hover:text-[#B8860B]">
+                <Link href="/how-it-works" className="hover:text-[#181a4a]">
                   Capital Isolation
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="hover:text-[#B8860B]">
+                <Link href="/how-it-works#pricing" className="hover:text-[#181a4a]">
                   70/30 High-Water Mark
                 </Link>
               </li>
