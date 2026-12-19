@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import Image from "next/image";
 
 export function Footer() {
@@ -68,6 +68,11 @@ export function Footer() {
               <li>
                 <Link href="/how-it-works#pricing" className="hover:text-[#181a4a]">
                   70/30 High-Water Mark
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-[#181a4a]">
+                  Terms of Service
                 </Link>
               </li>
             </ul>
