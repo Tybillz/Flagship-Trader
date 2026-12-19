@@ -274,6 +274,285 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 1.5. Three Core Offerings (Custom Graphics) */}
+      <section className="border-b border-[#5A222C] bg-[#2B0A10] py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+              Our Three Core Pillars
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
+              Everything You Need to Trade Systematically
+            </h2>
+            <p className="mt-2 text-sm text-[#E2D0D4]">
+              Choose hands-free copytrading, license proven MT4/MT5 software, or
+              commission a bespoke bot built around your exact strategy rules.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {/* Pillar 1: Copytrading */}
+            <Link
+              href="/strategies"
+              className="group flex flex-col rounded-2xl border border-[#5A222C] bg-[#3A1118] p-6 transition hover:border-[#D4AF37]/60"
+            >
+              <div className="flex h-36 items-center justify-center rounded-xl border border-[#5A222C] bg-[#2B0A10] p-4">
+                <svg
+                  viewBox="0 0 220 110"
+                  className="h-full w-full"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  {/* Signal arcs */}
+                  <path
+                    d="M68 55H118"
+                    stroke="#D4AF37"
+                    strokeWidth="2"
+                    strokeDasharray="4 4"
+                  />
+                  <path
+                    d="M118 55L156 26"
+                    stroke="#D4AF37"
+                    strokeWidth="1.75"
+                    strokeOpacity="0.8"
+                  />
+                  <path
+                    d="M118 55L156 84"
+                    stroke="#D4AF37"
+                    strokeWidth="1.75"
+                    strokeOpacity="0.8"
+                  />
+                  {/* Master node */}
+                  <rect
+                    x="18"
+                    y="33"
+                    width="50"
+                    height="44"
+                    rx="10"
+                    fill="#3A1118"
+                    stroke="#D4AF37"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M31 60L39 50L47 55L56 43"
+                    stroke="#D4AF37"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {/* Hub dot */}
+                  <circle cx="118" cy="55" r="7" fill="#D4AF37" />
+                  <circle
+                    cx="118"
+                    cy="55"
+                    r="13"
+                    stroke="#D4AF37"
+                    strokeOpacity="0.35"
+                    strokeWidth="1.5"
+                  />
+                  {/* Client nodes */}
+                  <rect
+                    x="156"
+                    y="12"
+                    width="46"
+                    height="28"
+                    rx="7"
+                    fill="#3A1118"
+                    stroke="#5A222C"
+                    strokeWidth="1.5"
+                  />
+                  <circle cx="170" cy="26" r="3" fill="#34D399" />
+                  <path
+                    d="M179 26H192"
+                    stroke="#E5D3D6"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <rect
+                    x="156"
+                    y="70"
+                    width="46"
+                    height="28"
+                    rx="7"
+                    fill="#3A1118"
+                    stroke="#5A222C"
+                    strokeWidth="1.5"
+                  />
+                  <circle cx="170" cy="84" r="3" fill="#34D399" />
+                  <path
+                    d="M179 84H192"
+                    stroke="#E5D3D6"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+              <span className="mt-5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                01 · Systems
+              </span>
+              <h3 className="mt-1 text-xl font-bold text-white transition group-hover:text-[#D4AF37]">
+                Managed Copytrading
+              </h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-[#E2D0D4]">
+                Mirror verified XAUUSD &amp; Forex master strategies directly in
+                your own MT5 broker account under 70/30 High-Water Mark.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4AF37]">
+                Explore Systems
+                <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+
+            {/* Pillar 2: Products Selling / Rent */}
+            <Link
+              href="/products"
+              className="group flex flex-col rounded-2xl border border-[#5A222C] bg-[#3A1118] p-6 transition hover:border-[#D4AF37]/60"
+            >
+              <div className="flex h-36 items-center justify-center rounded-xl border border-[#5A222C] bg-[#2B0A10] p-4">
+                <svg
+                  viewBox="0 0 220 110"
+                  className="h-full w-full"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  {/* Terminal window */}
+                  <rect
+                    x="32"
+                    y="14"
+                    width="156"
+                    height="82"
+                    rx="10"
+                    fill="#3A1118"
+                    stroke="#5A222C"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="32"
+                    y1="32"
+                    x2="188"
+                    y2="32"
+                    stroke="#5A222C"
+                    strokeWidth="1.5"
+                  />
+                  <circle cx="48" cy="23" r="3" fill="#D4AF37" />
+                  <circle cx="60" cy="23" r="3" fill="#B8989D" fillOpacity="0.6" />
+                  <circle cx="72" cy="23" r="3" fill="#B8989D" fillOpacity="0.6" />
+                  {/* Candlesticks */}
+                  <line x1="64" y1="48" x2="64" y2="82" stroke="#D4AF37" strokeWidth="1.5" />
+                  <rect x="59" y="57" width="10" height="16" rx="1.5" fill="#D4AF37" />
+                  <line x1="88" y1="42" x2="88" y2="76" stroke="#34D399" strokeWidth="1.5" />
+                  <rect x="83" y="48" width="10" height="18" rx="1.5" fill="#34D399" />
+                  <line x1="112" y1="50" x2="112" y2="84" stroke="#E5D3D6" strokeWidth="1.5" strokeOpacity="0.6" />
+                  <rect x="107" y="58" width="10" height="14" rx="1.5" fill="#E5D3D6" fillOpacity="0.6" />
+                  <line x1="136" y1="38" x2="136" y2="72" stroke="#D4AF37" strokeWidth="1.5" />
+                  <rect x="131" y="44" width="10" height="20" rx="1.5" fill="#D4AF37" />
+                  {/* License badge */}
+                  <rect
+                    x="154"
+                    y="46"
+                    width="24"
+                    height="28"
+                    rx="5"
+                    fill="#2B0A10"
+                    stroke="#D4AF37"
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d="M161 60L164.5 63.5L171 56.5"
+                    stroke="#D4AF37"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              <span className="mt-5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                02 · Software
+              </span>
+              <h3 className="mt-1 text-xl font-bold text-white transition group-hover:text-[#D4AF37]">
+                Products: Buy or Rent
+              </h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-[#E2D0D4]">
+                Purchase lifetime licenses or flexible monthly rentals for our
+                standalone MT4/MT5 Expert Advisors and precision indicators.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4AF37]">
+                Browse Software
+                <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+
+            {/* Pillar 3: Custom Bot Building */}
+            <Link
+              href="/automation-lab"
+              className="group flex flex-col rounded-2xl border border-[#5A222C] bg-[#3A1118] p-6 transition hover:border-[#D4AF37]/60"
+            >
+              <div className="flex h-36 items-center justify-center rounded-xl border border-[#5A222C] bg-[#2B0A10] p-4">
+                <svg
+                  viewBox="0 0 220 110"
+                  className="h-full w-full"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  {/* Blueprint grid lines */}
+                  <line x1="20" y1="28" x2="200" y2="28" stroke="#5A222C" strokeOpacity="0.4" strokeDasharray="3 3" />
+                  <line x1="20" y1="55" x2="200" y2="55" stroke="#5A222C" strokeOpacity="0.4" strokeDasharray="3 3" />
+                  <line x1="20" y1="82" x2="200" y2="82" stroke="#5A222C" strokeOpacity="0.4" strokeDasharray="3 3" />
+                  {/* Code brackets & slash */}
+                  <path
+                    d="M72 34L48 55L72 76"
+                    stroke="#D4AF37"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M148 34L172 55L148 76"
+                    stroke="#D4AF37"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M120 28L100 82"
+                    stroke="#E5D3D6"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                  {/* Center gear ring */}
+                  <circle
+                    cx="110"
+                    cy="55"
+                    r="28"
+                    stroke="#D4AF37"
+                    strokeOpacity="0.28"
+                    strokeWidth="2"
+                    strokeDasharray="6 6"
+                  />
+                </svg>
+              </div>
+              <span className="mt-5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                03 · Bot Studio
+              </span>
+              <h3 className="mt-1 text-xl font-bold text-white transition group-hover:text-[#D4AF37]">
+                Custom Bot Building
+              </h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-[#E2D0D4]">
+                Commission a custom MT4/MT5 Expert Advisor or indicator built
+                from your exact rules with unencrypted MQL5 source code.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4AF37]">
+                Open Bot Studio
+                <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* 2. Featured Strategies Grid */}
       <section className="border-b border-[#5A222C] bg-[#2B0A10] py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
