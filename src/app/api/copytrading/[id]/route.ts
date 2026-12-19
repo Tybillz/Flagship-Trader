@@ -44,6 +44,57 @@ export async function PATCH(
       );
     }
 
+    const LOCKED_REASONS = new Set([
+      "BILLING_HOLD",
+      "BUFFER_DEPLETED",
+      "ADMIN_HOLD",
+    ]);
+    const currentPauseReason = String(
+      existing.pause_reason ?? "NONE"
+    ).toUpperCase();
+    const minRequiredBuffer = Math.max(
+      20,
+      Math.ceil(Number(existing.account_balance_usd ?? 500) / 500) * 20
+    );
+    const currentBuffer = Number(existing.credit_buffer_usd ?? 0);
+
+    if (nextStatus === "ACTIVE") {
+      if (
+        existing.paused_by === "ADMIN" ||
+        LOCKED_REASONS.has(currentPauseReason)
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "This subscription is locked by billing or admin hold. Top up your credit buffer or contact support to clear the hold before resuming.",
+          },
+          { status: 403 }
+        );
+      }
+
+      if (currentBuffer < minRequiredBuffer) {
+        return NextResponse.json(
+          {
+            error: `Minimum credit buffer of $${minRequiredBuffer.toFixed(
+              2
+            )} is required to resume (current: $${currentBuffer.toFixed(2)}).`,
+          },
+          { status: 403 }
+        );
+      }
+    }
+
+    const statusUpdate: Record<string, unknown> = { status: nextStatus };
+    if (nextStatus === "PAUSED") {
+      statusUpdate.paused_by = "CLIENT";
+      statusUpdate.pause_reason = "CLIENT_PAUSED";
+      statusUpdate.paused_at = new Date().toISOString();
+    } else if (nextStatus === "ACTIVE") {
+      statusUpdate.paused_by = null;
+      statusUpdate.pause_reason = "NONE";
+      statusUpdate.paused_at = null;
+    }
+
     // Optional MetaApi CopyFactory sync when METAAPI_TOKEN is configured
     const metaApiToken = process.env.METAAPI_TOKEN;
     if (metaApiToken && existing.metaapi_account_id) {
@@ -78,7 +129,7 @@ export async function PATCH(
 
     const { data: updated, error: updateError } = await admin
       .from("copy_subscriptions")
-      .update({ status: nextStatus })
+      .update(statusUpdate)
       .eq("id", id)
       .eq("user_id", userData.user.id)
       .select()

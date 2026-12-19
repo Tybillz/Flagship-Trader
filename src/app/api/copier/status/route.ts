@@ -27,7 +27,9 @@ export async function GET(request: Request) {
   const admin = getSupabaseAdmin();
   const { data, error } = await admin
     .from("copy_subscriptions")
-    .select("account_number, status, strategy_name, risk_multiplier, updated_at")
+    .select(
+      "account_number, status, strategy_name, risk_multiplier, pause_reason, paused_by, updated_at"
+    )
     .eq("account_number", account)
     .order("updated_at", { ascending: false })
     .limit(1)
@@ -55,9 +57,18 @@ export async function GET(request: Request) {
     ? Math.min(5.0, Math.max(0.1, rawMultiplier))
     : 1.0;
 
+  const pauseReason = String(data.pause_reason ?? "NONE").toUpperCase();
+  const isHeld = ["BILLING_HOLD", "ADMIN_HOLD", "BUFFER_DEPLETED"].includes(
+    pauseReason
+  );
+  const executionAllowed = data.status === "ACTIVE" && !isHeld;
+
   return NextResponse.json({
     account: data.account_number,
     status: data.status,
+    execution_allowed: executionAllowed,
+    pause_reason: pauseReason,
+    paused_by: data.paused_by ?? null,
     strategy: data.strategy_name,
     risk_multiplier: riskMultiplier,
     updated_at: data.updated_at,

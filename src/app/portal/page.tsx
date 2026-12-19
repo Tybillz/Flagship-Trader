@@ -28,6 +28,9 @@ interface CopySubRow {
   credit_buffer_usd?: number | null;
   account_balance_usd?: number | null;
   pause_reason?: string | null;
+  paused_by?: string | null;
+  paused_at?: string | null;
+  vps_status?: string | null;
 }
 
 interface BotRequestRow {
@@ -72,6 +75,7 @@ export default function PortalPage() {
   const [botRequests, setBotRequests] = useState<BotRequestRow[]>([]);
   const [disconnectTarget, setDisconnectTarget] = useState<CopySubRow | null>(null);
   const [disconnectError, setDisconnectError] = useState<string | null>(null);
+  const [subActionError, setSubActionError] = useState<string | null>(null);
 
   const [selectedLicenseId, setSelectedLicenseId] = useState("");
   const [bindingInput, setBindingInput] = useState("");
@@ -158,12 +162,15 @@ export default function PortalPage() {
     nextStatus: "ACTIVE" | "PAUSED" | "DISCONNECTED"
   ): Promise<boolean> => {
     setUpdatingSubId(subId);
+    setSubActionError(null);
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
     if (!token) {
       setUpdatingSubId(null);
       if (nextStatus === "DISCONNECTED") {
         setDisconnectError("Session expired. Please sign in again.");
+      } else {
+        setSubActionError("Session expired. Please sign in again.");
       }
       return false;
     }
@@ -184,13 +191,18 @@ export default function PortalPage() {
         return true;
       }
 
+      const data = await res.json().catch(() => ({}));
+      const msg = data.error || "Unable to update subscription status.";
       if (nextStatus === "DISCONNECTED") {
-        const data = await res.json().catch(() => ({}));
-        setDisconnectError(data.error || "Unable to disconnect subscription.");
+        setDisconnectError(msg);
+      } else {
+        setSubActionError(msg);
       }
     } catch {
       if (nextStatus === "DISCONNECTED") {
         setDisconnectError("Network error while disconnecting subscription.");
+      } else {
+        setSubActionError("Network error while updating subscription status.");
       }
     }
     setUpdatingSubId(null);
@@ -425,91 +437,165 @@ export default function PortalPage() {
               + Add Strategy
             </Link>
           </div>
+          {subActionError && (
+            <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+              {subActionError}
+            </div>
+          )}
           <div className="mt-4 space-y-3">
             {copySubs.length === 0 ? (
               <p className="text-sm text-slate-500">
                 No active copytrading subscriptions yet.
               </p>
             ) : (
-              copySubs.map((sub) => (
-                <div
-                  key={sub.id}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-slate-900">
-                        {sub.strategy_name}
-                      </p>
-                      <span
-                        className={`inline-flex rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ring-1 ${
-                          COPY_STATUS_BADGE[sub.status] ??
-                          "bg-slate-100 text-slate-700 ring-slate-200"
-                        }`}
-                      >
-                        {sub.status}
-                      </span>
+              copySubs.map((sub) => {
+                const minRequiredBuffer = Math.max(
+                  20,
+                  Math.ceil((sub.account_balance_usd ?? 500) / 500) * 20
+                );
+                const currentBuffer = sub.credit_buffer_usd ?? 0;
+                const pauseReason = String(
+                  sub.pause_reason ?? "NONE"
+                ).toUpperCase();
+                const isAdminOrBillingLocked =
+                  sub.paused_by === "ADMIN" ||
+                  ["BILLING_HOLD", "BUFFER_DEPLETED", "ADMIN_HOLD"].includes(
+                    pauseReason
+                  );
+                const isBelowMinBuffer = currentBuffer < minRequiredBuffer;
+                const resumeLocked =
+                  sub.status === "PAUSED" &&
+                  (isAdminOrBillingLocked || isBelowMinBuffer);
+
+                return (
+                  <div
+                    key={sub.id}
+                    className="flex flex-col gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4"
+                  >
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold text-slate-900">
+                            {sub.strategy_name}
+                          </p>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ring-1 ${
+                              COPY_STATUS_BADGE[sub.status] ??
+                              "bg-slate-100 text-slate-700 ring-slate-200"
+                            }`}
+                          >
+                            {sub.status}
+                          </span>
+                          <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-700 ring-1 ring-slate-200">
+                            VPS ($8/mo): {sub.vps_status ?? "ACTIVE"}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 font-mono text-xs text-slate-500">
+                          {sub.platform ?? "MT5"} · {sub.account_number} ·{" "}
+                          {sub.broker_server} · {sub.risk_multiplier ?? 1}x Risk
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {sub.status === "ACTIVE" && (
+                          <button
+                            type="button"
+                            disabled={updatingSubId === sub.id}
+                            onClick={() => handleCopyStatus(sub.id, "PAUSED")}
+                            className="rounded border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                          >
+                            Pause
+                          </button>
+                        )}
+                        {sub.status === "PAUSED" && (
+                          <button
+                            type="button"
+                            disabled={updatingSubId === sub.id || resumeLocked}
+                            onClick={() => handleCopyStatus(sub.id, "ACTIVE")}
+                            className="rounded border border-[#D4AF37]/40 bg-amber-50 px-2.5 py-1 text-xs font-medium text-[#B8860B] hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {resumeLocked ? "Resume Locked" : "Resume"}
+                          </button>
+                        )}
+                        {sub.status !== "DISCONNECTED" && (
+                          <button
+                            type="button"
+                            disabled={updatingSubId === sub.id}
+                            onClick={() => {
+                              setDisconnectError(null);
+                              setDisconnectTarget(sub);
+                            }}
+                            className="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                          >
+                            Disconnect
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <p className="mt-0.5 font-mono text-xs text-slate-500">
-                      {sub.platform ?? "MT5"} · {sub.account_number} ·{" "}
-                      {sub.broker_server} · {sub.risk_multiplier ?? 1}x Risk
-                    </p>
-                    <p className="mt-1 font-mono text-[11px] text-slate-600">
-                      Buffer: ${(sub.credit_buffer_usd ?? 0).toFixed(2)} / Min $
-                      {Math.max(
-                        20,
-                        Math.ceil((sub.account_balance_usd ?? 500) / 500) * 20
-                      )}{" "}
-                      · HWM: ${(sub.hwm_usd ?? 0).toFixed(2)}
-                    </p>
-                    {sub.status === "PAUSED" &&
-                      ((sub.credit_buffer_usd ?? 0) <= 0 ||
-                        sub.pause_reason === "BUFFER_DEPLETED") && (
+
+                    {/* Balance & Buffer Summary Strip */}
+                    <div className="grid grid-cols-2 gap-3 rounded-md border border-[#E5E7EB] bg-[#FAFAFA] p-3 text-xs sm:grid-cols-4">
+                      <div>
+                        <p className="text-[10px] text-slate-500">
+                          Credit Buffer
+                        </p>
+                        <p
+                          className={`mt-0.5 font-mono font-semibold ${
+                            isBelowMinBuffer
+                              ? "text-red-700"
+                              : "text-emerald-700"
+                          }`}
+                        >
+                          ${currentBuffer.toFixed(2)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-500">
+                          Min. Required
+                        </p>
+                        <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                          ${minRequiredBuffer.toFixed(2)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-500">
+                          High-Water Mark
+                        </p>
+                        <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                          ${(sub.hwm_usd ?? 0).toFixed(2)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-500">
+                          Net Realized P&amp;L
+                        </p>
+                        <p className="mt-0.5 font-mono font-semibold text-slate-900">
+                          ${(sub.cumulative_net_pnl_usd ?? 0).toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Lock Banner & Top-Up Action */}
+                    {(isAdminOrBillingLocked || isBelowMinBuffer) && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                        <span>
+                          {isAdminOrBillingLocked
+                            ? `Locked (${pauseReason.replace("_", " ")}): Resume is disabled until billing/admin clearance. Any open position sequence completes normally before new cycles pause.`
+                            : `Credit buffer is below the $${minRequiredBuffer.toFixed(
+                                2
+                              )} minimum required for your account tier ($20 per $500).`}
+                        </span>
                         <Link
                           href="/pricing"
-                          className="mt-2 inline-block rounded border border-[#D4AF37]/50 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-[#B8860B] hover:bg-amber-100"
+                          className="shrink-0 rounded bg-[#B8860B] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09]"
                         >
-                          Refill Buffer to Resume
+                          Top Up Buffer
                         </Link>
-                      )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {sub.status === "ACTIVE" && (
-                      <button
-                        type="button"
-                        disabled={updatingSubId === sub.id}
-                        onClick={() => handleCopyStatus(sub.id, "PAUSED")}
-                        className="rounded border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
-                      >
-                        Pause
-                      </button>
-                    )}
-                    {sub.status === "PAUSED" && (
-                      <button
-                        type="button"
-                        disabled={updatingSubId === sub.id}
-                        onClick={() => handleCopyStatus(sub.id, "ACTIVE")}
-                        className="rounded border border-[#D4AF37]/40 bg-amber-50 px-2.5 py-1 text-xs font-medium text-[#B8860B] hover:bg-amber-100 disabled:opacity-50"
-                      >
-                        Resume
-                      </button>
-                    )}
-                    {sub.status !== "DISCONNECTED" && (
-                      <button
-                        type="button"
-                        disabled={updatingSubId === sub.id}
-                        onClick={() => {
-                          setDisconnectError(null);
-                          setDisconnectTarget(sub);
-                        }}
-                        className="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
-                      >
-                        Disconnect
-                      </button>
+                      </div>
                     )}
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

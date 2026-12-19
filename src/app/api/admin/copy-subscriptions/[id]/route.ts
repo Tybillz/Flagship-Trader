@@ -13,7 +13,26 @@ export async function PATCH(
   const body = await request.json();
 
   const updatePayload: Record<string, unknown> = {};
-  if (body.status !== undefined) updatePayload.status = body.status;
+  if (body.status !== undefined) {
+    const nextStatus = String(body.status).toUpperCase();
+    updatePayload.status = nextStatus;
+    if (nextStatus === "PAUSED") {
+      const requestedReason = String(body.pause_reason ?? "ADMIN_HOLD").toUpperCase();
+      updatePayload.paused_by = "ADMIN";
+      updatePayload.paused_at = new Date().toISOString();
+      updatePayload.pause_reason =
+        requestedReason === "CLIENT_PAUSED" || requestedReason === "NONE"
+          ? "ADMIN_HOLD"
+          : requestedReason;
+    } else if (nextStatus === "ACTIVE") {
+      updatePayload.paused_by = null;
+      updatePayload.paused_at = null;
+      updatePayload.pause_reason = "NONE";
+    }
+  }
+  if (body.pause_reason !== undefined && body.status === undefined) {
+    updatePayload.pause_reason = String(body.pause_reason).toUpperCase();
+  }
   if (body.metaapi_account_id !== undefined) {
     updatePayload.metaapi_account_id = body.metaapi_account_id || null;
   }
