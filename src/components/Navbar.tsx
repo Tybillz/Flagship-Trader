@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
@@ -23,9 +24,14 @@ export function Navbar() {
     <header className="sticky top-0 z-50 border-b border-[#E5E7EB] bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4AF37]/50 bg-[#FAFAFA] font-mono text-sm font-bold text-[#B8860B]">
-            FT
-          </span>
+          <Image
+            src="/logo-ft.png"
+            alt="Flagshiptrader"
+            width={36}
+            height={36}
+            priority
+            className="h-9 w-9 shrink-0 rounded-md object-contain"
+          />
           <span className="text-base font-semibold tracking-tight text-slate-900">
             Flagshiptrader
           </span>

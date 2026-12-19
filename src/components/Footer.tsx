@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export function Footer() {
   return (
@@ -6,10 +7,14 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded border border-[#D4AF37]/50 bg-white font-mono text-xs font-bold text-[#B8860B]">
-                FT
-              </span>
+            <div className="flex items-center gap-2.5">
+              <Image
+                src="/logo-ft.png"
+                alt="Flagshiptrader"
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0 rounded-md object-contain"
+              />
               <span className="text-sm font-semibold text-slate-900">
                 Flagshiptrader
               </span>
