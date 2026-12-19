@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -48,9 +48,57 @@ const FAQ_ITEMS = [
   },
 ];
 
+interface MasterSnapshot {
+  strategy_name: string;
+  equity_usd: number;
+  daily_pnl_usd: number;
+  status: string;
+  updated_at: string;
+}
+
+function formatUsd(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+function formatSignedUsd(value: number): string {
+  const abs = formatUsd(Math.abs(value));
+  return value >= 0 ? `+${abs}` : `-${abs}`;
+}
+
 export default function HomePage() {
   const [marketFilter, setMarketFilter] = useState<string>("ALL");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [snapshot, setSnapshot] = useState<MasterSnapshot | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/master-snapshot")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.snapshot) {
+          setSnapshot(data.snapshot);
+        }
+      })
+      .catch(() => {
+        // Keep awaiting sync state on error
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updatedDateLabel = snapshot?.updated_at
+    ? new Date(snapshot.updated_at).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
 
   const filteredStrategies =
     marketFilter === "ALL"
@@ -147,26 +195,40 @@ export default function HomePage() {
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#2B0A10] px-2.5 py-1 font-mono text-[11px] font-medium text-[#D4AF37]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    ACTIVE
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        snapshot ? "bg-emerald-400" : "bg-[#D4AF37]"
+                      }`}
+                    />
+                    {snapshot?.status ?? "ACTIVE"}
                   </span>
                 </div>
 
                 <div className="mt-5 grid grid-cols-2 gap-4">
                   <div className="rounded-lg border border-[#5A222C] bg-[#2B0A10] p-4">
                     <p className="text-[11px] text-[#E2D0D4]">
-                      Sample Account Equity
+                      Master Account Equity
                     </p>
                     <p className="mt-1 font-mono text-lg font-bold text-white">
-                      $3,842.50
+                      {snapshot ? formatUsd(Number(snapshot.equity_usd)) : "--"}
                     </p>
                   </div>
                   <div className="rounded-lg border border-[#5A222C] bg-[#2B0A10] p-4">
                     <p className="text-[11px] text-[#E2D0D4]">
-                      Sample Session P&amp;L
+                      Daily Session P&amp;L
                     </p>
-                    <p className="mt-1 font-mono text-lg font-bold text-emerald-400">
-                      +$348.20
+                    <p
+                      className={`mt-1 font-mono text-lg font-bold ${
+                        snapshot
+                          ? Number(snapshot.daily_pnl_usd) >= 0
+                            ? "text-emerald-400"
+                            : "text-rose-400"
+                          : "text-white"
+                      }`}
+                    >
+                      {snapshot
+                        ? formatSignedUsd(Number(snapshot.daily_pnl_usd))
+                        : "--"}
                     </p>
                   </div>
                 </div>
@@ -175,7 +237,8 @@ export default function HomePage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs font-semibold text-white">
-                        Gold Capital Shield (XAUUSD)
+                        {snapshot?.strategy_name ??
+                          "Gold Capital Shield (XAUUSD)"}
                       </p>
                       <p className="mt-0.5 text-[11px] text-[#E2D0D4]">
                         Auto-Replication Active · 1.0x Risk
@@ -186,6 +249,12 @@ export default function HomePage() {
                     </span>
                   </div>
                 </div>
+
+                <p className="mt-3 text-right font-mono text-[10px] text-[#B8989D]">
+                  {updatedDateLabel
+                    ? `Updated daily · ${updatedDateLabel}`
+                    : "Awaiting daily sync"}
+                </p>
               </div>
             </div>
           </div>
