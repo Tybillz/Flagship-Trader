@@ -111,9 +111,11 @@ export default function StrategiesPage() {
                   {strategy.riskProfile}
                 </span>
               </div>
-              <h2 className="mt-3 text-xl font-semibold text-slate-900">
-                {strategy.name}
-              </h2>
+              <Link href={`/strategies/${strategy.slug}`} className="block">
+                <h2 className="mt-3 text-xl font-semibold text-slate-900 transition hover:text-[#B8860B]">
+                  {strategy.name}
+                </h2>
+              </Link>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 {strategy.description}
               </p>
