@@ -48,9 +48,14 @@ export async function POST(req: Request) {
       ) {
         const supabaseAdmin = getSupabaseAdmin();
         const subscriptionId = String(metadata.subscription_id);
-        const creditedUsd = Number(
-          metadata.amount_usd ?? Number(event.data?.amount ?? 0) / 100
-        );
+        const creditedUsd = Number(metadata.amount_usd);
+        if (!Number.isFinite(creditedUsd) || creditedUsd <= 0) {
+          console.error("Buffer top-up missing valid metadata.amount_usd:", metadata);
+          return NextResponse.json(
+            { error: "Missing valid amount_usd in buffer top-up metadata." },
+            { status: 400 }
+          );
+        }
 
         if (Number.isFinite(creditedUsd) && creditedUsd > 0) {
           const { data: sub, error: fetchError } = await supabaseAdmin

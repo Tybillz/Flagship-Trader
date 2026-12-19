@@ -44,6 +44,15 @@ export async function POST(req: Request) {
         );
       }
 
+      const usdToNgnRate = Number(process.env.PAYSTACK_USD_TO_NGN_RATE || 1600);
+      if (!Number.isFinite(usdToNgnRate) || usdToNgnRate <= 0) {
+        return NextResponse.json(
+          { error: "Invalid PAYSTACK_USD_TO_NGN_RATE configuration." },
+          { status: 500 }
+        );
+      }
+
+      const amountNgn = Math.round(amountUsd * usdToNgnRate);
       const paystackRes = await fetch(
         "https://api.paystack.co/transaction/initialize",
         {
@@ -54,12 +63,14 @@ export async function POST(req: Request) {
           },
           body: JSON.stringify({
             email,
-            amount: Math.round(amountUsd * 100),
-            currency: "USD",
+            amount: amountNgn * 100, // Paystack expects kobo for NGN
+            currency: "NGN",
             metadata: {
               payment_type: "BUFFER_TOPUP",
               subscription_id: sub.id,
               amount_usd: Number(amountUsd.toFixed(2)),
+              amount_ngn: amountNgn,
+              usd_to_ngn_rate: usdToNgnRate,
               user_id: userId ?? sub.user_id ?? null,
             },
           }),
