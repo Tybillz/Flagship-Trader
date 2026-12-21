@@ -37,17 +37,17 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="hidden items-center gap-6 md:flex">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-md border px-3.5 py-2 text-sm font-medium motion-safe:transition-all motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 ${
+                className={`relative py-1.5 text-sm font-medium motion-safe:transition-colors motion-safe:duration-200 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:origin-left after:bg-[#B8860B] after:motion-safe:transition-transform after:motion-safe:duration-200 ${
                   active
-                    ? "border-[#B8860B] bg-[#9A6F09] text-white ring-1 ring-[#B8860B] shadow-sm"
-                    : "border-[#181a4a]/20 bg-[#181a4a] text-white hover:border-[#B8860B] hover:bg-[#B8860B] hover:text-white hover:shadow-[0_6px_16px_-6px_rgba(184,134,11,0.55)]"
+                    ? "text-[#14171f] after:scale-x-100"
+                    : "text-[#5a6070] hover:text-[#14171f] after:scale-x-0 hover:after:scale-x-100"
                 }`}
               >
                 {item.label}
@@ -59,7 +59,7 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/systems"
-            className="rounded-md bg-[#B8860B] px-4 py-2 text-sm font-semibold text-white shadow-sm motion-safe:transition-all motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:bg-[#9A6F09] hover:shadow-[0_6px_16px_-6px_rgba(184,134,11,0.6)]"
+            className="rounded-lg bg-gradient-to-br from-[#B8860B] to-[#966b06] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(150,107,6,0.65)] motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:brightness-105"
           >
             Start Copying
           </Link>
@@ -76,8 +76,8 @@ export function Navbar() {
       </div>
 
       {open && (
-        <div className="border-t border-[#cfd3e7] bg-[#fbfbfb] px-4 py-3 motion-safe:transition-all motion-safe:duration-200 md:hidden">
-          <div className="flex flex-col gap-1.5">
+        <div className="border-t border-[#e2dac9] bg-[#faf8f4] px-4 py-3 motion-safe:transition-all motion-safe:duration-200 md:hidden">
+          <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
               const active = pathname === item.href;
               return (
@@ -85,10 +85,10 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`rounded-md border px-3 py-2 text-sm font-medium motion-safe:transition-all motion-safe:duration-200 ${
+                  className={`rounded-md px-3 py-2 text-sm font-medium motion-safe:transition-colors motion-safe:duration-200 ${
                     active
-                      ? "border-[#B8860B] bg-[#9A6F09] text-white"
-                      : "border-[#181a4a]/15 bg-[#181a4a] text-white hover:border-[#B8860B] hover:bg-[#B8860B]"
+                      ? "bg-[#f5efe2] text-[#966b06]"
+                      : "text-[#5a6070] hover:bg-[#f5efe2] hover:text-[#14171f]"
                   }`}
                 >
                   {item.label}

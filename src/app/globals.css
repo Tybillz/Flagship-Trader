@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #eef1f8;
-  --surface: #e4e9f5;
-  --surface-blue: #dde3f2;
-  --foreground: #0e101c;
-  --muted: #424a68;
-  --border: #cfd6e8;
-  --border-strong: #b8c2dc;
-  --navy-primary: #181a4a;
-  --navy-mid: #1e3555;
-  --navy-hover: #232668;
-  --indigo-accent: #312e81;
-  --blue-accent: #1d4ed8;
-  --footer-bg: #020a25;
-  --footer-fg: #dbe0f8;
-  --gold-dark: #181a4a;
-  --gold-primary: #181a4a;
-  --gold-soft: #232668;
+  --background: #faf8f4;
+  --surface: #f5efe2;
+  --surface-blue: #f3efe6;
+  --foreground: #14171f;
+  --muted: #5a6070;
+  --border: #e2dac9;
+  --border-strong: #d4c8ae;
+  --navy-primary: #0d0f14;
+  --navy-mid: #151821;
+  --navy-hover: #1e2230;
+  --indigo-accent: #966b06;
+  --blue-accent: #b8860b;
+  --footer-bg: #0d0f14;
+  --footer-fg: #d1d5db;
+  --gold-dark: #966b06;
+  --gold-primary: #b8860b;
+  --gold-soft: #d4af37;
 }
 
 @theme inline {
@@ -37,12 +37,7 @@
 }
 
 body {
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(24, 26, 74, 0.22), transparent 60%),
-    radial-gradient(ellipse 55% 45% at 100% 20%, rgba(29, 78, 216, 0.14), transparent 55%),
-    radial-gradient(ellipse 50% 45% at 0% 65%, rgba(49, 46, 129, 0.12), transparent 55%),
-    linear-gradient(180deg, #e7ecf7 0%, #f1f4fb 42%, #e6ebf6 100%);
-  background-attachment: fixed;
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -53,67 +48,42 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.025em;
 }
 
-/* Give header a crisp frosted navy-tinted glass bar */
+/* Crisp frosted ivory header bar */
 header {
-  background: rgba(238, 241, 248, 0.86) !important;
+  background: rgba(250, 248, 244, 0.88) !important;
   backdrop-filter: blur(14px);
-  border-bottom-color: rgba(24, 26, 74, 0.12) !important;
-  box-shadow: 0 4px 20px -12px rgba(24, 26, 74, 0.18);
+  border-bottom-color: #e2dac9 !important;
+  box-shadow: 0 4px 20px -14px rgba(13, 15, 20, 0.14);
 }
 
-/* Rich gradient for primary navy buttons */
-a.bg-\[\#181a4a\],
-button.bg-\[\#181a4a\] {
-  background: linear-gradient(135deg, #181a4a 0%, #1e3555 55%, #1d4ed8 100%) !important;
-  box-shadow: 0 10px 24px -10px rgba(24, 26, 74, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-a.bg-\[\#181a4a\]:hover,
-button.bg-\[\#181a4a\]:hover {
-  background: linear-gradient(135deg, #232668 0%, #244068 55%, #2563eb 100%) !important;
-  box-shadow: 0 14px 30px -10px rgba(29, 78, 216, 0.55);
-}
-
-/* Subtle elevation on soft cards and sections */
+/* Subtle elevation on soft sections */
 section.bg-\[\#fbfbfb\] {
-  background: linear-gradient(
-    180deg,
-    rgba(24, 26, 74, 0.04) 0%,
-    rgba(255, 255, 255, 0.55) 50%,
-    rgba(29, 78, 216, 0.04) 100%
-  ) !important;
+  background: var(--background) !important;
 }
 
 div.bg-\[\#fbfbfb\] {
   background: transparent !important;
 }
 
-div.bg-\[\#ebeef7\] {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(226, 232, 246, 0.85) 100%) !important;
-  border-color: rgba(24, 26, 74, 0.14) !important;
-  box-shadow: 0 14px 34px -20px rgba(24, 26, 74, 0.28);
-}
-
-/* Shared champagne-gold diagonal gradient card surface */
+/* Shared champagne-ivory diagonal gradient card surface */
 .ft-surface-card {
-  background: linear-gradient(135deg, #faf6ee 0%, #f1e9d8 48%, #e5d7bc 100%);
-  border: 1px solid rgba(201, 169, 97, 0.35);
-  box-shadow: 0 12px 28px -18px rgba(43, 15, 20, 0.22), 0 2px 6px -2px rgba(184, 134, 11, 0.12);
+  background: linear-gradient(145deg, #fffdf9 0%, #f5efe2 100%);
+  border: 1px solid #e2dac9;
+  box-shadow: 0 12px 28px -20px rgba(20, 23, 31, 0.25);
 }
 
 footer {
-  background: linear-gradient(180deg, #071238 0%, #020a25 100%) !important;
-  color: var(--footer-fg) !important;
-  border-top: 1px solid rgba(219, 224, 248, 0.12) !important;
+  background: #0d0f14 !important;
+  color: #9ca3af !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.2) !important;
 }
 
 footer a {
-  color: #b4bee0;
+  color: #9ca3af;
 }
 
 footer a:hover {
-  color: #ffffff;
+  color: #f3dc8a;
 }
 
 /* Forex Motion Graphics */

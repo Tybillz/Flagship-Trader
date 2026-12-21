@@ -109,30 +109,32 @@ export default function HomePage() {
     <div className="bg-[#fbfbfb] text-[#0e101c]">
       {/* 1. Hero Section (Two-column split) */}
       <section
-        className="relative overflow-hidden border-b border-white/10"
+        className="relative overflow-hidden border-b border-[#d4af37]/20"
         style={{
           background:
-            "radial-gradient(circle at 82% 28%, rgba(212, 175, 55, 0.14), transparent 45%), linear-gradient(135deg, #2b0f14 0%, #1c1018 48%, #0f111a 100%)",
+            "radial-gradient(circle at 82% 28%, rgba(212, 175, 55, 0.16), transparent 46%), radial-gradient(circle at 12% 88%, rgba(184, 134, 11, 0.08), transparent 45%), linear-gradient(135deg, #171216 0%, #10121a 52%, #0b0d12 100%)",
         }}
       >
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             {/* Left Column */}
             <div className="lg:col-span-7">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#3b82f6]/40 bg-[#0a1438] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#00cfff]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#d4af37]">
                 Algorithmic MT4 &amp; MT5 Execution
               </span>
               <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
                 Execute Your Edge.{" "}
-                <span className="text-[#00cfff]">Automatically.</span>
+                <span className="bg-gradient-to-r from-[#f3dc8a] via-[#d4af37] to-[#b8860b] bg-clip-text text-transparent">
+                  Automatically.
+                </span>
               </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#94a3b8] sm:text-lg">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#b8becc] sm:text-lg">
                 Precision trade automation built for{" "}
                 <strong className="text-white">XAUUSD</strong> and{" "}
                 <strong className="text-white">major Forex pairs</strong>. Your
                 funds stay 100% inside your personal broker account, billed under
                 a clear{" "}
-                <span className="font-mono font-semibold text-[#00cfff]">
+                <span className="font-mono font-semibold text-[#d4af37]">
                   70/30
                 </span>{" "}
                 High-Water Mark split.
@@ -141,20 +143,20 @@ export default function HomePage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/systems"
-                  className="inline-flex items-center gap-2 rounded-md bg-[#0055ff] px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,85,255,0.32)] transition hover:bg-[#0044cc]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-br from-[#B8860B] to-[#966b06] px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(150,107,6,0.38)] transition hover:brightness-105"
                 >
                   Browse Systems
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/bot-studio"
-                  className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-[#0b122e]/75 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#3b82f6]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition hover:border-[#d4af37]/60 hover:bg-[#d4af37]/10"
                 >
                   Build a Custom Bot
                 </Link>
                 <Link
                   href="/execution-flow"
-                  className="inline-flex items-center gap-2 rounded-md px-4 py-3 text-sm font-medium text-[#94a3b8] transition hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-[#b8becc] transition hover:text-white"
                 >
                   See the Process
                 </Link>
@@ -162,7 +164,7 @@ export default function HomePage() {
 
               <div className="mt-8 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2.5 backdrop-blur-md">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#00cfff]">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#d4af37]">
                     Fund Safety
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-[#e2e8f0]">
@@ -170,7 +172,7 @@ export default function HomePage() {
                   </p>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2.5 backdrop-blur-md">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#00cfff]">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#d4af37]">
                     Fee Model
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-[#e2e8f0]">
@@ -178,7 +180,7 @@ export default function HomePage() {
                   </p>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2.5 backdrop-blur-md">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#00cfff]">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#d4af37]">
                     VPS Hosting
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-[#e2e8f0]">
@@ -209,7 +211,7 @@ export default function HomePage() {
                   <div className="rounded-xl border border-white/12 bg-[#04091f]/95 p-5 shadow-xl">
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#00cfff]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#d4af37]">
                       Connected MT5 Terminal
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-white">
@@ -264,7 +266,7 @@ export default function HomePage() {
                             Auto-Replication Active · 1.0x Risk
                           </p>
                         </div>
-                        <span className="font-mono text-xs font-semibold text-[#00cfff]">
+                        <span className="font-mono text-xs font-semibold text-[#d4af37]">
                           70/30 HWM
                         </span>
                       </div>
@@ -289,7 +291,7 @@ export default function HomePage() {
                 XAUUSD &amp; Major Forex Pairs
               </strong>
             </span>
-            <span className="font-mono text-[#00cfff]">
+            <span className="font-mono text-[#d4af37]">
               $8/mo VPS Hosting · 70/30 High-Water Mark · Full MQL5 Source Code
             </span>
           </div>
@@ -629,7 +631,7 @@ export default function HomePage() {
                       {strategy.name}
                     </h3>
                   </Link>
-                  <p className="mt-1 font-mono text-2xl font-bold text-emerald-400">
+                  <p className="mt-1 font-mono text-2xl font-bold text-emerald-700">
                     {strategy.gain30d}{" "}
                     <span className="text-xs font-normal text-[#4a5068]">
                       30-Day Gain
