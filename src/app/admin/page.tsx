@@ -243,7 +243,7 @@ export default function AdminDashboardPage() {
             href="/member-area"
             className="mt-5 inline-block rounded-md bg-[#181a4a] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
           >
-            Sign In at Portal
+            Sign In at Member Area
           </Link>
         </div>
       </div>

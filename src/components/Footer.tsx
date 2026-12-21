@@ -44,12 +44,12 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/bot-studio" className="hover:text-[#181a4a]">
-                  Automation Lab
+                  Bot Studio
                 </Link>
               </li>
               <li>
                 <Link href="/member-area" className="hover:text-[#181a4a]">
-                  Client Portal
+                  Member Area
                 </Link>
               </li>
             </ul>

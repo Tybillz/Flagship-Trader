@@ -36,15 +36,15 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can I purchase standalone trading bots without copytrading?",
-    a: "Yes. Visit our Products catalog to purchase lifetime licenses or monthly rentals for standalone MT4/MT5 Expert Advisors and indicators.",
+    a: "Yes. Visit our Software catalog to purchase lifetime licenses or monthly rentals for standalone MT4/MT5 Expert Advisors and indicators.",
   },
   {
     q: "Can you convert my custom manual trading strategy into an automated bot?",
-    a: "Yes. Through our Automation Lab, our quantitative engineers convert your exact entry, exit, and risk rules into compiled MT4/MT5 Expert Advisors with unencrypted MQL5 source code.",
+    a: "Yes. Through our Bot Studio, our quantitative engineers convert your exact entry, exit, and risk rules into compiled MT4/MT5 Expert Advisors with unencrypted MQL5 source code.",
   },
   {
     q: "How do I manage or disconnect my subscription?",
-    a: "You can pause, resume, or permanently disconnect any copytrading subscription directly from your Client Portal at any time.",
+    a: "You can pause, resume, or permanently disconnect any copytrading subscription directly from your Member Area at any time.",
   },
 ];
 
@@ -143,7 +143,7 @@ export default function HomePage() {
                   href="/systems"
                   className="inline-flex items-center gap-2 rounded-md bg-[#0055ff] px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,85,255,0.32)] transition hover:bg-[#0044cc]"
                 >
-                  Browse Strategies
+                  Browse Systems
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
@@ -584,7 +584,7 @@ export default function HomePage() {
                 Live Tracked Master Accounts
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0e101c]">
-                Top Algorithmic Strategies
+                Top Algorithmic Systems
               </h2>
             </div>
 
@@ -799,7 +799,7 @@ export default function HomePage() {
               href="/bot-studio"
               className="inline-flex items-center gap-2 rounded-md bg-[#181a4a] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#232668]"
             >
-              Open Automation Lab
+              Open Bot Studio
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -875,7 +875,7 @@ export default function HomePage() {
                 href="/member-area"
                 className="inline-flex items-center gap-2 rounded-md border border-[#cfd3e7] bg-[#fbfbfb] px-5 py-3 text-sm font-semibold text-[#0e101c] transition hover:border-[#181a4a]/60"
               >
-                Client Portal Sign In
+                Member Area Sign In
               </Link>
             </div>
           </div>

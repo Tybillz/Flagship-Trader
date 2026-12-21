@@ -40,7 +40,7 @@ export default function StrategiesPage() {
 
     if (!token) {
       setSubmitting(false);
-      setErrorMsg("Please sign in through the Client Portal to connect an account.");
+      setErrorMsg("Please sign in through the Member Area to connect an account.");
       return;
     }
 
@@ -87,7 +87,7 @@ export default function StrategiesPage() {
           Managed Copytrading
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-          Algorithmic Strategies
+          Algorithmic Systems
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-600">
           Select a strategy to mirror directly in your broker account. All
@@ -213,7 +213,7 @@ export default function StrategiesPage() {
                   href="/member-area"
                   className="mt-4 block w-full rounded-md bg-slate-900 px-4 py-2 text-center text-sm font-medium text-white"
                 >
-                  Manage in Client Portal
+                  Manage in Member Area
                 </Link>
               </div>
             ) : (

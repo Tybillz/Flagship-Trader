@@ -50,7 +50,7 @@ export default function AutomationLabPage() {
 
     if (!token) {
       setSubmitting(false);
-      setErrorMsg("Please sign in through the Client Portal before submitting a request.");
+      setErrorMsg("Please sign in through the Member Area before submitting a request.");
       return;
     }
 
@@ -90,7 +90,7 @@ export default function AutomationLabPage() {
           Custom Bot Engineering
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-          Automation Lab
+          Bot Studio
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-600">
           Turn your discretionary trading rules into a disciplined, automated
@@ -157,7 +157,7 @@ export default function AutomationLabPage() {
         <p className="mt-1 text-sm text-slate-600">
           Share your strategy parameters and track engineering progress in your{" "}
           <Link href="/member-area" className="font-medium text-[#181a4a] underline">
-            Client Portal
+            Member Area
           </Link>
           .
         </p>
@@ -179,7 +179,7 @@ export default function AutomationLabPage() {
               {platform} · {timeframe}) is now{" "}
               <span className="font-mono font-semibold">SUBMITTED</span>.{" "}
               <Link href="/member-area" className="underline">
-                View in Client Portal →
+                View in Member Area →
               </Link>
             </p>
           </div>

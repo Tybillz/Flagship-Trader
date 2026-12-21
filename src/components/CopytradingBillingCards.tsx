@@ -146,7 +146,7 @@ export default function CopytradingBillingCards() {
             href="/member-area"
             className="mt-6 inline-flex w-full items-center justify-center rounded-md border border-[#181a4a] bg-white px-4 py-2.5 text-sm font-medium text-[#181a4a] transition hover:bg-amber-50"
           >
-            Manage in Client Portal
+            Manage in Member Area
           </Link>
         </div>
       </div>

@@ -241,7 +241,7 @@ export default function PortalPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-slate-500 sm:px-6 lg:px-8">
-        Loading Client Portal...
+        Loading Member Area...
       </div>
     );
   }
@@ -254,7 +254,7 @@ export default function PortalPage() {
             Client Workspace
           </p>
           <h1 className="mt-2 text-2xl font-semibold text-slate-900">
-            {authMode === "login" ? "Sign In to Portal" : "Create Client Account"}
+            {authMode === "login" ? "Sign In to Member Area" : "Create Client Account"}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Access your active licenses, MT4/MT5 bindings, and copytrading
@@ -332,7 +332,7 @@ export default function PortalPage() {
             Client Workspace
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-            Client Portal
+            Member Area
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Signed in as <span className="font-mono">{user.email}</span>
