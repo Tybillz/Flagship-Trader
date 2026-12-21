@@ -14,10 +14,23 @@ export async function POST(req: Request) {
       user_id?: string;
     };
 
-    const provider = getPaymentProvider(body.provider);
-    if (!provider) {
+    if (body.provider?.trim().toLowerCase() === "paystack") {
       return NextResponse.json(
-        { error: `Unsupported payment provider: ${body.provider}` },
+        {
+          error:
+            "Paystack is disabled for credit buffer top-ups. Please use Manual Bank Transfer (manual_bank) or USDT (crypto_usdt).",
+        },
+        { status: 400 }
+      );
+    }
+
+    const provider = getPaymentProvider(body.provider);
+    if (!provider || provider.id === "paystack") {
+      return NextResponse.json(
+        {
+          error:
+            "Unsupported buffer top-up provider. Please use manual_bank or crypto_usdt.",
+        },
         { status: 400 }
       );
     }

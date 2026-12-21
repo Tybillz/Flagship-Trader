@@ -1,4 +1,8 @@
-import type { PaymentProviderAdapter, PaymentProviderId } from "../types";
+import type {
+  BufferTopupProviderId,
+  PaymentProviderAdapter,
+  PaymentProviderId,
+} from "../types";
 import { paystackProvider } from "./paystack";
 import { manualBankProvider } from "./manual-bank";
 import { cryptoUsdtProvider } from "./crypto-usdt";
@@ -9,15 +13,26 @@ const PROVIDERS: Record<PaymentProviderId, PaymentProviderAdapter> = {
   crypto_usdt: cryptoUsdtProvider,
 };
 
+export const ENABLED_BUFFER_TOPUP_PROVIDERS: readonly BufferTopupProviderId[] = [
+  "manual_bank",
+  "crypto_usdt",
+];
+
 export function isPaymentProviderId(value: string): value is PaymentProviderId {
   return value in PROVIDERS;
 }
 
-export function getDefaultPaymentProvider(): PaymentProviderId {
-  const configured = (process.env.DEFAULT_PAYMENT_PROVIDER ?? "paystack")
+export function isBufferTopupProviderId(
+  value: string
+): value is BufferTopupProviderId {
+  return (ENABLED_BUFFER_TOPUP_PROVIDERS as readonly string[]).includes(value);
+}
+
+export function getDefaultPaymentProvider(): BufferTopupProviderId {
+  const configured = (process.env.DEFAULT_PAYMENT_PROVIDER ?? "manual_bank")
     .trim()
     .toLowerCase();
-  return isPaymentProviderId(configured) ? configured : "paystack";
+  return isBufferTopupProviderId(configured) ? configured : "manual_bank";
 }
 
 export function getPaymentProvider(

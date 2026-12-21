@@ -8,6 +8,16 @@ export async function POST(
 ) {
   try {
     const { provider: providerParam } = await context.params;
+    if (providerParam.trim().toLowerCase() === "paystack") {
+      return NextResponse.json(
+        {
+          error:
+            "Paystack is disabled for credit buffer top-ups on this endpoint. Please use manual_bank or crypto_usdt.",
+        },
+        { status: 400 }
+      );
+    }
+
     const provider = getPaymentProvider(providerParam);
     if (!provider) {
       return NextResponse.json(

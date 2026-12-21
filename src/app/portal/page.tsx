@@ -81,8 +81,8 @@ export default function PortalPage() {
   const [bindingInput, setBindingInput] = useState("");
   const [updatingSubId, setUpdatingSubId] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState<
-    "paystack" | "manual_bank" | "crypto_usdt"
-  >("paystack");
+    "manual_bank" | "crypto_usdt"
+  >("manual_bank");
   const [pendingTopup, setPendingTopup] = useState<{
     subId: string;
     reference: string;
@@ -629,15 +629,11 @@ export default function PortalPage() {
                             value={selectedProvider}
                             onChange={(e) =>
                               setSelectedProvider(
-                                e.target.value as
-                                  | "paystack"
-                                  | "manual_bank"
-                                  | "crypto_usdt"
+                                e.target.value as "manual_bank" | "crypto_usdt"
                               )
                             }
                             className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700"
                           >
-                            <option value="paystack">Paystack</option>
                             <option value="manual_bank">Bank Transfer</option>
                             <option value="crypto_usdt">USDT</option>
                           </select>
@@ -720,6 +716,9 @@ export default function PortalPage() {
                         {pendingTopup.note && (
                           <p className="mt-2 text-slate-600">{pendingTopup.note}</p>
                         )}
+                        <p className="mt-1.5 font-medium text-[#181a4a]">
+                          Include your payment reference and send your receipt for verification.
+                        </p>
                       </div>
                     )}
                   </div>

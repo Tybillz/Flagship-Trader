@@ -1,4 +1,5 @@
 export type PaymentProviderId = "paystack" | "manual_bank" | "crypto_usdt";
+export type BufferTopupProviderId = "manual_bank" | "crypto_usdt";
 
 export interface InitPaymentInput {
   payment_type: "BUFFER_TOPUP";
