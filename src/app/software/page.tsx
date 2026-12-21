@@ -100,20 +100,32 @@ export default function ProductsPage() {
     setErrorMsg(null);
   };
 
+  const trimmedBoundAccount = boundAccount.trim();
+  const accountFormatValid = /^\d{4,20}$/.test(trimmedBoundAccount);
   const accountsMatch =
-    boundAccount.trim().length > 0 &&
-    boundAccount.trim() === confirmAccount.trim();
+    trimmedBoundAccount.length > 0 &&
+    trimmedBoundAccount === confirmAccount.trim();
 
   const submitManualOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!checkoutProduct || !email.trim() || !accountsMatch || !confirmChecked || submitting) return;
+    if (!checkoutProduct || !accountsMatch || !accountFormatValid || !confirmChecked || submitting) return;
 
     setErrorMsg(null);
     setSubmitting(true);
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setErrorMsg("Please sign in at the Member Area before placing a license order.");
+        return;
+      }
+
       const res = await fetch("/api/payments/initialize", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           provider,
           payment_type: "LICENSE_PURCHASE",
@@ -122,12 +134,10 @@ export default function ProductsPage() {
           platform: checkoutProduct.platform,
           license_type: billing === "lifetime" ? "PURCHASE" : "RENT",
           license_tier: billing === "lifetime" ? "LIFETIME" : "MONTHLY",
-          bound_account_number: boundAccount.trim(),
+          bound_account_number: trimmedBoundAccount,
           confirm_account_number: confirmAccount.trim(),
           account_warning_acknowledged: true,
           currency,
-          email: email.trim(),
-          user_id: userId,
         }),
       });
       const data = await res.json();
@@ -414,17 +424,33 @@ export default function ProductsPage() {
                   </div>
                 </div>
 
+                {!userId && (
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                    <p className="font-semibold">Sign-in required</p>
+                    <p className="mt-1">
+                      Please{" "}
+                      <a
+                        href="/member-area"
+                        className="font-semibold underline hover:text-amber-950"
+                      >
+                        sign in at the Member Area
+                      </a>{" "}
+                      to purchase or rent a license. Your license will be linked
+                      to your verified account email.
+                    </p>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-xs font-medium text-slate-700">
                     Email for License Delivery
                   </label>
                   <input
                     type="email"
-                    required
-                    placeholder="you@domain.com"
+                    readOnly
+                    placeholder="Sign in to use your account email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-[#C59B27]/30 bg-white px-3 py-2 text-sm text-[#0D0F14]"
+                    className="mt-1 w-full rounded-md border border-[#C59B27]/30 bg-slate-50 px-3 py-2 text-sm text-[#0D0F14]"
                   />
                 </div>
 
@@ -460,6 +486,11 @@ export default function ProductsPage() {
                     />
                   </div>
                 </div>
+                {boundAccount.trim() && !accountFormatValid && (
+                  <p className="text-xs font-medium text-red-700">
+                    Account number must be 4 to 20 digits.
+                  </p>
+                )}
                 {confirmAccount && !accountsMatch && (
                   <p className="text-xs font-medium text-red-700">
                     Account numbers do not match. Please double-check carefully.
@@ -506,8 +537,9 @@ export default function ProductsPage() {
                   <button
                     type="submit"
                     disabled={
+                      !userId ||
                       !confirmChecked ||
-                      !email.trim() ||
+                      !accountFormatValid ||
                       !accountsMatch ||
                       submitting
                     }

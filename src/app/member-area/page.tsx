@@ -874,16 +874,23 @@ export default function PortalPage() {
                               setSubActionError(null);
                               setUpdatingSubId(sub.id);
                               try {
+                                const { data: sessionData } = await supabase.auth.getSession();
+                                const token = sessionData.session?.access_token;
+                                if (!token) {
+                                  setSubActionError("Please sign in again to top up your credit buffer.");
+                                  return;
+                                }
                                 const res = await fetch("/api/payments/initialize", {
                                   method: "POST",
-                                  headers: { "Content-Type": "application/json" },
+                                  headers: {
+                                    "Content-Type": "application/json",
+                                    Authorization: `Bearer ${token}`,
+                                  },
                                   body: JSON.stringify({
                                     provider: confirmTopup.provider,
                                     payment_type: "BUFFER_TOPUP",
                                     subscription_id: sub.id,
                                     amount_usd: confirmTopup.amountUsd,
-                                    email: user.email,
-                                    userId: user.id,
                                   }),
                                 });
                                 const data = await res.json().catch(() => ({}));

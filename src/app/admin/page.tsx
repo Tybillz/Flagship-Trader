@@ -37,12 +37,14 @@ interface PendingPayment {
   id: string;
   reference: string;
   provider: string;
-  subscription_id: string;
+  payment_type?: string;
+  subscription_id: string | null;
   email: string | null;
   amount_usd: number;
   amount_ngn: number | null;
   status: string;
   tx_hash?: string | null;
+  metadata?: Record<string, unknown> | null;
   created_at: string;
 }
 
@@ -724,133 +726,159 @@ export default function AdminDashboardPage() {
         </div>
       </section>
 
-      {/* Pending Manual / Crypto Top-Ups */}
+      {/* Pending Manual / Crypto Payments */}
       <section className="mt-12">
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-slate-900">
-            Pending Manual / Crypto Top-Ups ({pendingPayments.length})
+            Pending Manual / Crypto Payments ({pendingPayments.length})
           </h2>
         </div>
 
         {pendingPayments.length === 0 ? (
           <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 text-sm text-slate-500">
-            No pending bank transfer or USDT top-ups awaiting approval.
+            No pending bank transfer or USDT payments awaiting approval.
           </div>
         ) : (
           <div className="space-y-3">
-            {pendingPayments.map((p) => (
-              <div
-                key={p.reference}
-                className="ft-surface-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#181a4a]">
-                      {p.reference}
-                    </span>
-                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800 ring-1 ring-amber-200">
-                      {p.provider.replace("_", " ")}
-                    </span>
+            {pendingPayments.map((p) => {
+              const isLicense = p.payment_type === "LICENSE_PURCHASE";
+              const meta = (p.metadata ?? {}) as Record<string, unknown>;
+              const productLabel = String(
+                meta.product_name ?? meta.product_id ?? "Unknown product"
+              );
+              const platformLabel = String(meta.platform ?? "—");
+              const tierLabel = String(
+                meta.license_tier ?? meta.license_type ?? "PURCHASE"
+              );
+              const accountLabel = String(meta.bound_account_number ?? "—");
+
+              return (
+                <div
+                  key={p.reference}
+                  className="ft-surface-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-4"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-[#181a4a]">
+                        {p.reference}
+                      </span>
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800 ring-1 ring-amber-200">
+                        {p.provider.replace("_", " ")}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ring-1 ${
+                          isLicense
+                            ? "bg-indigo-50 text-indigo-800 ring-indigo-200"
+                            : "bg-slate-100 text-slate-700 ring-slate-200"
+                        }`}
+                      >
+                        {(p.payment_type || "BUFFER_TOPUP").replace("_", " ")}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      ${Number(p.amount_usd).toFixed(2)}
+                      {p.amount_ngn
+                        ? ` (₦${Number(p.amount_ngn).toLocaleString("en-NG")})`
+                        : ""}{" "}
+                      · {p.email || "Unknown email"}
+                      {isLicense
+                        ? ` · ${productLabel} · ${platformLabel} · ${tierLabel} · Acct: ${accountLabel}`
+                        : ` · Sub: ${p.subscription_id ?? "—"}`}
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-600">
-                    ${Number(p.amount_usd).toFixed(2)}
-                    {p.amount_ngn
-                      ? ` (₦${Number(p.amount_ngn).toLocaleString("en-NG")})`
-                      : ""}{" "}
-                    · {p.email || "Unknown email"} · Sub: {p.subscription_id}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={
-                      approvingRef === p.reference ||
-                      rejectingRef === p.reference
-                    }
-                    onClick={async () => {
-                      setApprovingRef(p.reference);
-                      setLoadError(null);
-                      const { data: sessionData } = await supabase.auth.getSession();
-                      const token = sessionData.session?.access_token;
-                      if (!token) {
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={
+                        approvingRef === p.reference ||
+                        rejectingRef === p.reference
+                      }
+                      onClick={async () => {
+                        setApprovingRef(p.reference);
+                        setLoadError(null);
+                        const { data: sessionData } = await supabase.auth.getSession();
+                        const token = sessionData.session?.access_token;
+                        if (!token) {
+                          setApprovingRef(null);
+                          setLoadError("Session expired. Please sign in again.");
+                          return;
+                        }
+                        const res = await fetch(
+                          `/api/admin/payments/${encodeURIComponent(p.reference)}/approve`,
+                          {
+                            method: "POST",
+                            headers: { Authorization: `Bearer ${token}` },
+                          }
+                        );
                         setApprovingRef(null);
-                        setLoadError("Session expired. Please sign in again.");
-                        return;
-                      }
-                      const res = await fetch(
-                        `/api/admin/payments/${encodeURIComponent(p.reference)}/approve`,
-                        {
-                          method: "POST",
-                          headers: { Authorization: `Bearer ${token}` },
+                        if (res.ok) {
+                          await loadOverview();
+                        } else {
+                          const errBody = await res.json().catch(() => ({}));
+                          setLoadError(
+                            errBody.error ||
+                              `Failed to approve ${p.reference} (HTTP ${res.status}).`
+                          );
                         }
-                      );
-                      setApprovingRef(null);
-                      if (res.ok) {
-                        await loadOverview();
-                      } else {
-                        const errBody = await res.json().catch(() => ({}));
-                        setLoadError(
-                          errBody.error ||
-                            `Failed to approve ${p.reference} (HTTP ${res.status}).`
+                      }}
+                      className="rounded-md bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                    >
+                      {approvingRef === p.reference
+                        ? "Approving..."
+                        : isLicense
+                          ? "Approve & Issue License"
+                          : "Approve & Credit"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={
+                        approvingRef === p.reference ||
+                        rejectingRef === p.reference
+                      }
+                      onClick={async () => {
+                        const rejectPrompt = isLicense
+                          ? `Reject pending license payment ${p.reference}? No license will be issued.`
+                          : `Reject pending top-up payment ${p.reference}? This will NOT credit the client's buffer.`;
+                        if (!window.confirm(rejectPrompt)) {
+                          return;
+                        }
+                        setRejectingRef(p.reference);
+                        setLoadError(null);
+                        const { data: sessionData } = await supabase.auth.getSession();
+                        const token = sessionData.session?.access_token;
+                        if (!token) {
+                          setRejectingRef(null);
+                          setLoadError("Session expired. Please sign in again.");
+                          return;
+                        }
+                        const res = await fetch(
+                          `/api/admin/payments/${encodeURIComponent(p.reference)}/reject`,
+                          {
+                            method: "POST",
+                            headers: { Authorization: `Bearer ${token}` },
+                          }
                         );
-                      }
-                    }}
-                    className="rounded-md bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
-                  >
-                    {approvingRef === p.reference
-                      ? "Approving..."
-                      : "Approve & Credit"}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={
-                      approvingRef === p.reference ||
-                      rejectingRef === p.reference
-                    }
-                    onClick={async () => {
-                      if (
-                        !window.confirm(
-                          `Reject pending payment ${p.reference}? This will NOT credit the client's buffer.`
-                        )
-                      ) {
-                        return;
-                      }
-                      setRejectingRef(p.reference);
-                      setLoadError(null);
-                      const { data: sessionData } = await supabase.auth.getSession();
-                      const token = sessionData.session?.access_token;
-                      if (!token) {
                         setRejectingRef(null);
-                        setLoadError("Session expired. Please sign in again.");
-                        return;
-                      }
-                      const res = await fetch(
-                        `/api/admin/payments/${encodeURIComponent(p.reference)}/reject`,
-                        {
-                          method: "POST",
-                          headers: { Authorization: `Bearer ${token}` },
+                        if (res.ok) {
+                          setPendingPayments((prev) =>
+                            prev.filter((item) => item.reference !== p.reference)
+                          );
+                        } else {
+                          const errBody = await res.json().catch(() => ({}));
+                          setLoadError(
+                            errBody.error ||
+                              `Failed to reject ${p.reference} (HTTP ${res.status}).`
+                          );
                         }
-                      );
-                      setRejectingRef(null);
-                      if (res.ok) {
-                        setPendingPayments((prev) =>
-                          prev.filter((item) => item.reference !== p.reference)
-                        );
-                      } else {
-                        const errBody = await res.json().catch(() => ({}));
-                        setLoadError(
-                          errBody.error ||
-                            `Failed to reject ${p.reference} (HTTP ${res.status}).`
-                        );
-                      }
-                    }}
-                    className="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
-                  >
-                    {rejectingRef === p.reference ? "Rejecting..." : "Reject"}
-                  </button>
+                      }}
+                      className="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                    >
+                      {rejectingRef === p.reference ? "Rejecting..." : "Reject"}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

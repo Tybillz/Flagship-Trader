@@ -38,11 +38,13 @@ export async function POST(
     );
   }
 
-  const { error: updateError } = await supabaseAdmin
+  const { data: updated, error: updateError } = await supabaseAdmin
     .from("payments")
     .update({ status: "REJECTED" })
     .eq("reference", reference)
-    .eq("status", "PENDING");
+    .eq("status", "PENDING")
+    .select("reference")
+    .maybeSingle();
 
   if (updateError) {
     console.error("Failed to mark payment REJECTED:", updateError);
@@ -52,9 +54,16 @@ export async function POST(
     );
   }
 
+  if (!updated) {
+    return NextResponse.json(
+      { error: "Cannot reject payment: it is no longer PENDING." },
+      { status: 409 }
+    );
+  }
+
   return NextResponse.json({
     ok: true,
-    reference: payment.reference,
+    reference: updated.reference,
     status: "REJECTED",
   });
 }

@@ -2,8 +2,42 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getPaymentProvider } from "@/lib/payments/providers";
 
+const ACCOUNT_NUMBER_REGEX = /^\d{4,20}$/;
+
 export async function POST(req: Request) {
   try {
+    const authHeader = req.headers.get("authorization") ?? "";
+    const token = authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7).trim()
+      : "";
+
+    if (!token) {
+      return NextResponse.json(
+        { error: "Sign-in is required to initialize a payment." },
+        { status: 401 }
+      );
+    }
+
+    const supabaseAdmin = getSupabaseAdmin();
+    const { data: authData, error: authError } =
+      await supabaseAdmin.auth.getUser(token);
+
+    if (authError || !authData?.user) {
+      return NextResponse.json(
+        { error: "Invalid or expired session. Please sign in again." },
+        { status: 401 }
+      );
+    }
+
+    const userId = authData.user.id;
+    const email = (authData.user.email ?? "").trim().toLowerCase();
+    if (!email) {
+      return NextResponse.json(
+        { error: "Your account does not have a verified email address." },
+        { status: 400 }
+      );
+    }
+
     const body = (await req.json()) as {
       provider?: string;
       payment_type?: string;
@@ -20,9 +54,6 @@ export async function POST(req: Request) {
       account_warning_acknowledged?: boolean;
       currency?: string;
       amount_usd?: number;
-      email?: string;
-      userId?: string;
-      user_id?: string;
     };
 
     if (body.provider?.trim().toLowerCase() === "paystack") {
@@ -54,11 +85,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const supabaseAdmin = getSupabaseAdmin();
-
     if (paymentType === "LICENSE_PURCHASE") {
       const productId = (body.product_id ?? body.productId ?? "").trim();
-      const email = (body.email ?? "").trim().toLowerCase();
       const boundAccount = String(body.bound_account_number ?? "").trim();
       const confirmAccount = String(body.confirm_account_number ?? "").trim();
       const rawLicenseType = String(
@@ -73,9 +101,9 @@ export async function POST(req: Request) {
       const licenseType = isMonthly ? "RENT" : "PURCHASE";
       const licenseTier = isMonthly ? "MONTHLY" : "LIFETIME";
 
-      if (!productId || !email) {
+      if (!productId) {
         return NextResponse.json(
-          { error: "Valid product_id and email are required." },
+          { error: "Valid product_id is required." },
           { status: 400 }
         );
       }
@@ -83,6 +111,13 @@ export async function POST(req: Request) {
       if (!boundAccount || !confirmAccount) {
         return NextResponse.json(
           { error: "MT4/MT5 account number and confirmation are required." },
+          { status: 400 }
+        );
+      }
+
+      if (!ACCOUNT_NUMBER_REGEX.test(boundAccount)) {
+        return NextResponse.json(
+          { error: "MT4/MT5 account number must be 4 to 20 digits." },
           { status: 400 }
         );
       }
@@ -118,12 +153,12 @@ export async function POST(req: Request) {
         );
       }
 
-      // Prevent duplicate PENDING license orders for the same email + product + tier + bound account
+      // Prevent duplicate PENDING license orders for the same user + product + tier + bound account
       const { data: existingPending } = await supabaseAdmin
         .from("payments")
         .select("reference, provider, status, amount_usd, amount_ngn, metadata")
         .eq("payment_type", "LICENSE_PURCHASE")
-        .eq("email", email)
+        .eq("user_id", userId)
         .eq("status", "PENDING")
         .eq("provider", provider.id)
         .contains("metadata", {
@@ -198,7 +233,7 @@ export async function POST(req: Request) {
         amount_usd: amountUsd,
         amount_ngn: amountNgn > 0 ? amountNgn : null,
         email,
-        user_id: body.userId ?? body.user_id ?? null,
+        user_id: userId,
         metadata: {
           product_id: productId,
           product_slug: productSlug,
@@ -220,14 +255,13 @@ export async function POST(req: Request) {
     const amountUsd = Number(body.amount_usd);
     if (
       !body.subscription_id ||
-      !body.email ||
       !Number.isFinite(amountUsd) ||
       amountUsd < 20
     ) {
       return NextResponse.json(
         {
           error:
-            "Valid subscription_id, email, and amount_usd (minimum $20) are required.",
+            "Valid subscription_id and amount_usd (minimum $20) are required.",
         },
         { status: 400 }
       );
@@ -246,12 +280,19 @@ export async function POST(req: Request) {
       );
     }
 
+    if (sub.user_id !== userId) {
+      return NextResponse.json(
+        { error: "You do not have permission to top up this subscription." },
+        { status: 403 }
+      );
+    }
+
     const result = await provider.initialize({
       payment_type: "BUFFER_TOPUP",
       subscription_id: sub.id,
       amount_usd: amountUsd,
-      email: body.email,
-      user_id: body.userId ?? body.user_id ?? sub.user_id ?? null,
+      email,
+      user_id: userId,
     });
 
     return NextResponse.json({
