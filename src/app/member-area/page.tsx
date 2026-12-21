@@ -9,10 +9,13 @@ import { supabase } from "@/lib/supabase/client";
 interface LicenseRow {
   id: string;
   license_key: string;
+  product_id?: string | null;
   access_type: string;
   status: string;
   bound_account_number: string | null;
   expires_at: string | null;
+  product_name?: string | null;
+  platform?: string | null;
 }
 
 interface CopySubRow {
@@ -99,7 +102,7 @@ export default function PortalPage() {
   const [submittedTopupSubIds, setSubmittedTopupSubIds] = useState<string[]>([]);
 
   const loadPortalData = useCallback(async (uid: string) => {
-    const [licRes, subRes, botRes] = await Promise.all([
+    const [licRes, subRes, botRes, prodRes] = await Promise.all([
       supabase.from("licenses").select("*").eq("user_id", uid),
       supabase.from("copy_subscriptions").select("*").eq("user_id", uid),
       supabase
@@ -107,9 +110,33 @@ export default function PortalPage() {
         .select("*")
         .eq("user_id", uid)
         .order("created_at", { ascending: false }),
+      supabase.from("products").select("id, title, name, platform"),
     ]);
 
-    const licData = (licRes.data ?? []) as LicenseRow[];
+    const productMap = new Map<
+      string,
+      { name: string; platform: string }
+    >();
+    for (const p of (prodRes.data ?? []) as Array<{
+      id: string;
+      title?: string | null;
+      name?: string | null;
+      platform?: string | null;
+    }>) {
+      productMap.set(p.id, {
+        name: p.title ?? p.name ?? "Software License",
+        platform: p.platform ?? "MT5",
+      });
+    }
+
+    const licData = ((licRes.data ?? []) as LicenseRow[]).map((l) => {
+      const prod = l.product_id ? productMap.get(l.product_id) : undefined;
+      return {
+        ...l,
+        product_name: prod?.name ?? null,
+        platform: prod?.platform ?? null,
+      };
+    });
     setLicenses(licData);
     if (licData.length > 0) setSelectedLicenseId(licData[0].id);
     setCopySubs((subRes.data ?? []) as CopySubRow[]);
@@ -351,12 +378,24 @@ export default function PortalPage() {
       <div className="mt-10 grid gap-8 lg:grid-cols-3">
         {/* Active Licenses */}
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 lg:col-span-2">
-          <div className="flex items-center gap-2">
-            <KeyRound className="h-5 w-5 text-[#181a4a]" />
-            <h2 className="text-lg font-semibold text-slate-900">
-              Active Licenses
-            </h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-5 w-5 text-[#181a4a]" />
+              <h2 className="text-lg font-semibold text-slate-900">
+                Active Licenses
+              </h2>
+            </div>
+            <Link
+              href="/software"
+              className="text-xs font-medium text-[#9A6F09] hover:underline"
+            >
+              + Buy Software
+            </Link>
           </div>
+          <p className="mt-1 text-xs text-slate-500">
+            Standalone MT4/MT5 software licenses (separate from Copytrading
+            credit buffers).
+          </p>
 
           <div className="mt-4 space-y-3">
             {licenses.length === 0 ? (
@@ -370,14 +409,30 @@ export default function PortalPage() {
                   className="flex flex-col justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center"
                 >
                   <div>
-                    <p className="font-mono text-sm font-semibold text-slate-900">
-                      {lic.license_key}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-semibold text-slate-900">
+                        {lic.product_name ?? "Software License"}
+                      </p>
+                      {lic.platform && (
+                        <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+                          {lic.platform}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 font-mono text-xs font-semibold text-[#181a4a]">
+                      Key: {lic.license_key}
                     </p>
-                    <p className="text-xs text-slate-500">
-                      Type: {lic.access_type}
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Tier: {lic.access_type === "RENT" ? "MONTHLY" : "LIFETIME"}
+                      {lic.expires_at
+                        ? ` • Expires ${new Date(lic.expires_at).toLocaleDateString()}`
+                        : ""}
                     </p>
-                    <p className="mt-0.5 font-mono text-xs text-slate-600">
-                      Bound Account: {lic.bound_account_number ?? "Unbound"}
+                    <p className="mt-0.5 font-mono text-xs text-slate-700">
+                      Bound Account:{" "}
+                      <span className="font-semibold">
+                        {lic.bound_account_number ?? "Unbound"}
+                      </span>
                     </p>
                   </div>
                   <span className="inline-flex w-fit rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">

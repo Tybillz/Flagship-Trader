@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { Product } from "@/lib/data";
@@ -19,6 +19,8 @@ export default function ProductsPage() {
   const [billing, setBilling] = useState<"lifetime" | "monthly">("lifetime");
   const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
   const [provider, setProvider] = useState<BufferTopupProviderId>("manual_bank");
+  const [boundAccount, setBoundAccount] = useState("");
+  const [confirmAccount, setConfirmAccount] = useState("");
   const [confirmChecked, setConfirmChecked] = useState(false);
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState<string | undefined>(undefined);
@@ -82,6 +84,8 @@ export default function ProductsPage() {
     setErrorMsg(null);
     setPendingResult(null);
     setProvider("manual_bank");
+    setBoundAccount("");
+    setConfirmAccount("");
     setConfirmChecked(false);
     setCheckoutProduct(product);
   };
@@ -90,13 +94,19 @@ export default function ProductsPage() {
     if (submitting) return;
     setCheckoutProduct(null);
     setPendingResult(null);
+    setBoundAccount("");
+    setConfirmAccount("");
     setConfirmChecked(false);
     setErrorMsg(null);
   };
 
+  const accountsMatch =
+    boundAccount.trim().length > 0 &&
+    boundAccount.trim() === confirmAccount.trim();
+
   const submitManualOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!checkoutProduct || !email.trim() || !confirmChecked || submitting) return;
+    if (!checkoutProduct || !email.trim() || !accountsMatch || !confirmChecked || submitting) return;
 
     setErrorMsg(null);
     setSubmitting(true);
@@ -108,7 +118,13 @@ export default function ProductsPage() {
           provider,
           payment_type: "LICENSE_PURCHASE",
           product_id: checkoutProduct.id,
+          product_slug: checkoutProduct.id,
+          platform: checkoutProduct.platform,
           license_type: billing === "lifetime" ? "PURCHASE" : "RENT",
+          license_tier: billing === "lifetime" ? "LIFETIME" : "MONTHLY",
+          bound_account_number: boundAccount.trim(),
+          confirm_account_number: confirmAccount.trim(),
+          account_warning_acknowledged: true,
           currency,
           email: email.trim(),
           user_id: userId,
@@ -412,22 +428,57 @@ export default function ProductsPage() {
                   />
                 </div>
 
-                <div className="rounded-lg border border-[#C59B27]/25 bg-[#FBF5E6]/70 p-3 text-xs leading-relaxed text-slate-700">
-                  {provider === "manual_bank" ? (
-                    <p>
-                      After confirming below, you will receive our bank account
-                      details and a unique <span className="font-mono font-semibold">FT-BANK-...</span>{" "}
-                      reference. Include it in your transfer narration. Your
-                      license is issued once an admin verifies receipt.
-                    </p>
-                  ) : (
-                    <p>
-                      After confirming below, you will receive our USDT TRC20
-                      and BEP20 wallet addresses and a unique{" "}
-                      <span className="font-mono font-semibold">FT-USDT-...</span>{" "}
-                      reference. Keep your TxID for verification.
-                    </p>
-                  )}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700">
+                      {checkoutProduct.platform} Account Number
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. 61029384"
+                      value={boundAccount}
+                      onChange={(e) => setBoundAccount(e.target.value)}
+                      className="mt-1 w-full rounded-md border border-[#C59B27]/30 bg-white px-3 py-2 font-mono text-sm text-[#0D0F14]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700">
+                      Confirm Account Number
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Re-enter account #"
+                      value={confirmAccount}
+                      onChange={(e) => setConfirmAccount(e.target.value)}
+                      className={`mt-1 w-full rounded-md border bg-white px-3 py-2 font-mono text-sm text-[#0D0F14] ${
+                        confirmAccount && !accountsMatch
+                          ? "border-red-400 focus:outline-red-500"
+                          : "border-[#C59B27]/30"
+                      }`}
+                    />
+                  </div>
+                </div>
+                {confirmAccount && !accountsMatch && (
+                  <p className="text-xs font-medium text-red-700">
+                    Account numbers do not match. Please double-check carefully.
+                  </p>
+                )}
+
+                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs leading-relaxed text-red-900">
+                  <p className="font-semibold">
+                    Important Account-Number Warning
+                  </p>
+                  <p className="mt-1">
+                    Your license will be permanently locked to the{" "}
+                    <span className="font-mono font-semibold">
+                      {boundAccount.trim() || "entered"}
+                    </span>{" "}
+                    account number. Entering the wrong account number can be
+                    costly — no second or replacement license will be issued for
+                    mistakes on your end.
+                  </p>
                 </div>
 
                 <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
@@ -438,9 +489,9 @@ export default function ProductsPage() {
                     className="mt-0.5 h-4 w-4 rounded border-[#C59B27]/50 accent-[#9A6F09]"
                   />
                   <span>
-                    I understand this creates a pending manual-verification
-                    order and that my license key will only be issued after
-                    payment is confirmed.
+                    I confirm the account number above is exact and understand
+                    that no second/replacement license will be issued for a
+                    wrong account number.
                   </span>
                 </label>
 
@@ -454,7 +505,12 @@ export default function ProductsPage() {
                   </button>
                   <button
                     type="submit"
-                    disabled={!confirmChecked || !email.trim() || submitting}
+                    disabled={
+                      !confirmChecked ||
+                      !email.trim() ||
+                      !accountsMatch ||
+                      submitting
+                    }
                     className="w-1/2 rounded-md bg-gradient-to-r from-[#8F6506] via-[#C59B27] to-[#9A6F09] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting ? "Generating..." : "Confirm & Get Details"}

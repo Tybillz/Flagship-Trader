@@ -58,7 +58,10 @@ export async function POST(
   if (payment.payment_type === "LICENSE_PURCHASE") {
     const metadata = (payment.metadata ?? {}) as Record<string, unknown>;
     const productId = String(metadata.product_id ?? "").trim();
-    const rawType = String(metadata.license_type ?? "PURCHASE")
+    const boundAccountNumber = String(metadata.bound_account_number ?? "").trim() || null;
+    const rawType = String(
+      metadata.license_tier ?? metadata.license_type ?? "PURCHASE"
+    )
       .trim()
       .toUpperCase();
     const licenseType =
@@ -79,6 +82,7 @@ export async function POST(
         : null;
 
     // Idempotent license issuance keyed by paystack_reference = payment.reference
+    // Strictly never calls applyBufferTopup or touches copy_subscriptions.credit_buffer_usd
     const { data: license, error: licenseError } = await supabaseAdmin
       .from("licenses")
       .upsert(
@@ -88,6 +92,7 @@ export async function POST(
           user_id: payment.user_id ?? null,
           access_type: licenseType,
           status: "ACTIVE",
+          bound_account_number: boundAccountNumber,
           expires_at: expiresAt,
           paystack_reference: payment.reference,
           amount_paid_ngn:
@@ -95,7 +100,7 @@ export async function POST(
         },
         { onConflict: "paystack_reference" }
       )
-      .select("license_key, status, access_type, expires_at")
+      .select("license_key, status, access_type, bound_account_number, expires_at")
       .single();
 
     if (licenseError) {
@@ -125,10 +130,18 @@ export async function POST(
 
     return NextResponse.json({
       ok: true,
+      payment_type: "LICENSE_PURCHASE",
       reference: payment.reference,
       status: "APPROVED",
       license,
     });
+  }
+
+  if (payment.payment_type !== "BUFFER_TOPUP") {
+    return NextResponse.json(
+      { error: `Unsupported payment_type '${payment.payment_type}'.` },
+      { status: 400 }
+    );
   }
 
   const settlement = await applyBufferTopup({

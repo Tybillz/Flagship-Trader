@@ -10,8 +10,14 @@ export async function POST(req: Request) {
       subscription_id?: string;
       product_id?: string;
       productId?: string;
+      product_slug?: string;
       license_type?: string;
       licenseType?: string;
+      license_tier?: string;
+      platform?: string;
+      bound_account_number?: string;
+      confirm_account_number?: string;
+      account_warning_acknowledged?: boolean;
       currency?: string;
       amount_usd?: number;
       email?: string;
@@ -53,17 +59,47 @@ export async function POST(req: Request) {
     if (paymentType === "LICENSE_PURCHASE") {
       const productId = (body.product_id ?? body.productId ?? "").trim();
       const email = (body.email ?? "").trim().toLowerCase();
-      const rawLicenseType = String(body.license_type ?? body.licenseType ?? "PURCHASE")
+      const boundAccount = String(body.bound_account_number ?? "").trim();
+      const confirmAccount = String(body.confirm_account_number ?? "").trim();
+      const rawLicenseType = String(
+        body.license_tier ?? body.license_type ?? body.licenseType ?? "PURCHASE"
+      )
         .trim()
         .toUpperCase();
-      const licenseType =
-        rawLicenseType === "RENT" || rawLicenseType === "RENTAL" || rawLicenseType === "MONTHLY"
-          ? "RENT"
-          : "PURCHASE";
+      const isMonthly =
+        rawLicenseType === "RENT" ||
+        rawLicenseType === "RENTAL" ||
+        rawLicenseType === "MONTHLY";
+      const licenseType = isMonthly ? "RENT" : "PURCHASE";
+      const licenseTier = isMonthly ? "MONTHLY" : "LIFETIME";
 
       if (!productId || !email) {
         return NextResponse.json(
           { error: "Valid product_id and email are required." },
+          { status: 400 }
+        );
+      }
+
+      if (!boundAccount || !confirmAccount) {
+        return NextResponse.json(
+          { error: "MT4/MT5 account number and confirmation are required." },
+          { status: 400 }
+        );
+      }
+
+      if (boundAccount !== confirmAccount) {
+        return NextResponse.json(
+          { error: "Account numbers do not match. Please double-check carefully." },
+          { status: 400 }
+        );
+      }
+
+      if (body.account_warning_acknowledged !== true) {
+        return NextResponse.json(
+          {
+            error:
+              "You must acknowledge the account-number warning before creating a license order.",
+          },
           { status: 400 }
         );
       }
@@ -82,7 +118,7 @@ export async function POST(req: Request) {
         );
       }
 
-      // Prevent duplicate PENDING license orders for the same email + product + license type
+      // Prevent duplicate PENDING license orders for the same email + product + tier + bound account
       const { data: existingPending } = await supabaseAdmin
         .from("payments")
         .select("reference, provider, status, amount_usd, amount_ngn, metadata")
@@ -90,7 +126,11 @@ export async function POST(req: Request) {
         .eq("email", email)
         .eq("status", "PENDING")
         .eq("provider", provider.id)
-        .contains("metadata", { product_id: productId, license_type: licenseType })
+        .contains("metadata", {
+          product_id: productId,
+          license_type: licenseType,
+          bound_account_number: boundAccount,
+        })
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -145,6 +185,13 @@ export async function POST(req: Request) {
           ? Number(product.rent_monthly_ngn ?? product.ngn_monthly ?? 0)
           : Number(product.buy_price_ngn ?? product.ngn_lifetime ?? 0);
 
+      const productSlug = String(
+        body.product_slug ?? product.slug ?? product.id
+      ).trim();
+      const platform = String(
+        body.platform ?? product.platform ?? "MT5"
+      ).trim();
+
       const result = await provider.initialize({
         payment_type: "LICENSE_PURCHASE",
         subscription_id: null,
@@ -154,8 +201,12 @@ export async function POST(req: Request) {
         user_id: body.userId ?? body.user_id ?? null,
         metadata: {
           product_id: productId,
+          product_slug: productSlug,
           product_name: product.title ?? product.name ?? "Software License",
           license_type: licenseType,
+          license_tier: licenseTier,
+          platform,
+          bound_account_number: boundAccount,
           currency: body.currency === "USD" ? "USD" : "NGN",
         },
       });
