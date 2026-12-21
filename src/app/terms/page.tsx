@@ -115,7 +115,7 @@ export default function TermsPage() {
           <p className="mt-4 text-xs text-slate-500">
             Review interactive examples and the daily settlement ledger on the{" "}
             <Link
-              href="/how-it-works#pricing"
+              href="/execution-flow#pricing"
               className="font-medium text-[#181a4a] hover:underline"
             >
               Execution Flow &amp; Billing
@@ -149,7 +149,7 @@ export default function TermsPage() {
                 <strong className="text-slate-900">Voluntary Client Pause:</strong>{" "}
                 You may pause your subscription at any time from the{" "}
                 <Link
-                  href="/portal"
+                  href="/member-area"
                   className="font-medium text-[#181a4a] hover:underline"
                 >
                   Member Area

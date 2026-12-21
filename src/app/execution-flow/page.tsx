@@ -1,4 +1,4 @@
-﻿import { Lock, ArrowLeftRight, BarChart3 } from "lucide-react";
+import { Lock, ArrowLeftRight, BarChart3 } from "lucide-react";
 import HighWaterMarkCalculator from "@/components/HighWaterMarkCalculator";
 import CopytradingBillingCards from "@/components/CopytradingBillingCards";
 import HighWaterMarkBreakdown from "@/components/HighWaterMarkBreakdown";

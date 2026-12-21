@@ -4,7 +4,7 @@ export default function CopytradingBillingCards() {
   return (
     <section className="mt-14">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
           Copytrading Structure
         </p>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
@@ -21,10 +21,10 @@ export default function CopytradingBillingCards() {
         <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
                 Monthly VPS Hosting
               </span>
-              <span className="rounded border border-[#D4AF37]/40 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#B8860B]">
+              <span className="rounded border border-[#181a4a]/40 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#181a4a]">
                 $8 / month
               </span>
             </div>
@@ -39,7 +39,7 @@ export default function CopytradingBillingCards() {
 
             <ul className="mt-5 space-y-2.5 border-t border-[#E5E7EB] pt-4 text-xs text-slate-600">
               <li className="flex items-start gap-2">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#181a4a]" />
                 <span>
                   <strong className="text-slate-900">No Platform Access Fee:</strong>{" "}
                   Your $8/month hosting covers full terminal connectivity with no
@@ -47,7 +47,7 @@ export default function CopytradingBillingCards() {
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#181a4a]" />
                 <span>
                   <strong className="text-slate-900">Separate Billing:</strong>{" "}
                   Monthly VPS hosting is billed independently from your prepaid
@@ -55,7 +55,7 @@ export default function CopytradingBillingCards() {
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#181a4a]" />
                 <span>
                   <strong className="text-slate-900">Non-Refundable:</strong>{" "}
                   Once your terminal is provisioned and active, the monthly
@@ -66,8 +66,8 @@ export default function CopytradingBillingCards() {
           </div>
 
           <Link
-            href="/strategies"
-            className="mt-6 inline-flex w-full items-center justify-center rounded-md bg-[#B8860B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09]"
+            href="/systems"
+            className="mt-6 inline-flex w-full items-center justify-center rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09]"
           >
             Select a Strategy
           </Link>
@@ -77,10 +77,10 @@ export default function CopytradingBillingCards() {
         <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
                 70/30 High-Water Mark
               </span>
-              <span className="rounded border border-[#D4AF37]/40 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-[#B8860B]">
+              <span className="rounded border border-[#181a4a]/40 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-[#181a4a]">
                 End-of-Day Settlement
               </span>
             </div>
@@ -98,7 +98,7 @@ export default function CopytradingBillingCards() {
               </div>
               <div className="p-3">
                 <p className="text-[11px] text-slate-500">EOD Share</p>
-                <p className="mt-0.5 font-mono text-base font-semibold text-[#B8860B]">
+                <p className="mt-0.5 font-mono text-base font-semibold text-[#181a4a]">
                   30%
                 </p>
               </div>
@@ -112,7 +112,7 @@ export default function CopytradingBillingCards() {
 
             <ul className="mt-5 space-y-2.5 border-t border-[#E5E7EB] pt-4 text-xs text-slate-600">
               <li className="flex items-start gap-2">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#181a4a]" />
                 <span>
                   <strong className="text-slate-900">Daily HWM Settlement:</strong>{" "}
                   30% is settled daily at end-of-day strictly from your prepaid
@@ -121,7 +121,7 @@ export default function CopytradingBillingCards() {
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#181a4a]" />
                 <span>
                   <strong className="text-slate-900">Credit Buffer Rule:</strong>{" "}
                   Minimum $20 prepaid credit buffer per $500 of trading account
@@ -129,7 +129,7 @@ export default function CopytradingBillingCards() {
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8860B]" />
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#181a4a]" />
                 <span>
                   <strong className="text-slate-900">
                     Zero-Buffer Safe Pause:
@@ -143,8 +143,8 @@ export default function CopytradingBillingCards() {
           </div>
 
           <Link
-            href="/portal"
-            className="mt-6 inline-flex w-full items-center justify-center rounded-md border border-[#B8860B] bg-white px-4 py-2.5 text-sm font-medium text-[#B8860B] transition hover:bg-amber-50"
+            href="/member-area"
+            className="mt-6 inline-flex w-full items-center justify-center rounded-md border border-[#181a4a] bg-white px-4 py-2.5 text-sm font-medium text-[#181a4a] transition hover:bg-amber-50"
           >
             Manage in Client Portal
           </Link>

@@ -86,7 +86,7 @@ export default function AutomationLabPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
           Custom Bot Engineering
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
@@ -105,7 +105,7 @@ export default function AutomationLabPage() {
             key={w.step}
             className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-5"
           >
-            <span className="font-mono text-xs font-semibold text-[#B8860B]">
+            <span className="font-mono text-xs font-semibold text-[#181a4a]">
               STEP {w.step}
             </span>
             <h2 className="mt-2 text-base font-semibold text-slate-900">
@@ -125,7 +125,7 @@ export default function AutomationLabPage() {
           >
             <div>
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-semibold text-[#B8860B]">
+                <span className="font-mono text-xs font-semibold text-[#181a4a]">
                   {t.level}
                 </span>
                 <span className="text-xs text-slate-500">{t.turnaround}</span>
@@ -139,7 +139,7 @@ export default function AutomationLabPage() {
               <ul className="mt-4 space-y-2 text-sm text-slate-600">
                 {t.features.map((f) => (
                   <li key={f} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF37]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#181a4a]" />
                     <span>{f}</span>
                   </li>
                 ))}
@@ -156,7 +156,7 @@ export default function AutomationLabPage() {
         </h2>
         <p className="mt-1 text-sm text-slate-600">
           Share your strategy parameters and track engineering progress in your{" "}
-          <Link href="/portal" className="font-medium text-[#B8860B] underline">
+          <Link href="/member-area" className="font-medium text-[#181a4a] underline">
             Client Portal
           </Link>
           .
@@ -178,7 +178,7 @@ export default function AutomationLabPage() {
               Your request <span className="font-semibold">{title}</span> (
               {platform} · {timeframe}) is now{" "}
               <span className="font-mono font-semibold">SUBMITTED</span>.{" "}
-              <Link href="/portal" className="underline">
+              <Link href="/member-area" className="underline">
                 View in Client Portal →
               </Link>
             </p>
@@ -273,7 +273,7 @@ export default function AutomationLabPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-md bg-[#B8860B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-60"
+                className="rounded-md bg-[#181a4a] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-60"
               >
                 {submitting ? "Submitting..." : "Submit Engineering Request"}
               </button>

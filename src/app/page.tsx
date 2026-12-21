@@ -140,20 +140,20 @@ export default function HomePage() {
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  href="/strategies"
+                  href="/systems"
                   className="inline-flex items-center gap-2 rounded-md bg-[#0055ff] px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,85,255,0.32)] transition hover:bg-[#0044cc]"
                 >
                   Browse Strategies
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/automation-lab"
+                  href="/bot-studio"
                   className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-[#0b122e]/75 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#3b82f6]"
                 >
                   Build a Custom Bot
                 </Link>
                 <Link
-                  href="/how-it-works"
+                  href="/execution-flow"
                   className="inline-flex items-center gap-2 rounded-md px-4 py-3 text-sm font-medium text-[#94a3b8] transition hover:text-white"
                 >
                   See the Process
@@ -315,7 +315,7 @@ export default function HomePage() {
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {/* Pillar 1: Copytrading */}
             <Link
-              href="/strategies"
+              href="/systems"
               className="group flex flex-col rounded-2xl border border-[#cfd3e7] bg-[#ebeef7] p-6 transition hover:border-[#181a4a]/60"
             >
               <div className="flex h-36 items-center justify-center rounded-xl border border-[#cfd3e7] bg-[#fbfbfb] p-4">
@@ -428,7 +428,7 @@ export default function HomePage() {
 
             {/* Pillar 2: Products Selling / Rent */}
             <Link
-              href="/products"
+              href="/software"
               className="group flex flex-col rounded-2xl border border-[#cfd3e7] bg-[#ebeef7] p-6 transition hover:border-[#181a4a]/60"
             >
               <div className="flex h-36 items-center justify-center rounded-xl border border-[#cfd3e7] bg-[#fbfbfb] p-4">
@@ -508,7 +508,7 @@ export default function HomePage() {
 
             {/* Pillar 3: Custom Bot Building */}
             <Link
-              href="/automation-lab"
+              href="/bot-studio"
               className="group flex flex-col rounded-2xl border border-[#cfd3e7] bg-[#ebeef7] p-6 transition hover:border-[#181a4a]/60"
             >
               <div className="flex h-36 items-center justify-center rounded-xl border border-[#cfd3e7] bg-[#fbfbfb] p-4">
@@ -624,7 +624,7 @@ export default function HomePage() {
                       {strategy.riskProfile}
                     </span>
                   </div>
-                  <Link href={`/strategies/${strategy.slug}`} className="block">
+                  <Link href={`/systems/${strategy.slug}`} className="block">
                     <h3 className="mt-3 text-xl font-bold text-[#0e101c] transition hover:text-[#181a4a]">
                       {strategy.name}
                     </h3>
@@ -672,8 +672,8 @@ export default function HomePage() {
                 </div>
 
                 <Link
-                  href={`/strategies/${strategy.slug}`}
-                  className="mt-6 inline-flex w-full items-center justify-center rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#232668]"
+                  href={`/systems/${strategy.slug}`}
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09]"
                 >
                   Copy Strategy
                 </Link>
@@ -796,7 +796,7 @@ export default function HomePage() {
               </p>
             </div>
             <Link
-              href="/automation-lab"
+              href="/bot-studio"
               className="inline-flex items-center gap-2 rounded-md bg-[#181a4a] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#232668]"
             >
               Open Automation Lab
@@ -865,14 +865,14 @@ export default function HomePage() {
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
-                href="/strategies"
+                href="/systems"
                 className="inline-flex items-center gap-2 rounded-md bg-[#181a4a] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#232668]"
               >
                 Explore Strategies
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/portal"
+                href="/member-area"
                 className="inline-flex items-center gap-2 rounded-md border border-[#cfd3e7] bg-[#fbfbfb] px-5 py-3 text-sm font-semibold text-[#0e101c] transition hover:border-[#181a4a]/60"
               >
                 Client Portal Sign In

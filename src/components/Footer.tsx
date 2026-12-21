@@ -33,22 +33,22 @@ export function Footer() {
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
               <li>
-                <Link href="/strategies" className="hover:text-[#181a4a]">
+                <Link href="/systems" className="hover:text-[#181a4a]">
                   Copytrading Strategies
                 </Link>
               </li>
               <li>
-                <Link href="/products" className="hover:text-[#181a4a]">
+                <Link href="/software" className="hover:text-[#181a4a]">
                   EAs &amp; Indicators
                 </Link>
               </li>
               <li>
-                <Link href="/automation-lab" className="hover:text-[#181a4a]">
+                <Link href="/bot-studio" className="hover:text-[#181a4a]">
                   Automation Lab
                 </Link>
               </li>
               <li>
-                <Link href="/portal" className="hover:text-[#181a4a]">
+                <Link href="/member-area" className="hover:text-[#181a4a]">
                   Client Portal
                 </Link>
               </li>
@@ -61,12 +61,12 @@ export function Footer() {
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
               <li>
-                <Link href="/how-it-works" className="hover:text-[#181a4a]">
+                <Link href="/execution-flow" className="hover:text-[#181a4a]">
                   Capital Isolation
                 </Link>
               </li>
               <li>
-                <Link href="/how-it-works#pricing" className="hover:text-[#181a4a]">
+                <Link href="/execution-flow#pricing" className="hover:text-[#181a4a]">
                   70/30 High-Water Mark
                 </Link>
               </li>

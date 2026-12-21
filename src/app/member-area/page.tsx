@@ -448,7 +448,7 @@ export default function PortalPage() {
               </h2>
             </div>
             <Link
-              href="/strategies"
+              href="/systems"
               className="text-xs font-medium text-[#181a4a] hover:underline"
             >
               + Add Strategy
@@ -823,7 +823,7 @@ export default function PortalPage() {
               </h2>
             </div>
             <Link
-              href="/automation-lab"
+              href="/bot-studio"
               className="text-xs font-medium text-[#181a4a] hover:underline"
             >
               + New Request

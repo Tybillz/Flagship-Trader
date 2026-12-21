@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { Product } from "@/lib/data";
@@ -107,7 +107,7 @@ export default function ProductsPage() {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
             Software Catalog
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
@@ -128,7 +128,7 @@ export default function ProductsPage() {
                 onClick={() => setCurrency(c)}
                 className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium transition ${
                   currency === c
-                    ? "bg-white text-[#B8860B] shadow-xs ring-1 ring-[#D4AF37]/40"
+                    ? "bg-white text-[#181a4a] shadow-xs ring-1 ring-[#181a4a]/40"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -143,7 +143,7 @@ export default function ProductsPage() {
               onClick={() => setBilling("lifetime")}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 billing === "lifetime"
-                  ? "bg-white text-[#B8860B] shadow-xs ring-1 ring-[#D4AF37]/40"
+                  ? "bg-white text-[#181a4a] shadow-xs ring-1 ring-[#181a4a]/40"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -154,7 +154,7 @@ export default function ProductsPage() {
               onClick={() => setBilling("monthly")}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 billing === "monthly"
-                  ? "bg-white text-[#B8860B] shadow-xs ring-1 ring-[#D4AF37]/40"
+                  ? "bg-white text-[#181a4a] shadow-xs ring-1 ring-[#181a4a]/40"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -192,7 +192,7 @@ export default function ProductsPage() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#B8860B]">
+                  <span className="text-xs font-medium text-[#181a4a]">
                     {product.category}
                   </span>
                   <span className="rounded border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-xs text-slate-600">
@@ -240,7 +240,7 @@ export default function ProductsPage() {
                   type="button"
                   disabled={loadingId === product.id}
                   onClick={() => handleActionClick(product)}
-                  className="rounded-md bg-[#B8860B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09] disabled:opacity-60"
+                  className="rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09] disabled:opacity-60"
                 >
                   {loadingId === product.id
                     ? "Redirecting..."
@@ -290,7 +290,7 @@ export default function ProductsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="w-1/2 rounded-md bg-[#B8860B] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09]"
+                  className="w-1/2 rounded-md bg-[#181a4a] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09]"
                 >
                   Continue
                 </button>

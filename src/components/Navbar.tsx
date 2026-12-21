@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -8,11 +8,11 @@ import { useState } from "react";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/strategies", label: "Systems" },
-  { href: "/how-it-works", label: "Execution Flow" },
-  { href: "/products", label: "Software" },
-  { href: "/automation-lab", label: "Bot Studio" },
-  { href: "/portal", label: "Member Area" },
+  { href: "/systems", label: "Systems" },
+  { href: "/execution-flow", label: "Execution Flow" },
+  { href: "/software", label: "Software" },
+  { href: "/bot-studio", label: "Bot Studio" },
+  { href: "/member-area", label: "Member Area" },
 ];
 
 export function Navbar() {
@@ -58,7 +58,7 @@ export function Navbar() {
 
         <div className="hidden items-center gap-3 md:flex">
           <Link
-            href="/strategies"
+            href="/systems"
             className="rounded-md bg-[#181a4a] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#232668]"
           >
             Start Copying

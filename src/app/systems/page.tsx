@@ -83,7 +83,7 @@ export default function StrategiesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#B8860B]">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
           Managed Copytrading
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
@@ -104,15 +104,15 @@ export default function StrategiesPage() {
           >
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#B8860B]">
+                <span className="text-xs font-medium text-[#181a4a]">
                   {strategy.market}
                 </span>
                 <span className="rounded border border-[#E5E7EB] bg-white px-2.5 py-0.5 text-xs font-medium text-slate-700">
                   {strategy.riskProfile}
                 </span>
               </div>
-              <Link href={`/strategies/${strategy.slug}`} className="block">
-                <h2 className="mt-3 text-xl font-semibold text-slate-900 transition hover:text-[#B8860B]">
+              <Link href={`/systems/${strategy.slug}`} className="block">
+                <h2 className="mt-3 text-xl font-semibold text-slate-900 transition hover:text-[#181a4a]">
                   {strategy.name}
                 </h2>
               </Link>
@@ -159,7 +159,7 @@ export default function StrategiesPage() {
             <button
               type="button"
               onClick={() => setSelected(strategy)}
-              className="mt-6 w-full rounded-md bg-[#B8860B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09]"
+              className="mt-6 w-full rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09]"
             >
               Copy Strategy
             </button>
@@ -172,7 +172,7 @@ export default function StrategiesPage() {
           <div className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs font-medium text-[#B8860B]">
+                <p className="text-xs font-medium text-[#181a4a]">
                   {selected.market}
                 </p>
                 <h3 className="mt-1 text-lg font-semibold text-slate-900">
@@ -191,7 +191,7 @@ export default function StrategiesPage() {
             {errorMsg && (
               <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
                 {errorMsg}{" "}
-                <Link href="/portal" className="font-semibold underline">
+                <Link href="/member-area" className="font-semibold underline">
                   Go to Portal →
                 </Link>
               </div>
@@ -210,7 +210,7 @@ export default function StrategiesPage() {
                   <span className="font-mono font-semibold">CONNECTING</span>.
                 </p>
                 <Link
-                  href="/portal"
+                  href="/member-area"
                   className="mt-4 block w-full rounded-md bg-slate-900 px-4 py-2 text-center text-sm font-medium text-white"
                 >
                   Manage in Client Portal
@@ -296,7 +296,7 @@ export default function StrategiesPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-md bg-[#B8860B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-60"
+                  className="w-full rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-60"
                 >
                   {submitting ? "Connecting..." : "Confirm Copy Binding"}
                 </button>
