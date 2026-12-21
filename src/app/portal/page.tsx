@@ -90,6 +90,13 @@ export default function PortalPage() {
     lines: string[];
     note?: string;
   } | null>(null);
+  const [confirmTopup, setConfirmTopup] = useState<{
+    subId: string;
+    provider: "manual_bank" | "crypto_usdt";
+    amountUsd: number;
+  } | null>(null);
+  const [hasConfirmedSent, setHasConfirmedSent] = useState(false);
+  const [submittedTopupSubIds, setSubmittedTopupSubIds] = useState<string[]>([]);
 
   const loadPortalData = useCallback(async (uid: string) => {
     const [licRes, subRes, botRes] = await Promise.all([
@@ -639,26 +646,101 @@ export default function PortalPage() {
                           </select>
                           <button
                             type="button"
-                            disabled={updatingSubId === sub.id}
-                            onClick={async () => {
+                            disabled={
+                              updatingSubId === sub.id ||
+                              submittedTopupSubIds.includes(sub.id)
+                            }
+                            onClick={() => {
                               if (!user?.email) {
                                 setSubActionError("Please sign in again to top up your credit buffer.");
                                 return;
                               }
                               setSubActionError(null);
                               setPendingTopup(null);
+                              setHasConfirmedSent(false);
+                              const currentBuf = Number(sub.credit_buffer_usd ?? 0);
+                              const shortfall = Math.max(20, Math.ceil(minRequiredBuffer - currentBuf));
+                              setConfirmTopup({
+                                subId: sub.id,
+                                provider: selectedProvider,
+                                amountUsd: shortfall,
+                              });
+                            }}
+                            className="shrink-0 rounded bg-[#181a4a] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09] disabled:opacity-50"
+                          >
+                            {submittedTopupSubIds.includes(sub.id)
+                              ? "Pending Verification"
+                              : "Top Up Buffer"}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {confirmTopup && confirmTopup.subId === sub.id && (
+                      <div className="mt-2 rounded border border-amber-200 bg-amber-50 p-3 text-[11px] text-slate-800">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-[#181a4a]">
+                            {confirmTopup.provider === "manual_bank"
+                              ? "Confirm Manual Bank Transfer"
+                              : "Confirm USDT Transfer"}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmTopup(null);
+                              setHasConfirmedSent(false);
+                            }}
+                            className="text-[11px] font-medium text-slate-500 hover:text-slate-800"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                        <p className="mt-1.5 text-slate-700">
+                          Amount due:{" "}
+                          <span className="font-mono font-semibold text-[#181a4a]">
+                            ${confirmTopup.amountUsd.toFixed(2)} USD
+                          </span>{" "}
+                          via{" "}
+                          <span className="font-semibold">
+                            {confirmTopup.provider === "manual_bank"
+                              ? "Bank Transfer (NGN equivalent)"
+                              : "USDT (TRC20 / BEP20)"}
+                          </span>
+                          .
+                        </p>
+                        <p className="mt-1 text-slate-600">
+                          Click confirm only after you have sent the transfer. Your unique payment reference will be generated next so you can share it with your receipt.
+                        </p>
+                        <label className="mt-2.5 flex items-start gap-2 text-[11px] text-slate-800">
+                          <input
+                            type="checkbox"
+                            checked={hasConfirmedSent}
+                            onChange={(e) => setHasConfirmedSent(e.target.checked)}
+                            className="mt-0.5 rounded border-slate-300"
+                          />
+                          <span>
+                            I confirm that I have sent the payment above and will share my receipt with the reference.
+                          </span>
+                        </label>
+                        <div className="mt-3 flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={!hasConfirmedSent || updatingSubId === sub.id}
+                            onClick={async () => {
+                              if (!user?.email) {
+                                setSubActionError("Please sign in again to top up your credit buffer.");
+                                return;
+                              }
+                              setSubActionError(null);
                               setUpdatingSubId(sub.id);
                               try {
-                                const currentBuf = Number(sub.credit_buffer_usd ?? 0);
-                                const shortfall = Math.max(20, Math.ceil(minRequiredBuffer - currentBuf));
                                 const res = await fetch("/api/payments/initialize", {
                                   method: "POST",
                                   headers: { "Content-Type": "application/json" },
                                   body: JSON.stringify({
-                                    provider: selectedProvider,
+                                    provider: confirmTopup.provider,
                                     payment_type: "BUFFER_TOPUP",
                                     subscription_id: sub.id,
-                                    amount_usd: shortfall,
+                                    amount_usd: confirmTopup.amountUsd,
                                     email: user.email,
                                     userId: user.id,
                                   }),
@@ -670,10 +752,6 @@ export default function PortalPage() {
                                   );
                                   return;
                                 }
-                                if (data.redirect_url) {
-                                  window.location.href = data.redirect_url;
-                                  return;
-                                }
                                 if (data.instructions && data.reference) {
                                   setPendingTopup({
                                     subId: sub.id,
@@ -682,6 +760,11 @@ export default function PortalPage() {
                                     lines: data.instructions.lines ?? [],
                                     note: data.instructions.note,
                                   });
+                                  setSubmittedTopupSubIds((prev) =>
+                                    prev.includes(sub.id) ? prev : [...prev, sub.id]
+                                  );
+                                  setConfirmTopup(null);
+                                  setHasConfirmedSent(false);
                                 } else {
                                   setSubActionError("Unexpected response from payment initializer.");
                                 }
@@ -691,9 +774,11 @@ export default function PortalPage() {
                                 setUpdatingSubId(null);
                               }
                             }}
-                            className="shrink-0 rounded bg-[#181a4a] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09] disabled:opacity-50"
+                            className="rounded bg-[#181a4a] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09] disabled:opacity-50"
                           >
-                            {updatingSubId === sub.id ? "Processing..." : "Top Up Buffer"}
+                            {updatingSubId === sub.id
+                              ? "Submitting..."
+                              : "Confirm Payment Sent"}
                           </button>
                         </div>
                       </div>

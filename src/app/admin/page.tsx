@@ -72,6 +72,7 @@ export default function AdminDashboardPage() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [approvingRef, setApprovingRef] = useState<string | null>(null);
+  const [rejectingRef, setRejectingRef] = useState<string | null>(null);
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
@@ -759,43 +760,95 @@ export default function AdminDashboardPage() {
                     · {p.email || "Unknown email"} · Sub: {p.subscription_id}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled={approvingRef === p.reference}
-                  onClick={async () => {
-                    setApprovingRef(p.reference);
-                    setLoadError(null);
-                    const { data: sessionData } = await supabase.auth.getSession();
-                    const token = sessionData.session?.access_token;
-                    if (!token) {
-                      setApprovingRef(null);
-                      setLoadError("Session expired. Please sign in again.");
-                      return;
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={
+                      approvingRef === p.reference ||
+                      rejectingRef === p.reference
                     }
-                    const res = await fetch(
-                      `/api/admin/payments/${encodeURIComponent(p.reference)}/approve`,
-                      {
-                        method: "POST",
-                        headers: { Authorization: `Bearer ${token}` },
+                    onClick={async () => {
+                      setApprovingRef(p.reference);
+                      setLoadError(null);
+                      const { data: sessionData } = await supabase.auth.getSession();
+                      const token = sessionData.session?.access_token;
+                      if (!token) {
+                        setApprovingRef(null);
+                        setLoadError("Session expired. Please sign in again.");
+                        return;
                       }
-                    );
-                    setApprovingRef(null);
-                    if (res.ok) {
-                      await loadOverview();
-                    } else {
-                      const errBody = await res.json().catch(() => ({}));
-                      setLoadError(
-                        errBody.error ||
-                          `Failed to approve ${p.reference} (HTTP ${res.status}).`
+                      const res = await fetch(
+                        `/api/admin/payments/${encodeURIComponent(p.reference)}/approve`,
+                        {
+                          method: "POST",
+                          headers: { Authorization: `Bearer ${token}` },
+                        }
                       );
+                      setApprovingRef(null);
+                      if (res.ok) {
+                        await loadOverview();
+                      } else {
+                        const errBody = await res.json().catch(() => ({}));
+                        setLoadError(
+                          errBody.error ||
+                            `Failed to approve ${p.reference} (HTTP ${res.status}).`
+                        );
+                      }
+                    }}
+                    className="rounded-md bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                  >
+                    {approvingRef === p.reference
+                      ? "Approving..."
+                      : "Approve & Credit"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      approvingRef === p.reference ||
+                      rejectingRef === p.reference
                     }
-                  }}
-                  className="rounded-md bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
-                >
-                  {approvingRef === p.reference
-                    ? "Approving..."
-                    : "Approve & Credit"}
-                </button>
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          `Reject pending payment ${p.reference}? This will NOT credit the client's buffer.`
+                        )
+                      ) {
+                        return;
+                      }
+                      setRejectingRef(p.reference);
+                      setLoadError(null);
+                      const { data: sessionData } = await supabase.auth.getSession();
+                      const token = sessionData.session?.access_token;
+                      if (!token) {
+                        setRejectingRef(null);
+                        setLoadError("Session expired. Please sign in again.");
+                        return;
+                      }
+                      const res = await fetch(
+                        `/api/admin/payments/${encodeURIComponent(p.reference)}/reject`,
+                        {
+                          method: "POST",
+                          headers: { Authorization: `Bearer ${token}` },
+                        }
+                      );
+                      setRejectingRef(null);
+                      if (res.ok) {
+                        setPendingPayments((prev) =>
+                          prev.filter((item) => item.reference !== p.reference)
+                        );
+                      } else {
+                        const errBody = await res.json().catch(() => ({}));
+                        setLoadError(
+                          errBody.error ||
+                            `Failed to reject ${p.reference} (HTTP ${res.status}).`
+                        );
+                      }
+                    }}
+                    className="rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                  >
+                    {rejectingRef === p.reference ? "Rejecting..." : "Reject"}
+                  </button>
+                </div>
               </div>
             ))}
           </div>
