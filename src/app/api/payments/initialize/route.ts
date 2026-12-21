@@ -8,6 +8,11 @@ export async function POST(req: Request) {
       provider?: string;
       payment_type?: string;
       subscription_id?: string;
+      product_id?: string;
+      productId?: string;
+      license_type?: string;
+      licenseType?: string;
+      currency?: string;
       amount_usd?: number;
       email?: string;
       userId?: string;
@@ -18,7 +23,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Paystack is disabled for credit buffer top-ups. Please use Manual Bank Transfer (manual_bank) or USDT (crypto_usdt).",
+            "Paystack is disabled. Please use Manual Bank Transfer (manual_bank) or USDT (crypto_usdt).",
         },
         { status: 400 }
       );
@@ -29,18 +34,136 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Unsupported buffer top-up provider. Please use manual_bank or crypto_usdt.",
+            "Unsupported payment provider. Please use manual_bank or crypto_usdt.",
         },
         { status: 400 }
       );
     }
 
     const paymentType = body.payment_type ?? "BUFFER_TOPUP";
-    if (paymentType !== "BUFFER_TOPUP") {
+    if (paymentType !== "BUFFER_TOPUP" && paymentType !== "LICENSE_PURCHASE") {
       return NextResponse.json(
-        { error: "Only BUFFER_TOPUP is currently supported on this endpoint." },
+        { error: "Unsupported payment_type. Use BUFFER_TOPUP or LICENSE_PURCHASE." },
         { status: 400 }
       );
+    }
+
+    const supabaseAdmin = getSupabaseAdmin();
+
+    if (paymentType === "LICENSE_PURCHASE") {
+      const productId = (body.product_id ?? body.productId ?? "").trim();
+      const email = (body.email ?? "").trim().toLowerCase();
+      const rawLicenseType = String(body.license_type ?? body.licenseType ?? "PURCHASE")
+        .trim()
+        .toUpperCase();
+      const licenseType =
+        rawLicenseType === "RENT" || rawLicenseType === "RENTAL" || rawLicenseType === "MONTHLY"
+          ? "RENT"
+          : "PURCHASE";
+
+      if (!productId || !email) {
+        return NextResponse.json(
+          { error: "Valid product_id and email are required." },
+          { status: 400 }
+        );
+      }
+
+      const { data: product, error: productError } = await supabaseAdmin
+        .from("products")
+        .select("*")
+        .eq("id", productId)
+        .eq("is_active", true)
+        .single();
+
+      if (productError || !product) {
+        return NextResponse.json(
+          { error: "Selected software product was not found." },
+          { status: 404 }
+        );
+      }
+
+      // Prevent duplicate PENDING license orders for the same email + product + license type
+      const { data: existingPending } = await supabaseAdmin
+        .from("payments")
+        .select("reference, provider, status, amount_usd, amount_ngn, metadata")
+        .eq("payment_type", "LICENSE_PURCHASE")
+        .eq("email", email)
+        .eq("status", "PENDING")
+        .eq("provider", provider.id)
+        .contains("metadata", { product_id: productId, license_type: licenseType })
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (existingPending) {
+        const meta = (existingPending.metadata ?? {}) as Record<string, unknown>;
+        const rate = Number(meta.usd_to_ngn_rate ?? process.env.PAYSTACK_USD_TO_NGN_RATE ?? 1600);
+        const amountUsd = Number(existingPending.amount_usd);
+        const amountNgn = existingPending.amount_ngn != null ? Number(existingPending.amount_ngn) : undefined;
+        return NextResponse.json({
+          provider: existingPending.provider,
+          reference: existingPending.reference,
+          status: "PENDING",
+          duplicate: true,
+          instructions:
+            existingPending.provider === "manual_bank"
+              ? {
+                  title: "Manual Bank Transfer Instructions",
+                  amount_usd: amountUsd,
+                  amount_ngn: amountNgn,
+                  usd_to_ngn_rate: rate,
+                  lines: [
+                    `Bank: ${String(meta.bank_name ?? process.env.BANK_NAME ?? "Not configured")}`,
+                    `Account Name: ${String(meta.bank_account_name ?? process.env.BANK_ACCOUNT_NAME ?? "Not configured")}`,
+                    `Account Number: ${String(meta.bank_account_number ?? process.env.BANK_ACCOUNT_NUMBER ?? "Not configured")}`,
+                    `Amount to Transfer: ₦${(amountNgn ?? Math.round(amountUsd * rate)).toLocaleString("en-NG")} ($${amountUsd.toFixed(2)} @ ₦${rate}/$)`,
+                    `Reference / Narration: ${existingPending.reference}`,
+                  ],
+                  note: "You already have a pending transfer for this license. Include the exact reference in your transfer narration.",
+                }
+              : {
+                  title: "USDT Wallet Transfer Instructions",
+                  amount_usd: amountUsd,
+                  lines: [
+                    `Amount: ${amountUsd.toFixed(2)} USDT`,
+                    `TRC20 Wallet: ${String(meta.usdt_trc20_address ?? process.env.USDT_TRC20_ADDRESS ?? "Not configured")}`,
+                    `BEP20 Wallet: ${String(meta.usdt_bep20_address ?? process.env.USDT_BEP20_ADDRESS ?? "Not configured")}`,
+                    `Payment Reference: ${existingPending.reference}`,
+                  ],
+                  note: "You already have a pending USDT order for this license. Keep your TxID for admin verification.",
+                },
+          authorization_url: null,
+        });
+      }
+
+      const amountUsd =
+        licenseType === "RENT"
+          ? Number(product.rent_monthly_usd ?? product.usd_monthly ?? 85)
+          : Number(product.buy_price_usd ?? product.usd_lifetime ?? 450);
+      const amountNgn =
+        licenseType === "RENT"
+          ? Number(product.rent_monthly_ngn ?? product.ngn_monthly ?? 0)
+          : Number(product.buy_price_ngn ?? product.ngn_lifetime ?? 0);
+
+      const result = await provider.initialize({
+        payment_type: "LICENSE_PURCHASE",
+        subscription_id: null,
+        amount_usd: amountUsd,
+        amount_ngn: amountNgn > 0 ? amountNgn : null,
+        email,
+        user_id: body.userId ?? body.user_id ?? null,
+        metadata: {
+          product_id: productId,
+          product_name: product.title ?? product.name ?? "Software License",
+          license_type: licenseType,
+          currency: body.currency === "USD" ? "USD" : "NGN",
+        },
+      });
+
+      return NextResponse.json({
+        ...result,
+        authorization_url: result.redirect_url ?? null,
+      });
     }
 
     const amountUsd = Number(body.amount_usd);
@@ -59,7 +182,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const supabaseAdmin = getSupabaseAdmin();
     const { data: sub, error: subError } = await supabaseAdmin
       .from("copy_subscriptions")
       .select("id, user_id")

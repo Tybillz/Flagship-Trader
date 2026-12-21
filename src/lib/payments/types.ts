@@ -2,11 +2,13 @@ export type PaymentProviderId = "paystack" | "manual_bank" | "crypto_usdt";
 export type BufferTopupProviderId = "manual_bank" | "crypto_usdt";
 
 export interface InitPaymentInput {
-  payment_type: "BUFFER_TOPUP";
-  subscription_id: string;
+  payment_type: "BUFFER_TOPUP" | "LICENSE_PURCHASE";
+  subscription_id?: string | null;
   amount_usd: number;
+  amount_ngn?: number | null;
   email: string;
   user_id?: string | null;
+  metadata?: Record<string, unknown>;
 }
 
 export interface PaymentInstructions {

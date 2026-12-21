@@ -26,13 +26,14 @@ export const cryptoUsdtProvider: PaymentProviderAdapter = {
       reference,
       provider: "crypto_usdt",
       payment_type: input.payment_type,
-      subscription_id: input.subscription_id,
+      subscription_id: input.subscription_id ?? null,
       user_id: input.user_id ?? null,
       email: input.email,
       amount_usd: amountUsd,
       amount_ngn: null,
       status: "PENDING",
       metadata: {
+        ...(input.metadata ?? {}),
         usdt_trc20_address: trc20,
         usdt_bep20_address: bep20,
       },
@@ -41,6 +42,11 @@ export const cryptoUsdtProvider: PaymentProviderAdapter = {
     if (error) {
       throw new Error(`Failed to create pending USDT payment: ${error.message}`);
     }
+
+    const note =
+      input.payment_type === "LICENSE_PURCHASE"
+        ? "Send exact USDT via TRC20 or BEP20 and keep your transaction hash (TxID) for verification. Your license key will be issued in your Member Area once an admin approves the transfer."
+        : "Send exact USDT via TRC20 or BEP20 and keep your transaction hash (TxID) for verification. Your buffer will be credited once an admin approves the transfer.";
 
     return {
       provider: "crypto_usdt",
@@ -55,7 +61,7 @@ export const cryptoUsdtProvider: PaymentProviderAdapter = {
           `BEP20 Wallet: ${bep20}`,
           `Payment Reference: ${reference}`,
         ],
-        note: "Send exact USDT via TRC20 or BEP20 and keep your transaction hash (TxID) for verification. Your buffer will be credited once an admin approves the transfer.",
+        note,
       },
     };
   },

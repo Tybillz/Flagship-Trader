@@ -1,8 +1,14 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { applyBufferTopup } from "@/lib/payments/applyBufferTopup";
 import type { PaymentProviderId } from "@/lib/payments/types";
+
+function generateLicenseKey() {
+  const seg = () => crypto.randomBytes(2).toString("hex").toUpperCase();
+  return `FT-${seg()}-${seg()}-${seg()}`;
+}
 
 export async function POST(
   request: Request,
@@ -47,6 +53,82 @@ export async function POST(
       { error: `Cannot approve payment in status '${payment.status}'.` },
       { status: 409 }
     );
+  }
+
+  if (payment.payment_type === "LICENSE_PURCHASE") {
+    const metadata = (payment.metadata ?? {}) as Record<string, unknown>;
+    const productId = String(metadata.product_id ?? "").trim();
+    const rawType = String(metadata.license_type ?? "PURCHASE")
+      .trim()
+      .toUpperCase();
+    const licenseType =
+      rawType === "RENT" || rawType === "RENTAL" || rawType === "MONTHLY"
+        ? "RENT"
+        : "PURCHASE";
+
+    if (!productId) {
+      return NextResponse.json(
+        { error: "License payment is missing metadata.product_id." },
+        { status: 400 }
+      );
+    }
+
+    const expiresAt =
+      licenseType === "RENT"
+        ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+        : null;
+
+    // Idempotent license issuance keyed by paystack_reference = payment.reference
+    const { data: license, error: licenseError } = await supabaseAdmin
+      .from("licenses")
+      .upsert(
+        {
+          license_key: generateLicenseKey(),
+          product_id: productId,
+          user_id: payment.user_id ?? null,
+          access_type: licenseType,
+          status: "ACTIVE",
+          expires_at: expiresAt,
+          paystack_reference: payment.reference,
+          amount_paid_ngn:
+            payment.amount_ngn != null ? Math.round(Number(payment.amount_ngn)) : null,
+        },
+        { onConflict: "paystack_reference" }
+      )
+      .select("license_key, status, access_type, expires_at")
+      .single();
+
+    if (licenseError) {
+      console.error("Failed to issue license on approval:", licenseError);
+      return NextResponse.json(
+        { error: "Failed to issue software license." },
+        { status: 500 }
+      );
+    }
+
+    const { error: updateError } = await supabaseAdmin
+      .from("payments")
+      .update({
+        status: "APPROVED",
+        approved_at: new Date().toISOString(),
+        approved_by: auth.user.id,
+      })
+      .eq("reference", reference);
+
+    if (updateError) {
+      console.error("Failed to mark license payment APPROVED:", updateError);
+      return NextResponse.json(
+        { error: "License issued, but failed to update payment status." },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      ok: true,
+      reference: payment.reference,
+      status: "APPROVED",
+      license,
+    });
   }
 
   const settlement = await applyBufferTopup({

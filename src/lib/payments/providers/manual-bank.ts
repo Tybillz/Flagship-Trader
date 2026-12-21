@@ -17,7 +17,10 @@ export const manualBankProvider: PaymentProviderAdapter = {
     const rate =
       Number.isFinite(usdToNgnRate) && usdToNgnRate > 0 ? usdToNgnRate : 1600;
     const amountUsd = Number(input.amount_usd.toFixed(2));
-    const amountNgn = Math.round(amountUsd * rate);
+    const amountNgn =
+      input.amount_ngn != null && Number.isFinite(Number(input.amount_ngn)) && Number(input.amount_ngn) > 0
+        ? Math.round(Number(input.amount_ngn))
+        : Math.round(amountUsd * rate);
 
     const bankName = process.env.BANK_NAME || "Not configured (set BANK_NAME)";
     const bankAccountName =
@@ -32,13 +35,14 @@ export const manualBankProvider: PaymentProviderAdapter = {
       reference,
       provider: "manual_bank",
       payment_type: input.payment_type,
-      subscription_id: input.subscription_id,
+      subscription_id: input.subscription_id ?? null,
       user_id: input.user_id ?? null,
       email: input.email,
       amount_usd: amountUsd,
       amount_ngn: amountNgn,
       status: "PENDING",
       metadata: {
+        ...(input.metadata ?? {}),
         usd_to_ngn_rate: rate,
         bank_name: bankName,
         bank_account_name: bankAccountName,
@@ -49,6 +53,11 @@ export const manualBankProvider: PaymentProviderAdapter = {
     if (error) {
       throw new Error(`Failed to create pending bank transfer: ${error.message}`);
     }
+
+    const note =
+      input.payment_type === "LICENSE_PURCHASE"
+        ? "Include the exact reference in your transfer narration. Your license key will be issued in your Member Area once an admin confirms receipt."
+        : "Include the exact reference in your transfer narration. Your credit buffer will be updated once an admin confirms receipt.";
 
     return {
       provider: "manual_bank",
@@ -66,7 +75,7 @@ export const manualBankProvider: PaymentProviderAdapter = {
           `Amount to Transfer: ₦${amountNgn.toLocaleString("en-NG")} ($${amountUsd.toFixed(2)} @ ₦${rate}/$)`,
           `Reference / Narration: ${reference}`,
         ],
-        note: "Include the exact reference in your transfer narration. Your credit buffer will be updated once an admin confirms receipt.",
+        note,
       },
     };
   },

@@ -3,6 +3,14 @@
 import { useEffect, useState } from "react";
 import { Product } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
+import type { BufferTopupProviderId, PaymentInstructions } from "@/lib/payments/types";
+
+interface PendingResult {
+  provider: BufferTopupProviderId;
+  reference: string;
+  duplicate?: boolean;
+  instructions: PaymentInstructions;
+}
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -10,10 +18,13 @@ export default function ProductsPage() {
   const [currency, setCurrency] = useState<"USD" | "NGN">("NGN");
   const [billing, setBilling] = useState<"lifetime" | "monthly">("lifetime");
   const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
+  const [provider, setProvider] = useState<BufferTopupProviderId>("manual_bank");
+  const [confirmChecked, setConfirmChecked] = useState(false);
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState<string | undefined>(undefined);
-  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pendingResult, setPendingResult] = useState<PendingResult | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -67,39 +78,57 @@ export default function ProductsPage() {
     return `₦${ngn.toLocaleString()}`;
   };
 
-  const startCheckout = async (product: Product, customerEmail: string) => {
+  const openCheckout = (product: Product) => {
     setErrorMsg(null);
-    setLoadingId(product.id);
+    setPendingResult(null);
+    setProvider("manual_bank");
+    setConfirmChecked(false);
+    setCheckoutProduct(product);
+  };
+
+  const closeCheckout = () => {
+    if (submitting) return;
+    setCheckoutProduct(null);
+    setPendingResult(null);
+    setConfirmChecked(false);
+    setErrorMsg(null);
+  };
+
+  const submitManualOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!checkoutProduct || !email.trim() || !confirmChecked || submitting) return;
+
+    setErrorMsg(null);
+    setSubmitting(true);
     try {
-      const res = await fetch("/api/paystack/initialize", {
+      const res = await fetch("/api/payments/initialize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          productId: product.id,
-          email: customerEmail,
-          userId,
-          licenseType: billing === "lifetime" ? "PURCHASE" : "RENT",
+          provider,
+          payment_type: "LICENSE_PURCHASE",
+          product_id: checkoutProduct.id,
+          license_type: billing === "lifetime" ? "PURCHASE" : "RENT",
           currency,
+          email: email.trim(),
+          user_id: userId,
         }),
       });
       const data = await res.json();
-      if (!res.ok || !data.authorization_url) {
-        setErrorMsg(data.error || "Unable to start checkout.");
+      if (!res.ok || !data.reference || !data.instructions) {
+        setErrorMsg(data.error || "Unable to initialize manual payment.");
         return;
       }
-      window.location.href = data.authorization_url;
+      setPendingResult({
+        provider: data.provider,
+        reference: data.reference,
+        duplicate: Boolean(data.duplicate),
+        instructions: data.instructions,
+      });
     } catch {
-      setErrorMsg("Network error while initializing checkout.");
+      setErrorMsg("Network error while creating payment request.");
     } finally {
-      setLoadingId(null);
-    }
-  };
-
-  const handleActionClick = (product: Product) => {
-    if (email) {
-      startCheckout(product, email);
-    } else {
-      setCheckoutProduct(product);
+      setSubmitting(false);
     }
   };
 
@@ -107,20 +136,21 @@ export default function ProductsPage() {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
             Software Catalog
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#0D0F14]">
             EAs &amp; Institutional Indicators
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
             Standalone MT4/MT5 software engineered for XAUUSD and major Forex
-            pairs.
+            pairs. Licenses are issued after manual Bank Transfer or USDT
+            verification.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-1">
+          <div className="inline-flex rounded-lg border border-[#D4AF37]/30 bg-[#FBF8F1] p-1">
             {(["USD", "NGN"] as const).map((c) => (
               <button
                 key={c}
@@ -128,8 +158,8 @@ export default function ProductsPage() {
                 onClick={() => setCurrency(c)}
                 className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium transition ${
                   currency === c
-                    ? "bg-white text-[#181a4a] shadow-xs ring-1 ring-[#181a4a]/40"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white text-[#0D0F14] shadow-xs ring-1 ring-[#C59B27]/50"
+                    : "text-slate-600 hover:text-[#0D0F14]"
                 }`}
               >
                 {c}
@@ -137,14 +167,14 @@ export default function ProductsPage() {
             ))}
           </div>
 
-          <div className="inline-flex rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-1">
+          <div className="inline-flex rounded-lg border border-[#D4AF37]/30 bg-[#FBF8F1] p-1">
             <button
               type="button"
               onClick={() => setBilling("lifetime")}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 billing === "lifetime"
-                  ? "bg-white text-[#181a4a] shadow-xs ring-1 ring-[#181a4a]/40"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-[#0D0F14] shadow-xs ring-1 ring-[#C59B27]/50"
+                  : "text-slate-600 hover:text-[#0D0F14]"
               }`}
             >
               Buy Lifetime
@@ -154,8 +184,8 @@ export default function ProductsPage() {
               onClick={() => setBilling("monthly")}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 billing === "monthly"
-                  ? "bg-white text-[#181a4a] shadow-xs ring-1 ring-[#181a4a]/40"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-[#0D0F14] shadow-xs ring-1 ring-[#C59B27]/50"
+                  : "text-slate-600 hover:text-[#0D0F14]"
               }`}
             >
               Rent Monthly
@@ -164,7 +194,7 @@ export default function ProductsPage() {
         </div>
       </div>
 
-      {errorMsg && (
+      {errorMsg && !checkoutProduct && (
         <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           {errorMsg}
         </div>
@@ -175,127 +205,263 @@ export default function ProductsPage() {
           [0, 1, 2, 3].map((idx) => (
             <div
               key={idx}
-              className="h-64 animate-pulse rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6"
+              className="ft-surface-card h-64 animate-pulse rounded-xl p-6"
             />
           ))
         ) : (
           products.map((product) => {
-          const price =
-            billing === "lifetime"
-              ? formatPrice(product.usdLifetime, product.ngnLifetime)
-              : formatPrice(product.usdMonthly, product.ngnMonthly);
+            const price =
+              billing === "lifetime"
+                ? formatPrice(product.usdLifetime, product.ngnLifetime)
+                : formatPrice(product.usdMonthly, product.ngnMonthly);
 
-          return (
-            <div
-              key={product.id}
-              className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#181a4a]">
-                    {product.category}
-                  </span>
-                  <span className="rounded border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-xs text-slate-600">
-                    {product.platform}
-                  </span>
-                </div>
-                <h2 className="mt-3 text-xl font-semibold text-slate-900">
-                  {product.name}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {product.summary}
-                </p>
-
-                <div className="mt-5 flex items-center gap-6 border-t border-[#E5E7EB] pt-4">
-                  <div>
-                    <p className="text-xs text-slate-500">Win Rate</p>
-                    <p className="font-mono text-sm font-semibold text-slate-900">
-                      {product.winRate}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-500">Max DD</p>
-                    <p className="font-mono text-sm font-semibold text-slate-900">
-                      {product.maxDD}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-[#E5E7EB] pt-4">
+            return (
+              <div
+                key={product.id}
+                className="ft-surface-card flex flex-col justify-between rounded-xl border border-[#C59B27]/25 bg-gradient-to-br from-[#FFFDF8] via-[#FBF5E6] to-[#F3E7C8]/65 p-6 shadow-xs transition hover:border-[#C59B27]/55"
+              >
                 <div>
-                  <p className="text-xs text-slate-500">
-                    {billing === "lifetime" ? "Lifetime License" : "Monthly"}
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#9A6F09]">
+                      {product.category}
+                    </span>
+                    <span className="rounded border border-[#C59B27]/30 bg-white/80 px-2 py-0.5 font-mono text-xs text-[#0D0F14]">
+                      {product.platform}
+                    </span>
+                  </div>
+                  <h2 className="mt-3 text-xl font-semibold text-[#0D0F14]">
+                    {product.name}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {product.summary}
                   </p>
-                  <p className="font-mono text-2xl font-semibold text-slate-900">
-                    {price}
-                    {billing === "monthly" && (
-                      <span className="text-xs font-normal text-slate-500">
-                        /mo
-                      </span>
-                    )}
-                  </p>
+
+                  <div className="mt-5 flex items-center gap-6 border-t border-[#C59B27]/20 pt-4">
+                    <div>
+                      <p className="text-xs text-slate-500">Win Rate</p>
+                      <p className="font-mono text-sm font-semibold text-emerald-700">
+                        {product.winRate}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500">Max DD</p>
+                      <p className="font-mono text-sm font-semibold text-[#0D0F14]">
+                        {product.maxDD}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={loadingId === product.id}
-                  onClick={() => handleActionClick(product)}
-                  className="rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09] disabled:opacity-60"
-                >
-                  {loadingId === product.id
-                    ? "Redirecting..."
-                    : billing === "lifetime"
+
+                <div className="mt-6 flex items-center justify-between border-t border-[#C59B27]/20 pt-4">
+                  <div>
+                    <p className="text-xs text-slate-500">
+                      {billing === "lifetime" ? "Lifetime License" : "Monthly"}
+                    </p>
+                    <p className="font-mono text-2xl font-semibold text-[#0D0F14]">
+                      {price}
+                      {billing === "monthly" && (
+                        <span className="text-xs font-normal text-slate-500">
+                          /mo
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openCheckout(product)}
+                    className="rounded-md bg-gradient-to-r from-[#8F6506] via-[#C59B27] to-[#9A6F09] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:brightness-110"
+                  >
+                    {billing === "lifetime"
                       ? "Purchase License"
                       : "Start Rental"}
-                </button>
+                  </button>
+                </div>
               </div>
-            </div>
-          );
-        })
+            );
+          })
         )}
       </div>
 
       {checkoutProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-semibold text-slate-900">
-              Complete Checkout
-            </h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Enter your email to receive your license key for{" "}
-              <span className="font-semibold">{checkoutProduct.name}</span>.
-            </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                startCheckout(checkoutProduct, email);
-              }}
-              className="mt-4 space-y-4"
-            >
-              <input
-                type="email"
-                required
-                placeholder="you@domain.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-md border border-[#E5E7EB] px-3 py-2 text-sm"
-              />
-              <div className="flex gap-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0F14]/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-xl border border-[#C59B27]/35 bg-[#FFFDF8] p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
+                  {pendingResult
+                    ? "Payment Reference Created"
+                    : "Manual Verification Checkout"}
+                </p>
+                <h3 className="mt-1 text-lg font-semibold text-[#0D0F14]">
+                  {checkoutProduct.name}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  {billing === "lifetime"
+                    ? "Lifetime License"
+                    : "Monthly Rental"}{" "}
+                  •{" "}
+                  <span className="font-mono font-semibold text-[#0D0F14]">
+                    {billing === "lifetime"
+                      ? formatPrice(
+                          checkoutProduct.usdLifetime,
+                          checkoutProduct.ngnLifetime
+                        )
+                      : formatPrice(
+                          checkoutProduct.usdMonthly,
+                          checkoutProduct.ngnMonthly
+                        )}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeCheckout}
+                className="rounded px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              >
+                Close
+              </button>
+            </div>
+
+            {errorMsg && (
+              <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                {errorMsg}
+              </div>
+            )}
+
+            {pendingResult ? (
+              <div className="mt-5 space-y-4">
+                {pendingResult.duplicate && (
+                  <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    An existing pending request was found for this license and
+                    reused to prevent duplicate orders.
+                  </div>
+                )}
+
+                <div className="rounded-lg border border-[#C59B27]/35 bg-[#FBF5E6] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
+                    {pendingResult.instructions.title}
+                  </p>
+                  <p className="mt-1 font-mono text-sm font-semibold text-[#0D0F14]">
+                    Reference: {pendingResult.reference}
+                  </p>
+                  <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
+                    {pendingResult.instructions.lines.map((line, i) => (
+                      <li key={i} className="font-mono">
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                  {pendingResult.instructions.note && (
+                    <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                      {pendingResult.instructions.note}
+                    </p>
+                  )}
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => setCheckoutProduct(null)}
-                  className="w-1/2 rounded-md border border-[#E5E7EB] px-4 py-2 text-sm font-medium text-slate-700"
+                  onClick={closeCheckout}
+                  className="w-full rounded-md bg-gradient-to-r from-[#8F6506] via-[#C59B27] to-[#9A6F09] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="w-1/2 rounded-md bg-[#181a4a] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09]"
-                >
-                  Continue
+                  Done
                 </button>
               </div>
-            </form>
+            ) : (
+              <form onSubmit={submitManualOrder} className="mt-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700">
+                    Payment Method
+                  </label>
+                  <div className="mt-1.5 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setProvider("manual_bank")}
+                      className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
+                        provider === "manual_bank"
+                          ? "border-[#C59B27] bg-[#FBF5E6] text-[#0D0F14]"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                      }`}
+                    >
+                      Bank Transfer
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setProvider("crypto_usdt")}
+                      className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
+                        provider === "crypto_usdt"
+                          ? "border-[#C59B27] bg-[#FBF5E6] text-[#0D0F14]"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                      }`}
+                    >
+                      USDT (TRC20 / BEP20)
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700">
+                    Email for License Delivery
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="you@domain.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-[#C59B27]/30 bg-white px-3 py-2 text-sm text-[#0D0F14]"
+                  />
+                </div>
+
+                <div className="rounded-lg border border-[#C59B27]/25 bg-[#FBF5E6]/70 p-3 text-xs leading-relaxed text-slate-700">
+                  {provider === "manual_bank" ? (
+                    <p>
+                      After confirming below, you will receive our bank account
+                      details and a unique <span className="font-mono font-semibold">FT-BANK-...</span>{" "}
+                      reference. Include it in your transfer narration. Your
+                      license is issued once an admin verifies receipt.
+                    </p>
+                  ) : (
+                    <p>
+                      After confirming below, you will receive our USDT TRC20
+                      and BEP20 wallet addresses and a unique{" "}
+                      <span className="font-mono font-semibold">FT-USDT-...</span>{" "}
+                      reference. Keep your TxID for verification.
+                    </p>
+                  )}
+                </div>
+
+                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={confirmChecked}
+                    onChange={(e) => setConfirmChecked(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-[#C59B27]/50 accent-[#9A6F09]"
+                  />
+                  <span>
+                    I understand this creates a pending manual-verification
+                    order and that my license key will only be issued after
+                    payment is confirmed.
+                  </span>
+                </label>
+
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={closeCheckout}
+                    className="w-1/2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!confirmChecked || !email.trim() || submitting}
+                    className="w-1/2 rounded-md bg-gradient-to-r from-[#8F6506] via-[#C59B27] to-[#9A6F09] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {submitting ? "Generating..." : "Confirm & Get Details"}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}
