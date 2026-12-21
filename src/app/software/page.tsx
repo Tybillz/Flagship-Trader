@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Product } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
+import { CopyButton } from "@/components/CopyButton";
 import type { BufferTopupProviderId, PaymentInstructions } from "@/lib/payments/types";
 
 interface PendingResult {
@@ -27,6 +28,10 @@ export default function ProductsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null);
+  const [clientProofInput, setClientProofInput] = useState("");
+  const [markingSent, setMarkingSent] = useState(false);
+  const [markedSentAt, setMarkedSentAt] = useState<string | null>(null);
+  const [markedSentProof, setMarkedSentProof] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -367,9 +372,12 @@ export default function ProductsPage() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
                     {pendingResult.instructions.title}
                   </p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-[#0D0F14]">
-                    Reference: {pendingResult.reference}
-                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <p className="font-mono text-sm font-semibold text-[#0D0F14]">
+                      Reference: {pendingResult.reference}
+                    </p>
+                    <CopyButton value={pendingResult.reference} label="Copy Ref" />
+                  </div>
                   <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
                     {pendingResult.instructions.lines.map((line, i) => (
                       <li key={i} className="font-mono">
@@ -381,6 +389,89 @@ export default function ProductsPage() {
                     <p className="mt-3 text-xs leading-relaxed text-slate-600">
                       {pendingResult.instructions.note}
                     </p>
+                  )}
+                  {markedSentAt ? (
+                    <div className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                      Payment submitted, awaiting admin verification.
+                      {markedSentProof && (
+                        <span className="mt-0.5 block font-mono text-[11px] text-emerald-700">
+                          {pendingResult.provider === "crypto_usdt"
+                            ? `TxID: ${markedSentProof}`
+                            : `Sender: ${markedSentProof}`}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-3 space-y-2 border-t border-[#C59B27]/25 pt-3">
+                      <input
+                        type="text"
+                        maxLength={100}
+                        value={clientProofInput}
+                        onChange={(e) => setClientProofInput(e.target.value)}
+                        placeholder={
+                          pendingResult.provider === "crypto_usdt"
+                            ? "Optional: paste USDT TxID"
+                            : "Optional: sender name on bank transfer"
+                        }
+                        className="w-full rounded-md border border-[#C59B27]/30 bg-white px-3 py-2 text-xs text-[#0D0F14]"
+                      />
+                      <button
+                        type="button"
+                        disabled={markingSent}
+                        onClick={async () => {
+                          setErrorMsg(null);
+                          setMarkingSent(true);
+                          try {
+                            const { data: sessionData } =
+                              await supabase.auth.getSession();
+                            const token = sessionData.session?.access_token;
+                            if (!token) {
+                              setErrorMsg(
+                                "Please sign in again to confirm your payment."
+                              );
+                              return;
+                            }
+                            const res = await fetch(
+                              `/api/payments/${encodeURIComponent(pendingResult.reference)}/mark-sent`,
+                              {
+                                method: "POST",
+                                headers: {
+                                  "Content-Type": "application/json",
+                                  Authorization: `Bearer ${token}`,
+                                },
+                                body: JSON.stringify({
+                                  client_proof: clientProofInput.trim(),
+                                }),
+                              }
+                            );
+                            const data = await res.json().catch(() => ({}));
+                            if (!res.ok) {
+                              setErrorMsg(
+                                data.error ||
+                                  "Unable to confirm payment right now."
+                              );
+                              return;
+                            }
+                            setMarkedSentAt(
+                              data.client_marked_sent_at ||
+                                new Date().toISOString()
+                            );
+                            setMarkedSentProof(data.client_proof ?? null);
+                          } catch {
+                            setErrorMsg(
+                              "Network error while confirming payment."
+                            );
+                          } finally {
+                            setMarkingSent(false);
+                          }
+                        }}
+                        className="w-full rounded-md bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+                      >
+                        {markingSent
+                          ? "Submitting..."
+                          : "I have made the payment"}
+                      </button>
+                    </div>
                   )}
                 </div>
 

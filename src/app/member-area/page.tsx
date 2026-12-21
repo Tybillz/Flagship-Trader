@@ -5,6 +5,32 @@ import Link from "next/link";
 import { KeyRound, Link2, Activity, Wrench, LogOut, Download } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
+import { CopyButton } from "@/components/CopyButton";
+
+interface MemberOrderRow {
+  reference: string;
+  payment_type: string;
+  provider: string;
+  amount_usd: number;
+  amount_ngn: number | null;
+  status: string;
+  created_at: string;
+  subscription_id: string | null;
+  product_name: string | null;
+  bound_account_number: string | null;
+  platform: string | null;
+  license_tier: string | null;
+  client_marked_sent_at: string | null;
+  client_proof: string | null;
+  instructions: {
+    title: string;
+    lines: string[];
+    note?: string;
+    bank_account_number?: string;
+    usdt_trc20_address?: string;
+    usdt_bep20_address?: string;
+  };
+}
 
 interface LicenseRow {
   id: string;
@@ -102,9 +128,16 @@ export default function PortalPage() {
   const [clientProofInput, setClientProofInput] = useState("");
   const [markingSentRef, setMarkingSentRef] = useState<string | null>(null);
   const [submittedTopupSubIds, setSubmittedTopupSubIds] = useState<string[]>([]);
+  const [orders, setOrders] = useState<MemberOrderRow[]>([]);
+  const [openOrderRef, setOpenOrderRef] = useState<string | null>(null);
+  const [orderProofInputs, setOrderProofInputs] = useState<Record<string, string>>({});
+  const [orderActionError, setOrderActionError] = useState<string | null>(null);
 
   const loadPortalData = useCallback(async (uid: string) => {
-    const [licRes, subRes, botRes, prodRes] = await Promise.all([
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+
+    const [licRes, subRes, botRes, prodRes, ordersRes] = await Promise.all([
       supabase.from("licenses").select("*").eq("user_id", uid),
       supabase.from("copy_subscriptions").select("*").eq("user_id", uid),
       supabase
@@ -113,6 +146,14 @@ export default function PortalPage() {
         .eq("user_id", uid)
         .order("created_at", { ascending: false }),
       supabase.from("products").select("id, title, name, platform"),
+      token
+        ? fetch("/api/payments/mine", {
+            cache: "no-store",
+            headers: { Authorization: `Bearer ${token}` },
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+        : Promise.resolve(null),
     ]);
 
     const productMap = new Map<
@@ -129,6 +170,23 @@ export default function PortalPage() {
         name: p.title ?? p.name ?? "Software License",
         platform: p.platform ?? "MT5",
       });
+    }
+
+    if (ordersRes?.licenseProducts) {
+      for (const [pid, info] of Object.entries(
+        ordersRes.licenseProducts as Record<
+          string,
+          { name: string; platform: string }
+        >
+      )) {
+        if (!productMap.has(pid)) {
+          productMap.set(pid, info);
+        }
+      }
+    }
+
+    if (Array.isArray(ordersRes?.orders)) {
+      setOrders(ordersRes.orders as MemberOrderRow[]);
     }
 
     const licData = ((licRes.data ?? []) as LicenseRow[]).map((l) => {
@@ -461,9 +519,12 @@ export default function PortalPage() {
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 font-mono text-xs font-semibold text-[#181a4a]">
-                      Key: {lic.license_key}
-                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <p className="font-mono text-xs font-semibold text-[#181a4a]">
+                        Key: {lic.license_key}
+                      </p>
+                      <CopyButton value={lic.license_key} label="Copy Key" />
+                    </div>
                     <p className="mt-0.5 text-xs text-slate-500">
                       Tier: {lic.access_type === "RENT" ? "MONTHLY" : "LIFETIME"}
                       {lic.expires_at
@@ -1044,6 +1105,234 @@ export default function PortalPage() {
           </div>
         </div>
       </div>
+
+      {/* My Orders */}
+      <section className="ft-surface-card mt-8 rounded-xl p-6">
+        <h2 className="text-lg font-semibold text-slate-900">
+          My Orders ({orders.length})
+        </h2>
+        <p className="mt-1 text-xs text-slate-600">
+          Track your pending, approved, and rejected license and buffer top-up
+          orders.
+        </p>
+        {orderActionError && (
+          <div className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            {orderActionError}
+          </div>
+        )}
+        {orders.length === 0 ? (
+          <p className="mt-4 text-sm text-slate-500">
+            You have no orders yet.
+          </p>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {orders.map((order) => {
+              const isPending = order.status === "PENDING";
+              const isOpen = openOrderRef === order.reference;
+              const isLicense = order.payment_type === "LICENSE_PURCHASE";
+              const proofVal =
+                orderProofInputs[order.reference] ?? order.client_proof ?? "";
+
+              return (
+                <div
+                  key={order.reference}
+                  className="rounded-lg border border-[#E5E7EB] bg-white p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-[#181a4a]">
+                          {order.reference}
+                        </span>
+                        <CopyButton value={order.reference} label="Copy Ref" />
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ring-1 ${
+                            order.status === "APPROVED"
+                              ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                              : order.status === "REJECTED"
+                                ? "bg-red-50 text-red-700 ring-red-200"
+                                : "bg-amber-50 text-amber-800 ring-amber-200"
+                          }`}
+                        >
+                          {order.status}
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium uppercase text-slate-600 ring-1 ring-slate-200">
+                          {order.payment_type.replace("_", " ")}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600">
+                        ${order.amount_usd.toFixed(2)}
+                        {order.amount_ngn != null
+                          ? ` (₦${order.amount_ngn.toLocaleString("en-NG")})`
+                          : ""}{" "}
+                        · {order.provider.replace("_", " ")} ·{" "}
+                        {new Date(order.created_at).toLocaleString()}
+                        {isLicense && order.product_name
+                          ? ` · ${order.product_name}`
+                          : ""}
+                        {isLicense && order.bound_account_number
+                          ? ` · Acct: ${order.bound_account_number}`
+                          : ""}
+                      </p>
+                    </div>
+                    {isPending && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenOrderRef(isOpen ? null : order.reference)
+                        }
+                        className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        {isOpen ? "Hide Details" : "View Instructions"}
+                      </button>
+                    )}
+                  </div>
+
+                  {isPending && isOpen && (
+                    <div className="mt-3 rounded border border-indigo-200 bg-indigo-50 p-3 text-[11px] text-slate-800">
+                      <p className="font-semibold text-[#181a4a]">
+                        {order.instructions.title}
+                      </p>
+                      <ul className="mt-2 space-y-1 font-mono text-[11px]">
+                        {order.instructions.lines.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <CopyButton
+                          value={order.reference}
+                          label="Copy Reference"
+                        />
+                        {order.instructions.bank_account_number &&
+                          order.instructions.bank_account_number !==
+                            "Not configured" && (
+                            <CopyButton
+                              value={order.instructions.bank_account_number}
+                              label="Copy Bank Account"
+                            />
+                          )}
+                        {order.instructions.usdt_trc20_address &&
+                          order.instructions.usdt_trc20_address !==
+                            "Not configured" && (
+                            <CopyButton
+                              value={order.instructions.usdt_trc20_address}
+                              label="Copy TRC20"
+                            />
+                          )}
+                        {order.instructions.usdt_bep20_address &&
+                          order.instructions.usdt_bep20_address !==
+                            "Not configured" && (
+                            <CopyButton
+                              value={order.instructions.usdt_bep20_address}
+                              label="Copy BEP20"
+                            />
+                          )}
+                      </div>
+                      {order.client_marked_sent_at ? (
+                        <div className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-800">
+                          Payment submitted, awaiting admin verification.
+                          {order.client_proof && (
+                            <span className="mt-0.5 block font-mono text-[10px] text-emerald-700">
+                              {order.provider === "crypto_usdt"
+                                ? `TxID: ${order.client_proof}`
+                                : `Sender: ${order.client_proof}`}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="mt-3 space-y-2 border-t border-indigo-200/70 pt-2.5">
+                          <input
+                            type="text"
+                            maxLength={100}
+                            value={proofVal}
+                            onChange={(e) =>
+                              setOrderProofInputs((prev) => ({
+                                ...prev,
+                                [order.reference]: e.target.value,
+                              }))
+                            }
+                            placeholder={
+                              order.provider === "crypto_usdt"
+                                ? "Optional: paste USDT TxID"
+                                : "Optional: sender name on bank transfer"
+                            }
+                            className="w-full rounded border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-800 placeholder:text-slate-400"
+                          />
+                          <button
+                            type="button"
+                            disabled={markingSentRef === order.reference}
+                            onClick={async () => {
+                              setOrderActionError(null);
+                              setMarkingSentRef(order.reference);
+                              try {
+                                const { data: sessionData } =
+                                  await supabase.auth.getSession();
+                                const token = sessionData.session?.access_token;
+                                if (!token) {
+                                  setOrderActionError(
+                                    "Please sign in again to confirm your payment."
+                                  );
+                                  return;
+                                }
+                                const res = await fetch(
+                                  `/api/payments/${encodeURIComponent(order.reference)}/mark-sent`,
+                                  {
+                                    method: "POST",
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                      Authorization: `Bearer ${token}`,
+                                    },
+                                    body: JSON.stringify({
+                                      client_proof: proofVal.trim(),
+                                    }),
+                                  }
+                                );
+                                const data = await res.json().catch(() => ({}));
+                                if (!res.ok) {
+                                  setOrderActionError(
+                                    data.error ||
+                                      "Unable to confirm payment right now."
+                                  );
+                                  return;
+                                }
+                                setOrders((prev) =>
+                                  prev.map((o) =>
+                                    o.reference === order.reference
+                                      ? {
+                                          ...o,
+                                          client_marked_sent_at:
+                                            data.client_marked_sent_at ||
+                                            new Date().toISOString(),
+                                          client_proof:
+                                            data.client_proof ?? null,
+                                        }
+                                      : o
+                                  )
+                                );
+                              } catch {
+                                setOrderActionError(
+                                  "Network error while confirming payment."
+                                );
+                              } finally {
+                                setMarkingSentRef(null);
+                              }
+                            }}
+                            className="rounded bg-emerald-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                          >
+                            {markingSentRef === order.reference
+                              ? "Submitting..."
+                              : "I have made the payment"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {disconnectTarget && (
         <div
