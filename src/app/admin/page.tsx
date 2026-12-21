@@ -33,6 +33,19 @@ interface CopySubscription {
   metaapi_account_id: string | null;
 }
 
+interface PendingPayment {
+  id: string;
+  reference: string;
+  provider: string;
+  subscription_id: string;
+  email: string | null;
+  amount_usd: number;
+  amount_ngn: number | null;
+  status: string;
+  tx_hash?: string | null;
+  created_at: string;
+}
+
 const COPY_STATUS_FILTERS = [
   "ALL",
   "CONNECTING",
@@ -54,9 +67,11 @@ export default function AdminDashboardPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [botRequests, setBotRequests] = useState<BotRequest[]>([]);
   const [copySubs, setCopySubs] = useState<CopySubscription[]>([]);
+  const [pendingPayments, setPendingPayments] = useState<PendingPayment[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [approvingRef, setApprovingRef] = useState<string | null>(null);
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
@@ -90,6 +105,7 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       setBotRequests(data.botRequests ?? []);
       setCopySubs(data.copySubscriptions ?? []);
+      setPendingPayments(data.pendingPayments ?? []);
       setAuthState("ok");
     } else {
       const errBody = await res.json().catch(() => ({}));
@@ -705,6 +721,85 @@ export default function AdminDashboardPage() {
             })
           )}
         </div>
+      </section>
+
+      {/* Pending Manual / Crypto Top-Ups */}
+      <section className="mt-12">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-slate-900">
+            Pending Manual / Crypto Top-Ups ({pendingPayments.length})
+          </h2>
+        </div>
+
+        {pendingPayments.length === 0 ? (
+          <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 text-sm text-slate-500">
+            No pending bank transfer or USDT top-ups awaiting approval.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {pendingPayments.map((p) => (
+              <div
+                key={p.reference}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-white p-4"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-[#181a4a]">
+                      {p.reference}
+                    </span>
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800 ring-1 ring-amber-200">
+                      {p.provider.replace("_", " ")}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600">
+                    ${Number(p.amount_usd).toFixed(2)}
+                    {p.amount_ngn
+                      ? ` (₦${Number(p.amount_ngn).toLocaleString("en-NG")})`
+                      : ""}{" "}
+                    · {p.email || "Unknown email"} · Sub: {p.subscription_id}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={approvingRef === p.reference}
+                  onClick={async () => {
+                    setApprovingRef(p.reference);
+                    setLoadError(null);
+                    const { data: sessionData } = await supabase.auth.getSession();
+                    const token = sessionData.session?.access_token;
+                    if (!token) {
+                      setApprovingRef(null);
+                      setLoadError("Session expired. Please sign in again.");
+                      return;
+                    }
+                    const res = await fetch(
+                      `/api/admin/payments/${encodeURIComponent(p.reference)}/approve`,
+                      {
+                        method: "POST",
+                        headers: { Authorization: `Bearer ${token}` },
+                      }
+                    );
+                    setApprovingRef(null);
+                    if (res.ok) {
+                      await loadOverview();
+                    } else {
+                      const errBody = await res.json().catch(() => ({}));
+                      setLoadError(
+                        errBody.error ||
+                          `Failed to approve ${p.reference} (HTTP ${res.status}).`
+                      );
+                    }
+                  }}
+                  className="rounded-md bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                >
+                  {approvingRef === p.reference
+                    ? "Approving..."
+                    : "Approve & Credit"}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

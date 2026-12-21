@@ -47,10 +47,26 @@ export async function GET(request: Request) {
       : null,
   }));
 
+  // Pending manual bank / crypto top-ups (gracefully empty if table not migrated yet)
+  let pendingPayments: Record<string, unknown>[] = [];
+  try {
+    const payRes = await admin
+      .from("payments")
+      .select("*")
+      .eq("status", "PENDING")
+      .order("created_at", { ascending: false });
+    if (!payRes.error && Array.isArray(payRes.data)) {
+      pendingPayments = payRes.data;
+    }
+  } catch {
+    pendingPayments = [];
+  }
+
   return NextResponse.json(
     {
       botRequests: botRes.data ?? [],
       copySubscriptions,
+      pendingPayments,
     },
     {
       headers: {

@@ -80,6 +80,16 @@ export default function PortalPage() {
   const [selectedLicenseId, setSelectedLicenseId] = useState("");
   const [bindingInput, setBindingInput] = useState("");
   const [updatingSubId, setUpdatingSubId] = useState<string | null>(null);
+  const [selectedProvider, setSelectedProvider] = useState<
+    "paystack" | "manual_bank" | "crypto_usdt"
+  >("paystack");
+  const [pendingTopup, setPendingTopup] = useState<{
+    subId: string;
+    reference: string;
+    title: string;
+    lines: string[];
+    note?: string;
+  } | null>(null);
 
   const loadPortalData = useCallback(async (uid: string) => {
     const [licRes, subRes, botRes] = await Promise.all([
@@ -613,48 +623,103 @@ export default function PortalPage() {
                                 2
                               )} minimum required for your account tier ($20 per $500).`}
                         </span>
-                        <button
-                          type="button"
-                          disabled={updatingSubId === sub.id}
-                          onClick={async () => {
-                            if (!user?.email) {
-                              setSubActionError("Please sign in again to top up your credit buffer.");
-                              return;
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            aria-label="Payment method"
+                            value={selectedProvider}
+                            onChange={(e) =>
+                              setSelectedProvider(
+                                e.target.value as
+                                  | "paystack"
+                                  | "manual_bank"
+                                  | "crypto_usdt"
+                              )
                             }
-                            setSubActionError(null);
-                            setUpdatingSubId(sub.id);
-                            try {
-                              const currentBuf = Number(sub.credit_buffer_usd ?? 0);
-                              const shortfall = Math.max(20, Math.ceil(minRequiredBuffer - currentBuf));
-                              const res = await fetch("/api/paystack/initialize", {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({
-                                  payment_type: "BUFFER_TOPUP",
-                                  subscription_id: sub.id,
-                                  amount_usd: shortfall,
-                                  email: user.email,
-                                  userId: user.id,
-                                }),
-                              });
-                              const data = await res.json().catch(() => ({}));
-                              if (!res.ok || !data.authorization_url) {
-                                setSubActionError(
-                                  data.error || "Unable to initialize Paystack buffer top-up."
-                                );
+                            className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700"
+                          >
+                            <option value="paystack">Paystack</option>
+                            <option value="manual_bank">Bank Transfer</option>
+                            <option value="crypto_usdt">USDT</option>
+                          </select>
+                          <button
+                            type="button"
+                            disabled={updatingSubId === sub.id}
+                            onClick={async () => {
+                              if (!user?.email) {
+                                setSubActionError("Please sign in again to top up your credit buffer.");
                                 return;
                               }
-                              window.location.href = data.authorization_url;
-                            } catch {
-                              setSubActionError("Network error while initializing Paystack checkout.");
-                            } finally {
-                              setUpdatingSubId(null);
-                            }
-                          }}
-                          className="shrink-0 rounded bg-[#181a4a] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09] disabled:opacity-50"
-                        >
-                          {updatingSubId === sub.id ? "Redirecting..." : "Top Up Buffer"}
-                        </button>
+                              setSubActionError(null);
+                              setPendingTopup(null);
+                              setUpdatingSubId(sub.id);
+                              try {
+                                const currentBuf = Number(sub.credit_buffer_usd ?? 0);
+                                const shortfall = Math.max(20, Math.ceil(minRequiredBuffer - currentBuf));
+                                const res = await fetch("/api/payments/initialize", {
+                                  method: "POST",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({
+                                    provider: selectedProvider,
+                                    payment_type: "BUFFER_TOPUP",
+                                    subscription_id: sub.id,
+                                    amount_usd: shortfall,
+                                    email: user.email,
+                                    userId: user.id,
+                                  }),
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (!res.ok) {
+                                  setSubActionError(
+                                    data.error || "Unable to initialize buffer top-up."
+                                  );
+                                  return;
+                                }
+                                if (data.redirect_url) {
+                                  window.location.href = data.redirect_url;
+                                  return;
+                                }
+                                if (data.instructions && data.reference) {
+                                  setPendingTopup({
+                                    subId: sub.id,
+                                    reference: data.reference,
+                                    title: data.instructions.title,
+                                    lines: data.instructions.lines ?? [],
+                                    note: data.instructions.note,
+                                  });
+                                } else {
+                                  setSubActionError("Unexpected response from payment initializer.");
+                                }
+                              } catch {
+                                setSubActionError("Network error while initializing buffer top-up.");
+                              } finally {
+                                setUpdatingSubId(null);
+                              }
+                            }}
+                            className="shrink-0 rounded bg-[#181a4a] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09] disabled:opacity-50"
+                          >
+                            {updatingSubId === sub.id ? "Processing..." : "Top Up Buffer"}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {pendingTopup && pendingTopup.subId === sub.id && (
+                      <div className="mt-2 rounded border border-indigo-200 bg-indigo-50 p-3 text-[11px] text-slate-800">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-[#181a4a]">
+                            {pendingTopup.title}
+                          </p>
+                          <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#181a4a] ring-1 ring-indigo-200">
+                            {pendingTopup.reference}
+                          </span>
+                        </div>
+                        <ul className="mt-2 space-y-1 font-mono text-[11px]">
+                          {pendingTopup.lines.map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                        </ul>
+                        {pendingTopup.note && (
+                          <p className="mt-2 text-slate-600">{pendingTopup.note}</p>
+                        )}
                       </div>
                     )}
                   </div>
