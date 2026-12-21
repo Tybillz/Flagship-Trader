@@ -82,6 +82,9 @@ export default function PortalPage() {
 
   const [selectedLicenseId, setSelectedLicenseId] = useState("");
   const [bindingInput, setBindingInput] = useState("");
+  const [bindingLoading, setBindingLoading] = useState(false);
+  const [bindError, setBindError] = useState<string | null>(null);
+  const [bindSuccess, setBindSuccess] = useState<string | null>(null);
   const [updatingSubId, setUpdatingSubId] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState<
     "manual_bank" | "crypto_usdt"
@@ -186,18 +189,58 @@ export default function PortalPage() {
     }
   };
 
+  const selectedLicense =
+    licenses.find((l) => l.id === selectedLicenseId) ?? null;
+  const isSelectedLicenseBound = Boolean(
+    selectedLicense?.bound_account_number &&
+      selectedLicense.bound_account_number.trim().length > 0
+  );
+
   const handleBind = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedLicenseId || !bindingInput.trim()) return;
+    if (!selectedLicenseId || !bindingInput.trim() || isSelectedLicenseBound) {
+      return;
+    }
 
-    const { error } = await supabase
-      .from("licenses")
-      .update({ bound_account_number: bindingInput.trim() })
-      .eq("id", selectedLicenseId);
+    setBindError(null);
+    setBindSuccess(null);
+    setBindingLoading(true);
 
-    if (!error && user) {
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setBindError("Session expired. Please sign in again.");
+        return;
+      }
+
+      const res = await fetch("/api/licenses/bind", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          license_id: selectedLicenseId,
+          account_number: bindingInput.trim(),
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBindError(data.error || "Unable to bind account number.");
+        return;
+      }
+
       setBindingInput("");
-      loadPortalData(user.id);
+      setBindSuccess(
+        `License permanently bound to account #${data.license?.bound_account_number ?? bindingInput.trim()}.`
+      );
+      if (user) await loadPortalData(user.id);
+    } catch {
+      setBindError("Network error while binding account.");
+    } finally {
+      setBindingLoading(false);
     }
   };
 
@@ -452,6 +495,22 @@ export default function PortalPage() {
               MT4 / MT5 Binding
             </h2>
           </div>
+          <p className="mt-1 text-xs text-slate-600">
+            Bind once only — once linked to an MT4/MT5 account number, a
+            license cannot be rebound from the portal.
+          </p>
+
+          {bindError && (
+            <div className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+              {bindError}
+            </div>
+          )}
+          {bindSuccess && (
+            <div className="mt-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+              {bindSuccess}
+            </div>
+          )}
+
           <form onSubmit={handleBind} className="mt-4 space-y-4">
             <div>
               <label className="block text-xs font-medium text-slate-700">
@@ -459,13 +518,18 @@ export default function PortalPage() {
               </label>
               <select
                 value={selectedLicenseId}
-                onChange={(e) => setSelectedLicenseId(e.target.value)}
+                onChange={(e) => {
+                  setSelectedLicenseId(e.target.value);
+                  setBindError(null);
+                  setBindSuccess(null);
+                }}
                 disabled={licenses.length === 0}
                 className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 font-mono text-xs text-slate-900"
               >
                 {licenses.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.license_key}
+                    {l.bound_account_number ? " (Bound)" : " (Unbound)"}
                   </option>
                 ))}
               </select>
@@ -477,18 +541,40 @@ export default function PortalPage() {
               <input
                 type="text"
                 required
-                placeholder="e.g. 61029384"
-                value={bindingInput}
+                disabled={licenses.length === 0 || isSelectedLicenseBound}
+                placeholder={
+                  isSelectedLicenseBound
+                    ? `Bound to #${selectedLicense?.bound_account_number}`
+                    : "e.g. 61029384"
+                }
+                value={
+                  isSelectedLicenseBound
+                    ? selectedLicense?.bound_account_number ?? ""
+                    : bindingInput
+                }
                 onChange={(e) => setBindingInput(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-xs text-slate-900"
+                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-xs text-slate-900 disabled:bg-slate-100 disabled:text-slate-500"
               />
+              {isSelectedLicenseBound && (
+                <p className="mt-1 text-[11px] font-medium text-slate-500">
+                  Locked: this license is already bound and cannot be edited.
+                </p>
+              )}
             </div>
             <button
               type="submit"
-              disabled={licenses.length === 0}
-              className="w-full rounded-md bg-[#181a4a] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-50"
+              disabled={
+                licenses.length === 0 ||
+                isSelectedLicenseBound ||
+                bindingLoading
+              }
+              className="w-full rounded-md bg-[#181a4a] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Bind Account
+              {isSelectedLicenseBound
+                ? "Already Bound (Locked)"
+                : bindingLoading
+                  ? "Binding..."
+                  : "Bind Account (One-Time)"}
             </button>
           </form>
         </div>
