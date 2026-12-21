@@ -17,7 +17,7 @@ export default function TermsPage() {
           services, and High-Water Mark billing structure.
         </p>
         <p className="mt-2 text-xs text-slate-500">
-          Last updated: December 19, 2026
+          Last updated: December 21, 2026
         </p>
       </div>
 
@@ -77,8 +77,8 @@ export default function TermsPage() {
                 </code>
                 , no profit-share fee (<span className="font-mono font-semibold">$0</span>)
                 is accrued or deducted from your profit-share balance or prepaid
-                credit buffer. Fees resume only when equity exceeds the prior
-                peak.
+                credit buffer. Full recovery above the prior HWM is required
+                before any new fee accrues.
               </p>
             </div>
 
@@ -105,7 +105,8 @@ export default function TermsPage() {
                   <span className="font-mono font-semibold">$20 per $500</span>{" "}
                   of trading account balance tier (for example, $40 for a
                   $1,000 account, $80 for a $2,000 account) to settle end-of-day
-                  HWM profit-share deductions.
+                  HWM profit-share deductions. Verified Bank Transfer and USDT
+                  top-ups are credited in USD once confirmed by Flagshiptrader.
                 </p>
               </div>
             </div>
@@ -158,25 +159,30 @@ export default function TermsPage() {
               </li>
               <li>
                 <strong className="text-slate-900">
-                  Billing &amp; Administrative Holds:
+                  Billing Holds vs. Administrative Holds:
                 </strong>{" "}
-                Subscriptions placed on hold under{" "}
+                Subscriptions paused under{" "}
                 <code className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-900">
                   BILLING_HOLD
-                </code>
-                ,{" "}
+                </code>{" "}
+                or{" "}
                 <code className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-900">
                   BUFFER_DEPLETED
-                </code>
-                , or{" "}
+                </code>{" "}
+                are locked from self-resume and{" "}
+                <strong className="text-slate-900">
+                  automatically clear once your verified credit buffer meets the
+                  minimum tier requirement
+                </strong>
+                . An explicit{" "}
                 <code className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-900">
                   ADMIN_HOLD
                 </code>{" "}
-                are locked by the platform. Clients{" "}
-                <strong className="text-slate-900">cannot self-resume</strong> a
-                subscription paused for billing, buffer depletion, or
-                administrative reasons until the outstanding balance is topped
-                up or the hold is cleared by Flagshiptrader.
+                requires manual administrator clearance and{" "}
+                <strong className="text-slate-900">
+                  cannot be cleared by payment or buffer top-ups
+                </strong>
+                .
               </li>
               <li>
                 <strong className="text-slate-900">
