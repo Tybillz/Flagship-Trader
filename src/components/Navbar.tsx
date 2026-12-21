@@ -37,17 +37,17 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-2 md:flex">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                className={`rounded-md border px-3.5 py-2 text-sm font-medium transition ${
                   active
-                    ? "bg-[#181a4a]/15 text-[#181a4a] ring-1 ring-inset ring-[#181a4a]/40"
-                    : "text-[#4a5068] hover:bg-[#ebeef7] hover:text-[#181a4a]"
+                    ? "border-[#B8860B] bg-[#9A6F09] text-white ring-1 ring-[#B8860B]"
+                    : "border-[#181a4a]/20 bg-[#181a4a] text-white hover:border-[#B8860B] hover:bg-[#B8860B] hover:text-white"
                 }`}
               >
                 {item.label}
@@ -59,7 +59,7 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/systems"
-            className="rounded-md bg-[#181a4a] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#232668]"
+            className="rounded-md bg-[#B8860B] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9A6F09]"
           >
             Start Copying
           </Link>
