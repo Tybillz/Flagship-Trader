@@ -65,6 +65,29 @@ export async function POST(req: Request) {
       );
     }
 
+    const trimmedAccount = account_number.trim();
+
+    const { data: existingAccount, error: lookupError } = await admin
+      .from("copy_subscriptions")
+      .select("id")
+      .eq("account_number", trimmedAccount)
+      .limit(1)
+      .maybeSingle();
+
+    if (lookupError) {
+      return NextResponse.json(
+        { error: "Failed to verify trading account." },
+        { status: 500 }
+      );
+    }
+
+    if (existingAccount) {
+      return NextResponse.json(
+        { error: "This trading account number is already registered." },
+        { status: 409 }
+      );
+    }
+
     const { data, error } = await admin
       .from("copy_subscriptions")
       .insert({
@@ -74,7 +97,7 @@ export async function POST(req: Request) {
         platform: normalizedPlatform,
         broker: broker_server.trim(),
         broker_server: broker_server.trim(),
-        account_number: account_number.trim(),
+        account_number: trimmedAccount,
         risk_multiplier: multiplier,
         status: "CONNECTING",
       })
@@ -82,6 +105,12 @@ export async function POST(req: Request) {
       .single();
 
     if (error) {
+      if (error.code === "23505") {
+        return NextResponse.json(
+          { error: "This trading account number is already registered." },
+          { status: 409 }
+        );
+      }
       return NextResponse.json(
         { error: "Failed to create copytrading subscription." },
         { status: 500 }

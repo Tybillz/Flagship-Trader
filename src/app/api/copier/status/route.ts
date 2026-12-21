@@ -25,15 +25,13 @@ export async function GET(request: Request) {
   }
 
   const admin = getSupabaseAdmin();
-  const { data, error } = await admin
+  const { data: rows, error } = await admin
     .from("copy_subscriptions")
     .select(
       "account_number, status, strategy_name, risk_multiplier, pause_reason, paused_by, updated_at"
     )
     .eq("account_number", account)
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .order("updated_at", { ascending: false });
 
   if (error) {
     return NextResponse.json(
@@ -42,12 +40,19 @@ export async function GET(request: Request) {
     );
   }
 
-  if (!data) {
+  if (!rows || rows.length === 0) {
     return NextResponse.json(
       { error: "Subscription not found" },
       { status: 404 }
     );
   }
+
+  const HELD_REASONS = ["BILLING_HOLD", "ADMIN_HOLD", "BUFFER_DEPLETED"];
+  const data = rows[0];
+  const heldRow = rows.find((row) => {
+    const reason = String(row.pause_reason ?? "NONE").toUpperCase();
+    return HELD_REASONS.includes(reason) || row.paused_by === "ADMIN";
+  });
 
   const rawMultiplier =
     data.risk_multiplier !== null && data.risk_multiplier !== undefined
@@ -57,10 +62,11 @@ export async function GET(request: Request) {
     ? Math.min(5.0, Math.max(0.1, rawMultiplier))
     : 1.0;
 
-  const pauseReason = String(data.pause_reason ?? "NONE").toUpperCase();
-  const isHeld = ["BILLING_HOLD", "ADMIN_HOLD", "BUFFER_DEPLETED"].includes(
-    pauseReason
-  );
+  const isHeld = Boolean(heldRow);
+  const pauseReason = heldRow
+    ? String(heldRow.pause_reason ?? "NONE").toUpperCase()
+    : String(data.pause_reason ?? "NONE").toUpperCase();
+  const pausedBy = heldRow ? heldRow.paused_by ?? null : data.paused_by ?? null;
   const executionAllowed = data.status === "ACTIVE" && !isHeld;
 
   return NextResponse.json({
@@ -68,7 +74,7 @@ export async function GET(request: Request) {
     status: data.status,
     execution_allowed: executionAllowed,
     pause_reason: pauseReason,
-    paused_by: data.paused_by ?? null,
+    paused_by: pausedBy,
     strategy: data.strategy_name,
     risk_multiplier: riskMultiplier,
     updated_at: data.updated_at,
