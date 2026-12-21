@@ -85,7 +85,20 @@ export async function PATCH(
     }
 
     const statusUpdate: Record<string, unknown> = { status: nextStatus };
+    const isCurrentlyHeld =
+      existing.paused_by === "ADMIN" ||
+      LOCKED_REASONS.has(currentPauseReason);
+
     if (nextStatus === "PAUSED") {
+      if (isCurrentlyHeld) {
+        return NextResponse.json(
+          {
+            error:
+              "This subscription is already locked by billing or admin hold and cannot be overwritten with a client pause.",
+          },
+          { status: 403 }
+        );
+      }
       statusUpdate.paused_by = "CLIENT";
       statusUpdate.pause_reason = "CLIENT_PAUSED";
       statusUpdate.paused_at = new Date().toISOString();
