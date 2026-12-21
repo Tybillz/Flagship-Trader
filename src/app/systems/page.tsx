@@ -100,7 +100,7 @@ export default function StrategiesPage() {
         {STRATEGIES.map((strategy) => (
           <div
             key={strategy.id}
-            className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6"
+            className="ft-surface-card flex flex-col justify-between rounded-xl p-6"
           >
             <div>
               <div className="flex items-center justify-between">

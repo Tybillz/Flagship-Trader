@@ -44,10 +44,10 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-md border px-3.5 py-2 text-sm font-medium transition ${
+                className={`rounded-md border px-3.5 py-2 text-sm font-medium motion-safe:transition-all motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 ${
                   active
-                    ? "border-[#B8860B] bg-[#9A6F09] text-white ring-1 ring-[#B8860B]"
-                    : "border-[#181a4a]/20 bg-[#181a4a] text-white hover:border-[#B8860B] hover:bg-[#B8860B] hover:text-white"
+                    ? "border-[#B8860B] bg-[#9A6F09] text-white ring-1 ring-[#B8860B] shadow-sm"
+                    : "border-[#181a4a]/20 bg-[#181a4a] text-white hover:border-[#B8860B] hover:bg-[#B8860B] hover:text-white hover:shadow-[0_6px_16px_-6px_rgba(184,134,11,0.55)]"
                 }`}
               >
                 {item.label}
@@ -59,7 +59,7 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/systems"
-            className="rounded-md bg-[#B8860B] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#9A6F09]"
+            className="rounded-md bg-[#B8860B] px-4 py-2 text-sm font-semibold text-white shadow-sm motion-safe:transition-all motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 hover:bg-[#9A6F09] hover:shadow-[0_6px_16px_-6px_rgba(184,134,11,0.6)]"
           >
             Start Copying
           </Link>
@@ -76,8 +76,8 @@ export function Navbar() {
       </div>
 
       {open && (
-        <div className="border-t border-[#cfd3e7] bg-[#fbfbfb] px-4 py-3 md:hidden">
-          <div className="flex flex-col gap-1">
+        <div className="border-t border-[#cfd3e7] bg-[#fbfbfb] px-4 py-3 motion-safe:transition-all motion-safe:duration-200 md:hidden">
+          <div className="flex flex-col gap-1.5">
             {NAV_LINKS.map((item) => {
               const active = pathname === item.href;
               return (
@@ -85,10 +85,10 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`rounded-md px-3 py-2 text-sm font-medium ${
+                  className={`rounded-md border px-3 py-2 text-sm font-medium motion-safe:transition-all motion-safe:duration-200 ${
                     active
-                      ? "bg-[#181a4a]/15 text-[#181a4a]"
-                      : "text-[#4a5068] hover:bg-[#ebeef7] hover:text-[#181a4a]"
+                      ? "border-[#B8860B] bg-[#9A6F09] text-white"
+                      : "border-[#181a4a]/15 bg-[#181a4a] text-white hover:border-[#B8860B] hover:bg-[#B8860B]"
                   }`}
                 >
                   {item.label}

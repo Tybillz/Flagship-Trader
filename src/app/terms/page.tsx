@@ -23,7 +23,7 @@ export default function TermsPage() {
 
       <div className="mt-10 space-y-8">
         {/* 1. Custody & Execution */}
-        <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+        <section className="ft-surface-card rounded-xl p-6 sm:p-8">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="h-5 w-5 text-[#181a4a]" />
             <h2 className="text-lg font-semibold text-slate-900">
@@ -44,7 +44,7 @@ export default function TermsPage() {
         </section>
 
         {/* 2. Fee & HWM Mechanics */}
-        <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+        <section className="ft-surface-card rounded-xl p-6 sm:p-8">
           <div className="flex items-center gap-2.5">
             <DollarSign className="h-5 w-5 text-[#181a4a]" />
             <h2 className="text-lg font-semibold text-slate-900">
@@ -125,7 +125,7 @@ export default function TermsPage() {
         </section>
 
         {/* 3. Pause, Hold & Safe-Pause Behavior */}
-        <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+        <section className="ft-surface-card rounded-xl p-6 sm:p-8">
           <div className="flex items-center gap-2.5">
             <PauseCircle className="h-5 w-5 text-[#181a4a]" />
             <h2 className="text-lg font-semibold text-slate-900">
@@ -202,7 +202,7 @@ export default function TermsPage() {
         </section>
 
         {/* 4. Software & General */}
-        <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+        <section className="ft-surface-card rounded-xl p-6 sm:p-8">
           <div className="flex items-center gap-2.5">
             <FileText className="h-5 w-5 text-[#181a4a]" />
             <h2 className="text-lg font-semibold text-slate-900">

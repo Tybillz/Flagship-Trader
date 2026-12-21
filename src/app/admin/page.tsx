@@ -741,7 +741,7 @@ export default function AdminDashboardPage() {
             {pendingPayments.map((p) => (
               <div
                 key={p.reference}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-white p-4"
+                className="ft-surface-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-4"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">

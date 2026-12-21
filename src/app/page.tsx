@@ -316,7 +316,7 @@ export default function HomePage() {
             {/* Pillar 1: Copytrading */}
             <Link
               href="/systems"
-              className="group flex flex-col rounded-2xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] p-6 transition hover:border-[#181a4a]/60"
+              className="group flex flex-col rounded-2xl border ft-surface-card p-6 transition hover:border-[#181a4a]/60"
             >
               <div className="flex h-36 items-center justify-center rounded-xl border border-[#cfd3e7] bg-[#fbfbfb] p-4">
                 <svg
@@ -429,7 +429,7 @@ export default function HomePage() {
             {/* Pillar 2: Products Selling / Rent */}
             <Link
               href="/software"
-              className="group flex flex-col rounded-2xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] p-6 transition hover:border-[#181a4a]/60"
+              className="group flex flex-col rounded-2xl border ft-surface-card p-6 transition hover:border-[#181a4a]/60"
             >
               <div className="flex h-36 items-center justify-center rounded-xl border border-[#cfd3e7] bg-[#fbfbfb] p-4">
                 <svg
@@ -509,7 +509,7 @@ export default function HomePage() {
             {/* Pillar 3: Custom Bot Building */}
             <Link
               href="/bot-studio"
-              className="group flex flex-col rounded-2xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] p-6 transition hover:border-[#181a4a]/60"
+              className="group flex flex-col rounded-2xl border ft-surface-card p-6 transition hover:border-[#181a4a]/60"
             >
               <div className="flex h-36 items-center justify-center rounded-xl border border-[#cfd3e7] bg-[#fbfbfb] p-4">
                 <svg
@@ -600,7 +600,7 @@ export default function HomePage() {
                   onClick={() => setMarketFilter(tab.value)}
                   className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${marketFilter === tab.value
                     ? "bg-[#181a4a] text-white"
-                    : "border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] text-[#4a5068] hover:border-[#181a4a]/50"
+                    : "border ft-surface-card text-[#4a5068] hover:border-[#181a4a]/50"
                     }`}
                 >
                   {tab.label}
@@ -613,7 +613,7 @@ export default function HomePage() {
             {filteredStrategies.map((strategy) => (
               <div
                 key={strategy.id}
-                className="flex flex-col justify-between rounded-xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] p-6"
+                className="flex flex-col justify-between rounded-xl border ft-surface-card p-6"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -696,7 +696,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            <div className="rounded-xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] p-6">
+            <div className="rounded-xl border ft-surface-card p-6">
               <ShieldCheck className="h-6 w-6 text-[#181a4a]" />
               <h3 className="mt-4 text-lg font-bold text-[#0e101c]">
                 Your Money Stays in Your Broker
@@ -708,7 +708,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] p-6">
+            <div className="rounded-xl border ft-surface-card p-6">
               <Server className="h-6 w-6 text-[#181a4a]" />
               <h3 className="mt-4 text-lg font-bold text-[#0e101c]">
                 $8/mo Dedicated VPS Hosting
@@ -720,7 +720,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] p-6">
+            <div className="rounded-xl border ft-surface-card p-6">
               <Lock className="h-6 w-6 text-[#181a4a]" />
               <h3 className="mt-4 text-lg font-bold text-[#0e101c]">
                 70/30 High-Water Mark Protection
@@ -773,7 +773,7 @@ export default function HomePage() {
             ].map((item) => (
               <div
                 key={item.step}
-                className="rounded-xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] p-6"
+                className="rounded-xl border ft-surface-card p-6"
               >
                 <span className="font-mono text-sm font-bold text-[#181a4a]">
                   {item.step}.
@@ -788,7 +788,7 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc] p-6">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border ft-surface-card p-6">
             <div className="flex items-center gap-3">
               <Cpu className="h-6 w-6 text-[#181a4a]" />
               <p className="text-sm font-semibold text-[#0e101c]">
@@ -824,7 +824,7 @@ export default function HomePage() {
               return (
                 <div
                   key={item.q}
-                  className="rounded-xl border border-[#c9a961]/30 bg-gradient-to-br from-[#faf6ee] via-[#f1e9d8] to-[#e5d7bc]"
+                  className="rounded-xl border ft-surface-card"
                 >
                   <button
                     type="button"

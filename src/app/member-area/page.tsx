@@ -390,7 +390,7 @@ export default function PortalPage() {
         </div>
 
         {/* MT4/MT5 Account Binding */}
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-6">
+        <div className="ft-surface-card rounded-xl p-6">
           <div className="flex items-center gap-2">
             <Link2 className="h-5 w-5 text-[#181a4a]" />
             <h2 className="text-lg font-semibold text-slate-900">
@@ -814,7 +814,7 @@ export default function PortalPage() {
         </div>
 
         {/* Custom Bot Request Tracker */}
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-6">
+        <div className="ft-surface-card rounded-xl p-6">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Wrench className="h-5 w-5 text-[#181a4a]" />
