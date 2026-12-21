@@ -312,6 +312,12 @@ export async function POST(req: Request) {
         reference: existingTopup.reference,
         status: "PENDING",
         duplicate: true,
+        client_marked_sent_at:
+          typeof meta.client_marked_sent_at === "string"
+            ? meta.client_marked_sent_at
+            : null,
+        client_proof:
+          typeof meta.client_proof === "string" ? meta.client_proof : null,
         instructions:
           existingTopup.provider === "manual_bank"
             ? {

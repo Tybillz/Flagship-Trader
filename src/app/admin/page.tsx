@@ -740,52 +740,88 @@ export default function AdminDashboardPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {pendingPayments.map((p) => {
-              const isLicense = p.payment_type === "LICENSE_PURCHASE";
-              const meta = (p.metadata ?? {}) as Record<string, unknown>;
-              const productLabel = String(
-                meta.product_name ?? meta.product_id ?? "Unknown product"
-              );
-              const platformLabel = String(meta.platform ?? "—");
-              const tierLabel = String(
-                meta.license_tier ?? meta.license_type ?? "PURCHASE"
-              );
-              const accountLabel = String(meta.bound_account_number ?? "—");
+            {[...pendingPayments]
+              .sort((a, b) => {
+                const aSent = a.metadata?.client_marked_sent_at ? 1 : 0;
+                const bSent = b.metadata?.client_marked_sent_at ? 1 : 0;
+                if (aSent !== bSent) return bSent - aSent;
+                return (
+                  new Date(b.created_at).getTime() -
+                  new Date(a.created_at).getTime()
+                );
+              })
+              .map((p) => {
+                const isLicense = p.payment_type === "LICENSE_PURCHASE";
+                const meta = (p.metadata ?? {}) as Record<string, unknown>;
+                const productLabel = String(
+                  meta.product_name ?? meta.product_id ?? "Unknown product"
+                );
+                const platformLabel = String(meta.platform ?? "—");
+                const tierLabel = String(
+                  meta.license_tier ?? meta.license_type ?? "PURCHASE"
+                );
+                const accountLabel = String(meta.bound_account_number ?? "—");
+                const markedSentAt =
+                  typeof meta.client_marked_sent_at === "string"
+                    ? meta.client_marked_sent_at
+                    : null;
+                const clientProof =
+                  typeof meta.client_proof === "string" && meta.client_proof.trim()
+                    ? meta.client_proof.trim()
+                    : p.tx_hash || null;
 
-              return (
-                <div
-                  key={p.reference}
-                  className="ft-surface-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-4"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#181a4a]">
-                        {p.reference}
-                      </span>
-                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800 ring-1 ring-amber-200">
-                        {p.provider.replace("_", " ")}
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ring-1 ${
-                          isLicense
-                            ? "bg-indigo-50 text-indigo-800 ring-indigo-200"
-                            : "bg-slate-100 text-slate-700 ring-slate-200"
-                        }`}
-                      >
-                        {(p.payment_type || "BUFFER_TOPUP").replace("_", " ")}
-                      </span>
+                return (
+                  <div
+                    key={p.reference}
+                    className="ft-surface-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-[#181a4a]">
+                          {p.reference}
+                        </span>
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800 ring-1 ring-amber-200">
+                          {p.provider.replace("_", " ")}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ring-1 ${
+                            isLicense
+                              ? "bg-indigo-50 text-indigo-800 ring-indigo-200"
+                              : "bg-slate-100 text-slate-700 ring-slate-200"
+                          }`}
+                        >
+                          {(p.payment_type || "BUFFER_TOPUP").replace("_", " ")}
+                        </span>
+                        {markedSentAt ? (
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                            Client says paid
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200">
+                            Awaiting payment
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-600">
+                        ${Number(p.amount_usd).toFixed(2)}
+                        {p.amount_ngn
+                          ? ` (₦${Number(p.amount_ngn).toLocaleString("en-NG")})`
+                          : ""}{" "}
+                        · {p.email || "Unknown email"}
+                        {isLicense
+                          ? ` · ${productLabel} · ${platformLabel} · ${tierLabel} · Acct: ${accountLabel}`
+                          : ` · Sub: ${p.subscription_id ?? "—"}`}
+                      </p>
+                      {markedSentAt && (
+                        <p className="text-[11px] font-medium text-emerald-800">
+                          Marked paid:{" "}
+                          {new Date(markedSentAt).toLocaleString()}
+                          {clientProof
+                            ? ` · ${p.provider === "crypto_usdt" ? "TxID" : "Sender"}: ${clientProof}`
+                            : ""}
+                        </p>
+                      )}
                     </div>
-                    <p className="text-xs text-slate-600">
-                      ${Number(p.amount_usd).toFixed(2)}
-                      {p.amount_ngn
-                        ? ` (₦${Number(p.amount_ngn).toLocaleString("en-NG")})`
-                        : ""}{" "}
-                      · {p.email || "Unknown email"}
-                      {isLicense
-                        ? ` · ${productLabel} · ${platformLabel} · ${tierLabel} · Acct: ${accountLabel}`
-                        : ` · Sub: ${p.subscription_id ?? "—"}`}
-                    </p>
-                  </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"

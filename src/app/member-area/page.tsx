@@ -91,11 +91,16 @@ export default function PortalPage() {
   >("manual_bank");
   const [pendingTopup, setPendingTopup] = useState<{
     subId: string;
+    provider: "manual_bank" | "crypto_usdt";
     reference: string;
     title: string;
     lines: string[];
     note?: string;
+    clientMarkedSentAt?: string | null;
+    clientProof?: string | null;
   } | null>(null);
+  const [clientProofInput, setClientProofInput] = useState("");
+  const [markingSentRef, setMarkingSentRef] = useState<string | null>(null);
   const [submittedTopupSubIds, setSubmittedTopupSubIds] = useState<string[]>([]);
 
   const loadPortalData = useCallback(async (uid: string) => {
@@ -821,11 +826,17 @@ export default function PortalPage() {
                                 if (data.instructions && data.reference) {
                                   setPendingTopup({
                                     subId: sub.id,
+                                    provider: (data.provider === "crypto_usdt"
+                                      ? "crypto_usdt"
+                                      : "manual_bank"),
                                     reference: data.reference,
                                     title: data.instructions.title,
                                     lines: data.instructions.lines ?? [],
                                     note: data.instructions.note,
+                                    clientMarkedSentAt: data.client_marked_sent_at ?? null,
+                                    clientProof: data.client_proof ?? null,
                                   });
+                                  setClientProofInput(data.client_proof ?? "");
                                   setSubmittedTopupSubIds((prev) =>
                                     prev.includes(sub.id) ? prev : [...prev, sub.id]
                                   );
@@ -870,6 +881,95 @@ export default function PortalPage() {
                         <p className="mt-1.5 font-medium text-[#181a4a]">
                           Send the exact amount shown above, keep your receipt or TxID, and your buffer will be credited after admin approval.
                         </p>
+                        {pendingTopup.clientMarkedSentAt ? (
+                          <div className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-800">
+                            Payment submitted, awaiting admin verification.
+                            {pendingTopup.clientProof && (
+                              <span className="mt-0.5 block font-mono text-[10px] text-emerald-700">
+                                {pendingTopup.provider === "crypto_usdt"
+                                  ? `TxID: ${pendingTopup.clientProof}`
+                                  : `Sender: ${pendingTopup.clientProof}`}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="mt-3 space-y-2 border-t border-indigo-200/70 pt-2.5">
+                            <input
+                              type="text"
+                              maxLength={100}
+                              value={clientProofInput}
+                              onChange={(e) => setClientProofInput(e.target.value)}
+                              placeholder={
+                                pendingTopup.provider === "crypto_usdt"
+                                  ? "Optional: paste USDT TxID"
+                                  : "Optional: sender name on bank transfer"
+                              }
+                              className="w-full rounded border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-800 placeholder:text-slate-400"
+                            />
+                            <button
+                              type="button"
+                              disabled={markingSentRef === pendingTopup.reference}
+                              onClick={async () => {
+                                setSubActionError(null);
+                                setMarkingSentRef(pendingTopup.reference);
+                                try {
+                                  const { data: sessionData } =
+                                    await supabase.auth.getSession();
+                                  const token = sessionData.session?.access_token;
+                                  if (!token) {
+                                    setSubActionError(
+                                      "Please sign in again to confirm your payment."
+                                    );
+                                    return;
+                                  }
+                                  const res = await fetch(
+                                    `/api/payments/${encodeURIComponent(pendingTopup.reference)}/mark-sent`,
+                                    {
+                                      method: "POST",
+                                      headers: {
+                                        "Content-Type": "application/json",
+                                        Authorization: `Bearer ${token}`,
+                                      },
+                                      body: JSON.stringify({
+                                        client_proof: clientProofInput.trim(),
+                                      }),
+                                    }
+                                  );
+                                  const data = await res.json().catch(() => ({}));
+                                  if (!res.ok) {
+                                    setSubActionError(
+                                      data.error ||
+                                        "Unable to confirm payment right now."
+                                    );
+                                    return;
+                                  }
+                                  setPendingTopup((prev) =>
+                                    prev && prev.reference === pendingTopup.reference
+                                      ? {
+                                          ...prev,
+                                          clientMarkedSentAt:
+                                            data.client_marked_sent_at ||
+                                            new Date().toISOString(),
+                                          clientProof: data.client_proof ?? null,
+                                        }
+                                      : prev
+                                  );
+                                } catch {
+                                  setSubActionError(
+                                    "Network error while confirming payment."
+                                  );
+                                } finally {
+                                  setMarkingSentRef(null);
+                                }
+                              }}
+                              className="rounded bg-emerald-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                            >
+                              {markingSentRef === pendingTopup.reference
+                                ? "Submitting..."
+                                : "I have made the payment"}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
