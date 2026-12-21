@@ -287,10 +287,66 @@ export async function POST(req: Request) {
       );
     }
 
+    const normalizedAmountUsd = Number(amountUsd.toFixed(2));
+    // Reuse existing PENDING BUFFER_TOPUP for same user + subscription + provider + amount
+    const { data: existingTopup } = await supabaseAdmin
+      .from("payments")
+      .select("reference, provider, status, amount_usd, amount_ngn, metadata")
+      .eq("payment_type", "BUFFER_TOPUP")
+      .eq("user_id", userId)
+      .eq("subscription_id", sub.id)
+      .eq("provider", provider.id)
+      .eq("status", "PENDING")
+      .eq("amount_usd", normalizedAmountUsd)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (existingTopup) {
+      const meta = (existingTopup.metadata ?? {}) as Record<string, unknown>;
+      const rate = Number(meta.usd_to_ngn_rate ?? process.env.PAYSTACK_USD_TO_NGN_RATE ?? 1600);
+      const existingUsd = Number(existingTopup.amount_usd);
+      const existingNgn = existingTopup.amount_ngn != null ? Number(existingTopup.amount_ngn) : undefined;
+      return NextResponse.json({
+        provider: existingTopup.provider,
+        reference: existingTopup.reference,
+        status: "PENDING",
+        duplicate: true,
+        instructions:
+          existingTopup.provider === "manual_bank"
+            ? {
+                title: "Manual Bank Transfer Instructions",
+                amount_usd: existingUsd,
+                amount_ngn: existingNgn,
+                usd_to_ngn_rate: rate,
+                lines: [
+                  `Bank: ${String(meta.bank_name ?? process.env.BANK_NAME ?? "Not configured")}`,
+                  `Account Name: ${String(meta.bank_account_name ?? process.env.BANK_ACCOUNT_NAME ?? "Not configured")}`,
+                  `Account Number: ${String(meta.bank_account_number ?? process.env.BANK_ACCOUNT_NUMBER ?? "Not configured")}`,
+                  `Amount to Transfer: ₦${(existingNgn ?? Math.round(existingUsd * rate)).toLocaleString("en-NG")} ($${existingUsd.toFixed(2)} @ ₦${rate}/$)`,
+                  `Reference / Narration: ${existingTopup.reference}`,
+                ],
+                note: "You already have a pending transfer for this top-up. Include the exact reference in your transfer narration.",
+              }
+            : {
+                title: "USDT Wallet Transfer Instructions",
+                amount_usd: existingUsd,
+                lines: [
+                  `Amount: ${existingUsd.toFixed(2)} USDT`,
+                  `TRC20 Wallet: ${String(meta.usdt_trc20_address ?? process.env.USDT_TRC20_ADDRESS ?? "Not configured")}`,
+                  `BEP20 Wallet: ${String(meta.usdt_bep20_address ?? process.env.USDT_BEP20_ADDRESS ?? "Not configured")}`,
+                  `Payment Reference: ${existingTopup.reference}`,
+                ],
+                note: "You already have a pending USDT order for this top-up. Keep your TxID for admin verification.",
+              },
+        authorization_url: null,
+      });
+    }
+
     const result = await provider.initialize({
       payment_type: "BUFFER_TOPUP",
       subscription_id: sub.id,
-      amount_usd: amountUsd,
+      amount_usd: normalizedAmountUsd,
       email,
       user_id: userId,
     });
