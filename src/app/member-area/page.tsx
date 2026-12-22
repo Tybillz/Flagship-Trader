@@ -103,6 +103,9 @@ export default function PortalPage() {
   const [copySubs, setCopySubs] = useState<CopySubRow[]>([]);
   const [botRequests, setBotRequests] = useState<BotRequestRow[]>([]);
   const [disconnectTarget, setDisconnectTarget] = useState<CopySubRow | null>(null);
+  const [activeTab, setActiveTab] = useState<
+    "licenses" | "copytrading" | "orders" | "custom-bots"
+  >("licenses");
   const [disconnectError, setDisconnectError] = useState<string | null>(null);
   const [subActionError, setSubActionError] = useState<string | null>(null);
 
@@ -584,9 +587,82 @@ export default function PortalPage() {
         </button>
       </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-3">
+      {/* Top Summary Strip */}
+      <div className="mt-8 grid grid-cols-3 divide-x divide-[#E6E0D3] rounded-lg border border-[#E6E0D3] bg-[#0D0F14] text-[#FFFDF8]">
+        <div className="px-4 py-3.5 sm:px-6">
+          <p className="text-xs text-[#A3A9B8]">Active licenses</p>
+          <p className="mt-1 font-mono text-xl font-bold text-[#FFFDF8]">
+            {licenses.filter((l) => l.status === "ACTIVE").length}
+          </p>
+        </div>
+        <div className="px-4 py-3.5 sm:px-6">
+          <p className="text-xs text-[#A3A9B8]">Pending orders</p>
+          <p className="mt-1 font-mono text-xl font-bold text-[#C59B27]">
+            {orders.filter((o) => o.status === "PENDING").length}
+          </p>
+        </div>
+        <div className="px-4 py-3.5 sm:px-6">
+          <p className="text-xs text-[#A3A9B8]">On hold / paused</p>
+          <p className="mt-1 font-mono text-xl font-bold text-[#FFFDF8]">
+            {
+              copySubs.filter(
+                (s) =>
+                  s.status !== "DISCONNECTED" &&
+                  (s.status === "PAUSED" ||
+                    s.pause_reason === "ADMIN_HOLD" ||
+                    s.pause_reason === "BILLING_HOLD" ||
+                    s.pause_reason === "BUFFER_DEPLETED" ||
+                    s.paused_by === "ADMIN")
+              ).length
+            }
+          </p>
+        </div>
+      </div>
+
+      {/* 4-Tab Bar */}
+      <div
+        role="tablist"
+        aria-label="Member Area sections"
+        className="mt-6 flex gap-1 overflow-x-auto border-b border-[#E6E0D3]"
+      >
+        {(
+          [
+            { id: "licenses", label: "Licenses", count: licenses.length },
+            { id: "copytrading", label: "Copytrading", count: copySubs.length },
+            { id: "orders", label: "Orders", count: orders.length },
+            { id: "custom-bots", label: "Custom bots", count: botRequests.length },
+          ] as const
+        ).map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              className={`shrink-0 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C59B27] ${
+                isActive
+                  ? "border-[#C59B27] text-[#0D0F14]"
+                  : "border-transparent text-[#525763] hover:text-[#0D0F14]"
+              }`}
+            >
+              {tab.label}{" "}
+              <span className="ml-1 font-mono text-xs text-[#9A6F09]">
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-3">
         {/* Active Licenses */}
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 lg:col-span-2">
+        <div
+          className={`rounded-xl border border-[#E6E0D3] bg-[#FFFDF8] p-6 lg:col-span-2 ${
+            activeTab === "licenses" ? "block" : "hidden"
+          }`}
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-[#9A6F09]" />
@@ -703,7 +779,11 @@ export default function PortalPage() {
         </div>
 
         {/* MT4/MT5 Account Binding */}
-        <div className="border border-[#E6E0D3] bg-[#FFFDF8] rounded-xl p-6">
+        <div
+          className={`rounded-xl border border-[#E6E0D3] bg-[#FFFDF8] p-6 ${
+            activeTab === "licenses" ? "block" : "hidden"
+          }`}
+        >
           <div className="flex items-center gap-2">
             <Link2 className="h-5 w-5 text-[#9A6F09]" />
             <h2 className="text-lg font-semibold text-slate-900">
@@ -795,7 +875,11 @@ export default function PortalPage() {
         </div>
 
         {/* Copytrading Accounts */}
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 lg:col-span-2">
+        <div
+          className={`rounded-xl border border-[#E6E0D3] bg-[#FFFDF8] p-6 lg:col-span-3 ${
+            activeTab === "copytrading" ? "block" : "hidden"
+          }`}
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Activity className="h-5 w-5 text-[#9A6F09]" />
@@ -1235,7 +1319,11 @@ export default function PortalPage() {
         </div>
 
         {/* Custom Bot Request Tracker */}
-        <div className="border border-[#E6E0D3] bg-[#FFFDF8] rounded-xl p-6">
+        <div
+          className={`rounded-xl border border-[#E6E0D3] bg-[#FFFDF8] p-6 lg:col-span-3 ${
+            activeTab === "custom-bots" ? "block" : "hidden"
+          }`}
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Wrench className="h-5 w-5 text-[#9A6F09]" />
@@ -1301,7 +1389,11 @@ export default function PortalPage() {
       </div>
 
       {/* My Orders */}
-      <section className="border border-[#E6E0D3] bg-[#FFFDF8] mt-8 rounded-xl p-6">
+      <section
+        className={`mt-8 rounded-xl border border-[#E6E0D3] bg-[#FFFDF8] p-6 ${
+          activeTab === "orders" ? "block" : "hidden"
+        }`}
+      >
         <h2 className="text-lg font-semibold text-slate-900">
           My Orders ({orders.length})
         </h2>
