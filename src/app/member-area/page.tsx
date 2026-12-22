@@ -111,6 +111,52 @@ export default function PortalPage() {
   const [bindingLoading, setBindingLoading] = useState(false);
   const [bindError, setBindError] = useState<string | null>(null);
   const [bindSuccess, setBindSuccess] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadMsgById, setDownloadMsgById] = useState<Record<string, string>>(
+    {}
+  );
+
+  const handleDownloadEA = async (licenseId: string) => {
+    setDownloadingId(licenseId);
+    setDownloadMsgById((prev) => ({ ...prev, [licenseId]: "" }));
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setDownloadMsgById((prev) => ({
+          ...prev,
+          [licenseId]: "Session expired. Please sign in again.",
+        }));
+        return;
+      }
+      const res = await fetch(`/api/licenses/${licenseId}/download`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 404) {
+        setDownloadMsgById((prev) => ({
+          ...prev,
+          [licenseId]: "Download not available yet",
+        }));
+        return;
+      }
+      if (!res.ok || !data?.url) {
+        setDownloadMsgById((prev) => ({
+          ...prev,
+          [licenseId]: data?.error || "Unable to prepare download.",
+        }));
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      setDownloadMsgById((prev) => ({
+        ...prev,
+        [licenseId]: "Network error while preparing download.",
+      }));
+    } finally {
+      setDownloadingId(null);
+    }
+  };
   const [updatingSubId, setUpdatingSubId] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState<
     "manual_bank" | "crypto_usdt"
@@ -503,46 +549,92 @@ export default function PortalPage() {
                 No active licenses found for this account yet.
               </p>
             ) : (
-              licenses.map((lic) => (
+              licenses.map((lic) => {
+                const isActive =
+                  String(lic.status ?? "").toUpperCase() === "ACTIVE";
+                const isExpired = Boolean(
+                  lic.expires_at &&
+                    new Date(lic.expires_at).getTime() <= Date.now()
+                );
+                const isBound = Boolean(
+                  lic.bound_account_number &&
+                    lic.bound_account_number.trim().length > 0
+                );
+                const canDownload = isActive && !isExpired && isBound;
+                const dlMsg = downloadMsgById[lic.id];
+
+                return (
                 <div
                   key={lic.id}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-slate-900">
-                        {lic.product_name ?? "Software License"}
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-slate-900">
+                          {lic.product_name ?? "Software License"}
+                        </p>
+                        {lic.platform && (
+                          <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+                            {lic.platform}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <p className="font-mono text-xs font-semibold text-[#181a4a]">
+                          Key: {lic.license_key}
+                        </p>
+                        <CopyButton value={lic.license_key} label="Copy Key" />
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Tier: {lic.access_type === "RENT" ? "MONTHLY" : "LIFETIME"}
+                        {lic.expires_at
+                          ? ` • Expires ${new Date(lic.expires_at).toLocaleDateString()}`
+                          : ""}
                       </p>
-                      {lic.platform && (
-                        <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600">
-                          {lic.platform}
+                      <p className="mt-0.5 font-mono text-xs text-slate-700">
+                        Bound Account:{" "}
+                        <span className="font-semibold">
+                          {lic.bound_account_number ?? "Unbound"}
                         </span>
-                      )}
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <p className="font-mono text-xs font-semibold text-[#181a4a]">
-                        Key: {lic.license_key}
                       </p>
-                      <CopyButton value={lic.license_key} label="Copy Key" />
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      Tier: {lic.access_type === "RENT" ? "MONTHLY" : "LIFETIME"}
-                      {lic.expires_at
-                        ? ` • Expires ${new Date(lic.expires_at).toLocaleDateString()}`
-                        : ""}
-                    </p>
-                    <p className="mt-0.5 font-mono text-xs text-slate-700">
-                      Bound Account:{" "}
-                      <span className="font-semibold">
-                        {lic.bound_account_number ?? "Unbound"}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {canDownload && (
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadEA(lic.id)}
+                          disabled={downloadingId === lic.id}
+                          className="rounded-lg bg-[#181a4a] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#181a4a]/90 disabled:opacity-60"
+                        >
+                          {downloadingId === lic.id
+                            ? "Preparing..."
+                            : "Download EA"}
+                        </button>
+                      )}
+                      <span className="inline-flex w-fit rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
+                        {lic.status}
                       </span>
-                    </p>
+                    </div>
                   </div>
-                  <span className="inline-flex w-fit rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
-                    {lic.status}
-                  </span>
+                  {dlMsg && (
+                    <p className="text-xs font-medium text-amber-700">{dlMsg}</p>
+                  )}
+                  {canDownload && (
+                    <p className="rounded-md bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600">
+                      <span className="font-semibold text-slate-800">
+                        Setup:
+                      </span>{" "}
+                      Copy the file to <code className="font-mono">MQL5/Experts</code>, allow
+                      WebRequest for{" "}
+                      <code className="font-mono">https://flagship-trader.vercel.app</code>{" "}
+                      in MT5 Options, attach the EA to your chart, and enter your
+                      license key.
+                    </p>
+                  )}
                 </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
