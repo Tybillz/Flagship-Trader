@@ -1,3 +1,5 @@
+import { DataTable } from "@/components/ui/Table";
+
 interface LedgerRow {
   day: string;
   realized: string;
@@ -51,129 +53,128 @@ const LEDGER_ROWS: LedgerRow[] = [
 
 export default function HighWaterMarkBreakdown() {
   return (
-    <section className="mt-14 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="inline-flex items-center rounded-full border border-[#D4AF37]/40 bg-amber-50 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#B8860B]">
+          <p className="text-xs font-semibold text-[#9A6F09]">
             High-Water Mark Accounting
-          </span>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+          </p>
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0D0F14] sm:text-3xl">
             End-of-Day 70/30 Settlement Ledger
           </h2>
         </div>
-        <span className="rounded-md border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-medium text-slate-600">
+        <span className="rounded border border-[#C9C1B0] px-3 py-1 text-xs font-medium text-[#525763]">
           Illustrative Daily Ledger (Sample Only)
         </span>
       </div>
 
-      {/* Mobile stacked cards (no horizontal overflow) */}
-      <div className="mt-6 space-y-3 md:hidden">
+      {/* Mobile stacked rows */}
+      <div className="mt-6 divide-y divide-[#E6E0D3] border-y border-[#E6E0D3] md:hidden">
         {LEDGER_ROWS.map((row) => (
-          <div
-            key={row.day}
-            className="rounded-lg border border-[#E5E7EB] bg-white p-4 text-xs"
-          >
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2">
-              <span className="font-semibold text-slate-900">{row.day}</span>
+          <div key={row.day} className="py-4 text-xs">
+            <div className="flex items-center justify-between pb-2">
+              <span className="font-semibold text-[#0D0F14]">{row.day}</span>
               <span
                 className={`font-mono font-semibold ${
-                  row.isLoss ? "text-red-700" : "text-emerald-700"
+                  row.isLoss ? "text-red-700" : "text-emerald-800"
                 }`}
               >
                 Realized: {row.realized}
               </span>
             </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <div>
-                <p className="text-slate-500">Net P&amp;L</p>
-                <p className="font-mono font-medium text-slate-900">
+                <p className="text-[#525763]">Net P&amp;L</p>
+                <p className="font-mono font-medium text-[#0D0F14]">
                   {row.net}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500">30% EOD Deduction</p>
-                <p className="font-mono font-semibold text-[#B8860B]">
+                <p className="text-[#525763]">30% EOD Deduction</p>
+                <p className="font-mono font-semibold text-[#9A6F09]">
                   {row.deduction}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500">Prior → New HWM</p>
-                <p className="font-mono font-medium text-slate-900">
+                <p className="text-[#525763]">Prior → New HWM</p>
+                <p className="font-mono font-medium text-[#0D0F14]">
                   {row.priorHwm} → {row.newHwm}
                 </p>
               </div>
             </div>
-            <p className="mt-2 text-[11px] text-slate-500">{row.note}</p>
+            <p className="mt-2 text-xs text-[#525763]">{row.note}</p>
           </div>
         ))}
-        <div className="rounded-lg border border-[#D4AF37]/40 bg-amber-50/50 p-4 text-xs">
-          <div className="flex items-center justify-between font-semibold text-slate-900">
+        <div className="py-4 text-xs">
+          <div className="flex items-center justify-between font-semibold text-[#0D0F14]">
             <span>Net Realized: +$150.00</span>
-            <span className="font-mono text-[#B8860B]">
+            <span className="font-mono text-[#9A6F09]">
               Total Deductions: $45.00
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-600">
+          <p className="mt-1 text-xs text-[#525763]">
             Client Keeps $105.00 (70%).
           </p>
         </div>
       </div>
 
       {/* Desktop table */}
-      <div className="mt-6 hidden overflow-hidden rounded-lg border border-[#E5E7EB] bg-white md:block">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#E5E7EB] bg-[#FAFAFA] text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-            <tr>
-              <th className="px-4 py-3">Day</th>
-              <th className="px-4 py-3">Realized</th>
-              <th className="px-4 py-3">Net P&amp;L</th>
-              <th className="px-4 py-3">Prior HWM</th>
-              <th className="px-4 py-3">30% EOD Deduction</th>
-              <th className="px-4 py-3">New HWM</th>
-              <th className="px-4 py-3">Note</th>
+      <div className="mt-6 hidden md:block">
+        <DataTable minWidth="680px">
+          <thead>
+            <tr className="border-b-2 border-[#0D0F14] text-xs font-semibold text-[#0D0F14]">
+              <th className="py-3 pr-4">Day</th>
+              <th className="py-3 pr-4">Realized</th>
+              <th className="py-3 pr-4">Net P&amp;L</th>
+              <th className="py-3 pr-4">Prior HWM</th>
+              <th className="py-3 pr-4">30% EOD Deduction</th>
+              <th className="py-3 pr-4">New HWM</th>
+              <th className="py-3">Note</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5E7EB]">
+          <tbody className="divide-y divide-[#E6E0D3] text-xs">
             {LEDGER_ROWS.map((row) => (
-              <tr key={row.day} className="hover:bg-[#FAFAFA]/60">
-                <td className="px-4 py-3 font-semibold text-slate-900">
+              <tr key={row.day}>
+                <td className="py-3.5 pr-4 font-semibold text-[#0D0F14]">
                   {row.day}
                 </td>
                 <td
-                  className={`px-4 py-3 font-mono font-semibold ${
-                    row.isLoss ? "text-red-700" : "text-emerald-700"
+                  className={`py-3.5 pr-4 font-mono font-semibold ${
+                    row.isLoss ? "text-red-700" : "text-emerald-800"
                   }`}
                 >
                   {row.realized}
                 </td>
-                <td className="px-4 py-3 font-mono text-slate-900">
+                <td className="py-3.5 pr-4 font-mono text-[#0D0F14]">
                   {row.net}
                 </td>
-                <td className="px-4 py-3 font-mono text-slate-700">
+                <td className="py-3.5 pr-4 font-mono text-[#525763]">
                   {row.priorHwm}
                 </td>
-                <td className="px-4 py-3 font-mono font-semibold text-[#B8860B]">
+                <td className="py-3.5 pr-4 font-mono font-semibold text-[#9A6F09]">
                   {row.deduction}
                 </td>
-                <td className="px-4 py-3 font-mono text-slate-900">
+                <td className="py-3.5 pr-4 font-mono text-[#0D0F14]">
                   {row.newHwm}
                 </td>
-                <td className="px-4 py-3 text-slate-600">{row.note}</td>
+                <td className="py-3.5 text-[#525763]">{row.note}</td>
               </tr>
             ))}
-            <tr className="bg-amber-50/50 font-semibold">
-              <td className="px-4 py-3 text-slate-900">Summary</td>
-              <td className="px-4 py-3 font-mono text-slate-600">—</td>
-              <td className="px-4 py-3 font-mono text-emerald-700">+$150.00</td>
-              <td className="px-4 py-3 font-mono text-slate-600">—</td>
-              <td className="px-4 py-3 font-mono text-[#B8860B]">$45.00</td>
-              <td className="px-4 py-3 font-mono text-slate-900">$150.00</td>
-              <td className="px-4 py-3 text-slate-700">
+            <tr className="border-t-2 border-[#0D0F14] font-semibold">
+              <td className="py-3.5 pr-4 text-[#0D0F14]">Summary</td>
+              <td className="py-3.5 pr-4 font-mono text-[#525763]">—</td>
+              <td className="py-3.5 pr-4 font-mono text-emerald-800">
+                +$150.00
+              </td>
+              <td className="py-3.5 pr-4 font-mono text-[#525763]">—</td>
+              <td className="py-3.5 pr-4 font-mono text-[#9A6F09]">$45.00</td>
+              <td className="py-3.5 pr-4 font-mono text-[#0D0F14]">$150.00</td>
+              <td className="py-3.5 text-[#0D0F14]">
                 Client Keeps $105.00 (70%).
               </td>
             </tr>
           </tbody>
-        </table>
+        </DataTable>
       </div>
     </section>
   );

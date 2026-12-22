@@ -2,9 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { X, CheckCircle2 } from "lucide-react";
+import { X, CheckCircle2, ArrowRight } from "lucide-react";
 import { STRATEGIES, Strategy } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { DataTable } from "@/components/ui/Table";
+import { FormField, Input, Select } from "@/components/ui/FormField";
 
 const BROKER_EXAMPLES = [
   "Deriv-Demo",
@@ -81,115 +86,130 @@ export default function StrategiesPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
-          Managed Copytrading
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-          Algorithmic Systems
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          Select a strategy to mirror directly in your broker account. All
-          strategies operate under a 70/30 High-Water Mark profit-share
-          structure.
-        </p>
-      </div>
+    <div className="bg-[#FFFDF8] text-[#0D0F14]">
+      <PageHeader
+        title="Algorithmic systems"
+        description="Compare strategies side by side and select one to mirror directly in your broker account. All strategies operate under a 70/30 High-Water Mark profit-share structure."
+        actions={
+          <ButtonLink href="/pricing" variant="outlineDark">
+            View fee structure
+          </ButtonLink>
+        }
+      />
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-3">
-        {STRATEGIES.map((strategy) => (
-          <div
-            key={strategy.id}
-            className="ft-surface-card flex flex-col justify-between rounded-xl p-6"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#181a4a]">
+      <Section>
+        <DataTable minWidth="760px">
+          <thead>
+            <tr className="border-b-2 border-[#0D0F14] text-sm">
+              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Strategy</th>
+              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Market</th>
+              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Risk profile</th>
+              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">30-Day gain</th>
+              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Max DD</th>
+              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Win rate</th>
+              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Min deposit</th>
+              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Max hard stop</th>
+              <th className="py-4 text-right font-semibold text-[#0D0F14]">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E6E0D3]">
+            {STRATEGIES.map((strategy) => (
+              <tr key={strategy.id} className="align-top">
+                <td className="py-5 pr-6">
+                  <Link
+                    href={`/systems/${strategy.slug}`}
+                    className="font-semibold text-[#0D0F14] underline-offset-4 hover:text-[#9A6F09] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+                  >
+                    {strategy.name}
+                  </Link>
+                  <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#525763]">
+                    {strategy.description}
+                  </p>
+                </td>
+                <td className="py-5 pr-6 font-mono text-xs text-[#0D0F14]">
                   {strategy.market}
-                </span>
-                <span className="rounded border border-[#E5E7EB] bg-white px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                </td>
+                <td className="py-5 pr-6 text-sm font-medium text-[#9A6F09]">
                   {strategy.riskProfile}
-                </span>
-              </div>
-              <Link href={`/systems/${strategy.slug}`} className="block">
-                <h2 className="mt-3 text-xl font-semibold text-slate-900 transition hover:text-[#181a4a]">
-                  {strategy.name}
-                </h2>
-              </Link>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                {strategy.description}
-              </p>
-
-              <div className="mt-6 grid grid-cols-2 gap-4 rounded-lg border border-[#E5E7EB] bg-white p-4">
-                <div>
-                  <p className="text-xs text-slate-500">30-Day Gain</p>
-                  <p className="mt-0.5 font-mono text-base font-semibold text-emerald-700">
-                    {strategy.gain30d}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Max Drawdown</p>
-                  <p className="mt-0.5 font-mono text-base font-semibold text-slate-900">
-                    {strategy.maxDD}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Win Rate</p>
-                  <p className="mt-0.5 font-mono text-base font-semibold text-slate-900">
-                    {strategy.winRate}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Min Deposit</p>
-                  <p className="mt-0.5 font-mono text-base font-semibold text-slate-900">
-                    {strategy.minDeposit}
-                  </p>
-                </div>
-                {strategy.maxHardStop && (
-                  <div>
-                    <p className="text-xs text-slate-500">Max Hard Stop</p>
-                    <p className="mt-0.5 font-mono text-base font-semibold text-slate-900">
-                      {strategy.maxHardStop}
-                    </p>
+                </td>
+                <td className="py-5 pr-6 font-mono text-sm font-semibold text-[#0D0F14]">
+                  {strategy.gain30d}
+                </td>
+                <td className="py-5 pr-6 font-mono text-sm text-[#0D0F14]">
+                  {strategy.maxDD}
+                </td>
+                <td className="py-5 pr-6 font-mono text-sm text-[#0D0F14]">
+                  {strategy.winRate}
+                </td>
+                <td className="py-5 pr-6 font-mono text-sm text-[#0D0F14]">
+                  {strategy.minDeposit}
+                </td>
+                <td className="py-5 pr-6 font-mono text-sm text-[#0D0F14]">
+                  {strategy.maxHardStop ?? "—"}
+                </td>
+                <td className="py-5 text-right">
+                  <div className="flex flex-col items-end gap-2">
+                    <Button
+                      type="button"
+                      variant="obsidian"
+                      className="px-3.5 py-2 text-xs whitespace-nowrap"
+                      onClick={() => setSelected(strategy)}
+                    >
+                      Copy Strategy
+                    </Button>
+                    <Link
+                      href={`/systems/${strategy.slug}`}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#9A6F09] hover:text-[#0D0F14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+                    >
+                      Details
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
                   </div>
-                )}
-              </div>
-            </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
 
-            <button
-              type="button"
-              onClick={() => setSelected(strategy)}
-              className="mt-6 w-full rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#9A6F09]"
-            >
-              Copy Strategy
-            </button>
-          </div>
-        ))}
-      </div>
+        <p className="mt-6 text-xs text-[#525763]">
+          Listed figures reflect the strategy specifications configured in
+          Flagshiptrader. Trading leveraged derivatives involves risk; past
+          performance does not guarantee future results.
+        </p>
+      </Section>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0F14]/70 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="copy-modal-title"
+        >
+          <div className="w-full max-w-md rounded-lg border border-[#E6E0D3] bg-[#FFFDF8] p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-[#181a4a]">
+                <p className="text-xs font-medium text-[#9A6F09]">
                   {selected.market}
                 </p>
-                <h3 className="mt-1 text-lg font-semibold text-slate-900">
+                <h2
+                  id="copy-modal-title"
+                  className="mt-1 text-xl font-bold text-[#0D0F14]"
+                >
                   Copy {selected.name}
-                </h3>
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-md p-1 text-slate-400 hover:bg-[#FAFAFA] hover:text-slate-700"
+                aria-label="Close modal"
+                className="rounded-md p-1.5 text-[#525763] hover:bg-[#F5F0E4] hover:text-[#0D0F14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {errorMsg && (
-              <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+              <div className="mt-4 rounded-md border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-900">
                 {errorMsg}{" "}
                 <Link href="/member-area" className="font-semibold underline">
                   Go to Portal →
@@ -198,62 +218,61 @@ export default function StrategiesPage() {
             )}
 
             {submitted ? (
-              <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-                <div className="flex items-center gap-2 font-medium">
+              <div className="mt-6 rounded-md border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950">
+                <div className="flex items-center gap-2 font-semibold">
                   <CheckCircle2 className="h-5 w-5 text-emerald-700" />
                   Subscription Queued
                 </div>
-                <p className="mt-2 text-emerald-800">
+                <p className="mt-2 text-emerald-900">
                   Your {platform} account{" "}
                   <span className="font-mono font-semibold">{accountId}</span>{" "}
                   ({broker} · {riskMultiplier}x risk) is now{" "}
                   <span className="font-mono font-semibold">CONNECTING</span>.
                 </p>
-                <Link
+                <ButtonLink
                   href="/member-area"
-                  className="mt-4 block w-full rounded-md bg-slate-900 px-4 py-2 text-center text-sm font-medium text-white"
+                  variant="obsidian"
+                  className="mt-4 w-full"
                 >
                   Manage in Member Area
-                </Link>
+                </ButtonLink>
               </div>
             ) : (
               <form onSubmit={handleCopySubmit} className="mt-5 space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700">
-                      Platform
-                    </label>
-                    <select
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField label="Platform" htmlFor="copy-platform">
+                    <Select
+                      id="copy-platform"
                       value={platform}
                       onChange={(e) =>
                         setPlatform(e.target.value as "MT4" | "MT5")
                       }
-                      className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-sm text-slate-900"
                     >
                       <option value="MT5">MT5</option>
                       <option value="MT4">MT4</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700">
-                      Risk Multiplier
-                    </label>
-                    <select
+                    </Select>
+                  </FormField>
+                  <FormField label="Risk multiplier" htmlFor="copy-risk">
+                    <Select
+                      id="copy-risk"
                       value={riskMultiplier}
                       onChange={(e) => setRiskMultiplier(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 font-mono text-sm text-slate-900"
+                      className="font-mono"
                     >
                       <option value="0.5">0.5x (Conservative)</option>
                       <option value="1.0">1.0x (Standard)</option>
                       <option value="2.0">2.0x (Aggressive)</option>
-                    </select>
-                  </div>
+                    </Select>
+                  </FormField>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700">
-                    Broker Server
-                  </label>
-                  <input
+
+                <FormField
+                  label="Broker server"
+                  htmlFor="copy-broker"
+                  helper="Enter the exact server name shown in your MT5 terminal (Navigator → Accounts) or broker dashboard."
+                >
+                  <Input
+                    id="copy-broker"
                     type="text"
                     name="broker_server"
                     list="broker-server-examples"
@@ -261,45 +280,42 @@ export default function StrategiesPage() {
                     placeholder="e.g. HFMarketsGlobal-Live12 or Exness-MT5Real37"
                     value={broker}
                     onChange={(e) => setBroker(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-slate-900"
                   />
                   <datalist id="broker-server-examples">
                     {BROKER_EXAMPLES.map((b) => (
                       <option key={b} value={b} />
                     ))}
                   </datalist>
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    Enter the exact server name shown in your MT5 terminal
-                    (Navigator → Accounts) or broker dashboard.
-                  </p>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700">
-                    MT4 / MT5 Account Number
-                  </label>
-                  <input
+                </FormField>
+
+                <FormField label="MT4 / MT5 account number" htmlFor="copy-account">
+                  <Input
+                    id="copy-account"
                     type="text"
                     required
                     placeholder="e.g. 50294811"
                     value={accountId}
                     onChange={(e) => setAccountId(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-sm text-slate-900"
+                    className="font-mono"
                   />
-                </div>
-                <p className="text-xs text-slate-500">
+                </FormField>
+
+                <p className="text-xs text-[#525763]">
                   Minimum recommended equity:{" "}
-                  <span className="font-mono font-semibold text-slate-800">
+                  <span className="font-mono font-semibold text-[#0D0F14]">
                     {selected.minDeposit}
                   </span>
                   . 70/30 High-Water Mark applies.
                 </p>
-                <button
+
+                <Button
                   type="submit"
+                  variant="gold"
                   disabled={submitting}
-                  className="w-full rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-60"
+                  className="w-full"
                 >
                   {submitting ? "Connecting..." : "Confirm Copy Binding"}
-                </button>
+                </Button>
               </form>
             )}
           </div>

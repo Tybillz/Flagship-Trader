@@ -232,7 +232,7 @@ export default function HomePage() {
                 performance fees tied strictly to new realized equity highs.
               </p>
               <Link
-                href="/execution-flow#pricing"
+                href="/pricing"
                 className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#9A6F09] transition-colors hover:text-[#0D0F14]"
               >
                 See full High-Water Mark breakdown

@@ -5,6 +5,11 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { AUTOMATION_TIERS } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import { Button } from "@/components/ui/Button";
+import { DataTable } from "@/components/ui/Table";
+import { FormField, Input, Select, Textarea } from "@/components/ui/FormField";
 
 const WORKFLOW_STEPS = [
   {
@@ -50,7 +55,9 @@ export default function AutomationLabPage() {
 
     if (!token) {
       setSubmitting(false);
-      setErrorMsg("Please sign in through the Member Area before submitting a request.");
+      setErrorMsg(
+        "Please sign in through the Member Area before submitting a request."
+      );
       return;
     }
 
@@ -84,203 +91,227 @@ export default function AutomationLabPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
-          Custom Bot Engineering
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-          Bot Studio
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          Turn your discretionary trading rules into a disciplined, automated
-          MT4/MT5 Expert Advisor or custom indicator.
-        </p>
-      </div>
-
-      {/* 4-Step Workflow */}
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {WORKFLOW_STEPS.map((w) => (
-          <div
-            key={w.step}
-            className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-5"
-          >
-            <span className="font-mono text-xs font-semibold text-[#181a4a]">
-              STEP {w.step}
-            </span>
-            <h2 className="mt-2 text-base font-semibold text-slate-900">
-              {w.title}
-            </h2>
-            <p className="mt-1.5 text-sm text-slate-600">{w.desc}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Tiers */}
-      <div className="mt-14 grid gap-6 lg:grid-cols-3">
-        {AUTOMATION_TIERS.map((t) => (
-          <div
-            key={t.level}
-            className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-semibold text-[#181a4a]">
-                  {t.level}
-                </span>
-                <span className="text-xs text-slate-500">{t.turnaround}</span>
-              </div>
-              <h3 className="mt-2 text-lg font-semibold text-slate-900">
-                {t.name}
-              </h3>
-              <p className="mt-2 font-mono text-2xl font-semibold text-slate-900">
-                {t.price}
-              </p>
-              <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                {t.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#181a4a]" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ))}
-      </div>
+    <div className="bg-[#FFFDF8] text-[#0D0F14]">
+      <PageHeader
+        title="Bot Studio"
+        description="Turn your discretionary trading rules into a disciplined, automated MT4/MT5 Expert Advisor or custom indicator."
+      />
 
       {/* Intake Form */}
-      <div className="mt-14 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-8">
-        <h2 className="text-xl font-semibold text-slate-900">
-          Submit Custom Bot Specification
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Share your strategy parameters and track engineering progress in your{" "}
-          <Link href="/member-area" className="font-medium text-[#181a4a] underline">
-            Member Area
-          </Link>
-          .
-        </p>
-
-        {errorMsg && (
-          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            {errorMsg}
-          </div>
-        )}
-
-        {submitted ? (
-          <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-            <div className="flex items-center gap-2 font-semibold">
-              <CheckCircle2 className="h-5 w-5 text-emerald-700" />
-              Specification Submitted
-            </div>
-            <p className="mt-1">
-              Your request <span className="font-semibold">{title}</span> (
-              {platform} · {timeframe}) is now{" "}
-              <span className="font-mono font-semibold">SUBMITTED</span>.{" "}
-              <Link href="/member-area" className="underline">
-                View in Member Area →
+      <Section>
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+              Submit custom bot specification
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#525763]">
+              Share your strategy parameters and track engineering progress in
+              your{" "}
+              <Link
+                href="/member-area"
+                className="font-semibold text-[#9A6F09] underline underline-offset-4 hover:text-[#0D0F14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+              >
+                Member Area
               </Link>
+              .
             </p>
+
+            <ol className="mt-8 space-y-5 border-l-2 border-[#C59B27] pl-5">
+              {WORKFLOW_STEPS.map((w) => (
+                <li key={w.step}>
+                  <p className="font-mono text-xs font-semibold text-[#9A6F09]">
+                    Step {w.step}
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-[#0D0F14]">
+                    {w.title}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#525763]">
+                    {w.desc}
+                  </p>
+                </li>
+              ))}
+            </ol>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-slate-700">
-                Project Title
-              </label>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. V75 London Session Breakout EA"
-                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700">
-                Target Platform
-              </label>
-              <select
-                value={platform}
-                onChange={(e) =>
-                  setPlatform(e.target.value as "MT4" | "MT5" | "BOTH")
-                }
-                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
-              >
-                <option value="MT5">MetaTrader 5 (MT5)</option>
-                <option value="MT4">MetaTrader 4 (MT4)</option>
-                <option value="BOTH">Both MT4 &amp; MT5</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700">
-                Engineering Tier
-              </label>
-              <select
-                value={budgetTier}
-                onChange={(e) => setBudgetTier(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
-              >
-                <option value="Level 1">Level 1 — Indicator &amp; Alert</option>
-                <option value="Level 2">Level 2 — Full Expert Advisor</option>
-                <option value="Level 3">
-                  Level 3 — Institutional Multi-Asset
-                </option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700">
-                Market Pairs / Indices
-              </label>
-              <input
-                type="text"
-                required
-                value={marketPairs}
-                onChange={(e) => setMarketPairs(e.target.value)}
-                placeholder="e.g. Volatility 75, XAUUSD, EURUSD"
-                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700">
-                Primary Timeframe
-              </label>
-              <input
-                type="text"
-                required
-                value={timeframe}
-                onChange={(e) => setTimeframe(e.target.value)}
-                placeholder="e.g. M15, H1"
-                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-sm"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-slate-700">
-                Strategy Rules &amp; Risk Parameters
-              </label>
-              <textarea
-                rows={4}
-                required
-                value={rules}
-                onChange={(e) => setRules(e.target.value)}
-                placeholder="Describe entry triggers, stop loss, take profit, max daily drawdown, and session filters..."
-                className="mt-1 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-md bg-[#181a4a] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:opacity-60"
-              >
-                {submitting ? "Submitting..." : "Submit Engineering Request"}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
+
+          <div className="lg:col-span-8">
+            {errorMsg && (
+              <div className="mb-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
+                {errorMsg}
+              </div>
+            )}
+
+            {submitted ? (
+              <div className="rounded-md border border-emerald-300 bg-emerald-50 p-6 text-sm text-emerald-950">
+                <div className="flex items-center gap-2 font-semibold">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+                  Specification Submitted
+                </div>
+                <p className="mt-2">
+                  Your request <span className="font-semibold">{title}</span> (
+                  {platform} · {timeframe}) is now{" "}
+                  <span className="font-mono font-semibold">SUBMITTED</span>.{" "}
+                  <Link href="/member-area" className="font-semibold underline">
+                    View in Member Area →
+                  </Link>
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-8">
+                {/* Group 1: Project & Platform */}
+                <fieldset className="space-y-4 border-t border-[#E6E0D3] pt-6">
+                  <legend className="text-base font-bold text-[#0D0F14]">
+                    Project &amp; platform
+                  </legend>
+                  <FormField label="Project title" htmlFor="bot-title">
+                    <Input
+                      id="bot-title"
+                      type="text"
+                      required
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="e.g. V75 London Session Breakout EA"
+                    />
+                  </FormField>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField label="Target platform" htmlFor="bot-platform">
+                      <Select
+                        id="bot-platform"
+                        value={platform}
+                        onChange={(e) =>
+                          setPlatform(e.target.value as "MT4" | "MT5" | "BOTH")
+                        }
+                      >
+                        <option value="MT5">MetaTrader 5 (MT5)</option>
+                        <option value="MT4">MetaTrader 4 (MT4)</option>
+                        <option value="BOTH">Both MT4 &amp; MT5</option>
+                      </Select>
+                    </FormField>
+                    <FormField label="Engineering tier" htmlFor="bot-tier">
+                      <Select
+                        id="bot-tier"
+                        value={budgetTier}
+                        onChange={(e) => setBudgetTier(e.target.value)}
+                      >
+                        <option value="Level 1">
+                          Level 1 — Indicator &amp; Alert
+                        </option>
+                        <option value="Level 2">
+                          Level 2 — Full Expert Advisor
+                        </option>
+                        <option value="Level 3">
+                          Level 3 — Institutional Multi-Asset
+                        </option>
+                      </Select>
+                    </FormField>
+                  </div>
+                </fieldset>
+
+                {/* Group 2: Market & Rules */}
+                <fieldset className="space-y-4 border-t border-[#E6E0D3] pt-6">
+                  <legend className="text-base font-bold text-[#0D0F14]">
+                    Market &amp; rules
+                  </legend>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField
+                      label="Market pairs / indices"
+                      htmlFor="bot-markets"
+                    >
+                      <Input
+                        id="bot-markets"
+                        type="text"
+                        required
+                        value={marketPairs}
+                        onChange={(e) => setMarketPairs(e.target.value)}
+                        placeholder="e.g. Volatility 75, XAUUSD, EURUSD"
+                      />
+                    </FormField>
+                    <FormField
+                      label="Primary timeframe"
+                      htmlFor="bot-timeframe"
+                    >
+                      <Input
+                        id="bot-timeframe"
+                        type="text"
+                        required
+                        value={timeframe}
+                        onChange={(e) => setTimeframe(e.target.value)}
+                        placeholder="e.g. M15, H1"
+                        className="font-mono"
+                      />
+                    </FormField>
+                  </div>
+                  <FormField
+                    label="Strategy rules & risk parameters"
+                    htmlFor="bot-rules"
+                  >
+                    <Textarea
+                      id="bot-rules"
+                      rows={5}
+                      required
+                      value={rules}
+                      onChange={(e) => setRules(e.target.value)}
+                      placeholder="Describe entry triggers, stop loss, take profit, max daily drawdown, and session filters..."
+                    />
+                  </FormField>
+                </fieldset>
+
+                <div className="border-t border-[#E6E0D3] pt-6">
+                  <Button type="submit" variant="gold" disabled={submitting}>
+                    {submitting
+                      ? "Submitting..."
+                      : "Submit Engineering Request"}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      </Section>
+
+      {/* Engineering Tiers Table */}
+      <Section bordered={false}>
+        <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+          Engineering tiers
+        </h2>
+        <div className="mt-6">
+          <DataTable minWidth="640px">
+            <thead>
+              <tr className="border-b-2 border-[#0D0F14]">
+                <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Tier</th>
+                <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Scope</th>
+                <th className="py-4 pr-6 font-semibold text-[#0D0F14]">
+                  Turnaround
+                </th>
+                <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Price</th>
+                <th className="py-4 font-semibold text-[#0D0F14]">Included</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E6E0D3]">
+              {AUTOMATION_TIERS.map((t) => (
+                <tr key={t.level} className="align-top">
+                  <td className="py-4 pr-6 font-mono text-xs font-semibold text-[#9A6F09]">
+                    {t.level}
+                  </td>
+                  <td className="py-4 pr-6 font-semibold text-[#0D0F14]">
+                    {t.name}
+                  </td>
+                  <td className="py-4 pr-6 text-[#525763]">{t.turnaround}</td>
+                  <td className="py-4 pr-6 font-mono font-bold text-[#0D0F14]">
+                    {t.price}
+                  </td>
+                  <td className="py-4">
+                    <ul className="space-y-1.5 text-sm text-[#525763]">
+                      {t.features.map((f) => (
+                        <li key={f}>{f}</li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        </div>
+      </Section>
     </div>
   );
 }

@@ -15,32 +15,36 @@ export default function HighWaterMarkCalculator() {
   const clientEndingEquity = capital + clientNetProfit;
 
   return (
-    <section id="calculator" className="mt-14 scroll-mt-24">
+    <section id="calculator" className="scroll-mt-24">
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
+        <p className="text-xs font-semibold text-[#9A6F09]">
           Transparent Alignment
         </p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+        <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0D0F14] sm:text-3xl">
           High-Water Mark 70/30 Calculator
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+        <p className="mt-2 text-sm leading-relaxed text-[#525763]">
           Model your net monthly returns. Performance fees (30%) apply strictly
           to net new profits above your previous High-Water Mark.
         </p>
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-2">
-        <div className="space-y-6 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6">
+      <div className="mt-8 grid gap-10 lg:grid-cols-2">
+        <div className="space-y-6 border-t border-[#E6E0D3] pt-6">
           <div>
             <div className="flex justify-between text-sm">
-              <label className="font-medium text-slate-700">
+              <label
+                htmlFor="hwm-capital"
+                className="font-medium text-[#0D0F14]"
+              >
                 Starting Capital (USD)
               </label>
-              <span className="font-mono font-semibold text-slate-900">
+              <span className="font-mono font-bold text-[#0D0F14]">
                 ${capital.toLocaleString()}
               </span>
             </div>
             <input
+              id="hwm-capital"
               type="range"
               min={500}
               max={100000}
@@ -51,86 +55,91 @@ export default function HighWaterMarkCalculator() {
                 setCapital(val);
                 if (previousPeak < val) setPreviousPeak(val);
               }}
-              className="mt-2 w-full accent-[#181a4a]"
+              className="mt-2 w-full accent-[#C59B27] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
             />
           </div>
 
           <div>
             <div className="flex justify-between text-sm">
-              <label className="font-medium text-slate-700">
+              <label
+                htmlFor="hwm-return"
+                className="font-medium text-[#0D0F14]"
+              >
                 Monthly Strategy Return (%)
               </label>
-              <span className="font-mono font-semibold text-slate-900">
+              <span className="font-mono font-bold text-[#0D0F14]">
                 {monthlyReturn}%
               </span>
             </div>
             <input
+              id="hwm-return"
               type="range"
               min={-15}
               max={40}
               step={1}
               value={monthlyReturn}
               onChange={(e) => setMonthlyReturn(Number(e.target.value))}
-              className="mt-2 w-full accent-[#181a4a]"
+              className="mt-2 w-full accent-[#C59B27] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
             />
           </div>
 
           <div>
             <div className="flex justify-between text-sm">
-              <label className="font-medium text-slate-700">
+              <label htmlFor="hwm-peak" className="font-medium text-[#0D0F14]">
                 Previous High-Water Mark (USD)
               </label>
-              <span className="font-mono font-semibold text-slate-900">
+              <span className="font-mono font-bold text-[#0D0F14]">
                 ${previousPeak.toLocaleString()}
               </span>
             </div>
             <input
+              id="hwm-peak"
               type="range"
               min={500}
               max={120000}
               step={500}
               value={previousPeak}
               onChange={(e) => setPreviousPeak(Number(e.target.value))}
-              className="mt-2 w-full accent-[#181a4a]"
+              className="mt-2 w-full accent-[#C59B27] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
             />
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-[#525763]">
               Set higher than starting capital to simulate recovery from a
               drawdown.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-xl border border-[#181a4a]/40 bg-white p-6">
+        <div className="flex flex-col justify-between rounded-lg border border-[#242833] bg-[#0D0F14] p-6 text-[#FFFDF8]">
           <div>
-            <h3 className="text-lg font-semibold text-slate-900">
+            <h3 className="text-lg font-bold text-[#FFFDF8]">
               Monthly Settlement Breakdown
             </h3>
             <div className="mt-6 space-y-4">
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-                <span className="text-sm text-slate-600">Gross Profit / Loss</span>
-                <span className="font-mono text-base font-semibold text-slate-900">
+              <div className="flex items-center justify-between border-b border-[#242833] pb-3">
+                <span className="text-sm text-[#A3A9B8]">Gross Profit / Loss</span>
+                <span className="font-mono text-base font-semibold text-[#FFFDF8]">
                   {grossProfit >= 0 ? "+" : "-"}$
                   {Math.abs(grossProfit).toLocaleString(undefined, {
                     maximumFractionDigits: 2,
                   })}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-                <span className="text-sm text-slate-600">
+              <div className="flex items-center justify-between border-b border-[#242833] pb-3">
+                <span className="text-sm text-[#A3A9B8]">
                   Fee-Eligible New High Profit
                 </span>
-                <span className="font-mono text-base font-semibold text-slate-900">
+                <span className="font-mono text-base font-semibold text-[#FFFDF8]">
                   $
                   {newHighProfit.toLocaleString(undefined, {
                     maximumFractionDigits: 2,
                   })}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-                <span className="text-sm text-slate-600">
+              <div className="flex items-center justify-between border-b border-[#242833] pb-3">
+                <span className="text-sm text-[#A3A9B8]">
                   Performance Fee (30%)
                 </span>
-                <span className="font-mono text-base font-semibold text-[#181a4a]">
+                <span className="font-mono text-base font-semibold text-[#C59B27]">
                   $
                   {performanceFee.toLocaleString(undefined, {
                     maximumFractionDigits: 2,
@@ -138,10 +147,10 @@ export default function HighWaterMarkCalculator() {
                 </span>
               </div>
               <div className="flex items-center justify-between pt-1">
-                <span className="text-sm font-semibold text-slate-900">
+                <span className="text-sm font-semibold text-[#FFFDF8]">
                   Your Net Profit (70%+)
                 </span>
-                <span className="font-mono text-xl font-semibold text-emerald-700">
+                <span className="font-mono text-xl font-bold text-[#C59B27]">
                   {clientNetProfit >= 0 ? "+" : "-"}$
                   {Math.abs(clientNetProfit).toLocaleString(undefined, {
                     maximumFractionDigits: 2,
@@ -151,9 +160,9 @@ export default function HighWaterMarkCalculator() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-4">
-            <p className="text-xs text-slate-500">Projected Ending Equity</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-slate-900">
+          <div className="mt-6 border-t border-[#242833] pt-4">
+            <p className="text-xs text-[#A3A9B8]">Projected Ending Equity</p>
+            <p className="mt-1 font-mono text-2xl font-bold text-[#FFFDF8]">
               $
               {clientEndingEquity.toLocaleString(undefined, {
                 maximumFractionDigits: 2,

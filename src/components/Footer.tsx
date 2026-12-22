@@ -65,7 +65,12 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/execution-flow#pricing" className="transition-colors hover:text-[#C59B27]">
+                <Link href="/pricing" className="transition-colors hover:text-[#C59B27]">
+                  Pricing
+                </Link>
+              </li>
+              <li>
+                <Link href="/pricing#calculator" className="transition-colors hover:text-[#C59B27]">
                   70/30 High-Water Mark
                 </Link>
               </li>

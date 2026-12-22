@@ -2,14 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Check,
-  Share2,
-  ShieldAlert,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Share2 } from "lucide-react";
 import { Strategy } from "@/lib/data";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import { Button, ButtonLink } from "@/components/ui/Button";
 
 const TIMEFRAMES = ["7D", "1M", "3M", "6M", "1Y", "ALL"] as const;
 type Timeframe = (typeof TIMEFRAMES)[number];
@@ -49,13 +46,6 @@ export default function StrategyDetailClient({
     ((peakVal - minVal) / (maxVal - minVal)) * 150
   ).toFixed(1);
 
-  const monogram = strategy.name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -67,206 +57,235 @@ export default function StrategyDetailClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#fbfbfb] pb-28 text-[#4a5068]">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* 1. Breadcrumb Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#cfd3e7] pb-4 text-xs">
-          <div className="flex flex-wrap items-center gap-2 text-[#B8989D]">
+    <div className="bg-[#FFFDF8] pb-24 text-[#0D0F14]">
+      <PageHeader
+        meta={
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#A3A9B8]">
             <Link
               href="/systems"
-              className="inline-flex items-center gap-1.5 font-medium text-[#181a4a] hover:underline"
+              className="inline-flex items-center gap-1.5 font-medium text-[#C59B27] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Strategies Directory
+              All systems
             </Link>
-            <span>&gt;</span>
+            <span>/</span>
             <span>{strategy.market}</span>
-            <span>&gt;</span>
-            <span className="font-semibold text-[#0e101c]">{strategy.name}</span>
+            <span>/</span>
+            <span className="text-[#FFFDF8]">{strategy.riskProfile}</span>
           </div>
+        }
+        title={strategy.name}
+        description={strategy.description}
+        actions={
+          <>
+            <ButtonLink href="/systems" variant="gold">
+              Start Copying
+              <ArrowUpRight className="h-4 w-4" />
+            </ButtonLink>
+            <Button
+              type="button"
+              variant="outlineDark"
+              onClick={handleShare}
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-4 w-4" />
+                  Share
+                </>
+              )}
+            </Button>
+          </>
+        }
+      />
 
-          <button
-            type="button"
-            onClick={handleShare}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#cfd3e7] bg-[#ebeef7] px-3 py-1.5 text-xs font-medium text-[#4a5068] transition hover:border-[#181a4a]/60"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#181a4a]" />
-                Copied
-              </>
-            ) : (
-              <>
-                <Share2 className="h-3.5 w-3.5 text-[#181a4a]" />
-                Share
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* 2. Header Card */}
-        <div className="mt-6 rounded-xl border border-[#cfd3e7] bg-[#ebeef7] p-6">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="flex items-start gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-[#181a4a]/50 bg-[#fbfbfb] font-mono text-lg font-bold text-[#181a4a]">
-                {monogram}
+      {/* 1. Key Facts & Risk First */}
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+              Key facts &amp; risk parameters
+            </h2>
+            <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-[#E6E0D3] py-6 sm:grid-cols-3">
+              <div>
+                <dt className="text-xs text-[#525763]">Risk profile</dt>
+                <dd className="mt-1 text-base font-semibold text-[#9A6F09]">
+                  {strategy.riskProfile}
+                </dd>
               </div>
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded border border-[#cfd3e7] bg-[#fbfbfb] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#181a4a]">
-                    MT5
-                  </span>
-                  <span className="rounded border border-[#cfd3e7] bg-[#fbfbfb] px-2.5 py-0.5 text-[11px] font-medium text-[#4a5068]">
-                    {strategy.riskProfile}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded border border-[#cfd3e7] bg-[#fbfbfb] px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    Live Telemetry
-                  </span>
-                </div>
-                <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0e101c] sm:text-3xl">
-                  {strategy.name}
-                </h1>
-                <p className="mt-1 max-w-2xl text-sm text-[#4a5068]">
-                  {strategy.description}
-                </p>
+                <dt className="text-xs text-[#525763]">Historical Max DD</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                  {strategy.maxDD}
+                </dd>
               </div>
-            </div>
+              <div>
+                <dt className="text-xs text-[#525763]">Max hard stop</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                  {strategy.maxHardStop ?? "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#525763]">Min deposit</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                  {strategy.minDeposit}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#525763]">Master balance</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                  {strategy.masterBalance ?? "$10,000"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#525763]">30-Day gain (listed)</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                  {strategy.gain30d}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#525763]">Win rate (listed)</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                  {strategy.winRate}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#525763]">Profit factor</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                  {strategy.profitFactor ?? "1.85"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#525763]">Performance fee</dt>
+                <dd className="mt-1 font-mono text-sm font-bold text-[#0D0F14]">
+                  30% HWM only
+                </dd>
+              </div>
+            </dl>
+          </div>
 
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/systems"
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#181a4a] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#232668]"
-              >
-                Start Copying
+          <div className="border-t border-[#E6E0D3] pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+              Risk disclosure
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#525763]">
+              Trading XAUUSD and Forex pairs on margin carries a high level of
+              risk and may not be suitable for all investors. Execution results
+              can be affected by broker spreads, slippage, and network latency.
+              Flagshiptrader provides non-custodial copytrading software and
+              does not hold client funds.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ButtonLink href="/systems" variant="gold">
+                Configure &amp; Start Copying
                 <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/member-area"
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#cfd3e7] bg-[#fbfbfb] px-4 py-2.5 text-sm font-semibold text-[#0e101c] transition hover:border-[#181a4a]/60"
+              </ButtonLink>
+              <ButtonLink href="/member-area" variant="outline">
+                Member Area
+              </ButtonLink>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* 2. Illustrative Curve */}
+      <Section>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+              Equity growth &amp; HWM peak
+            </h2>
+            <p className="mt-1 text-xs text-[#525763]">
+              Illustrative curve data (sample growth trajectory, not actual results)
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {TIMEFRAMES.map((tf) => (
+              <button
+                key={tf}
+                type="button"
+                onClick={() => setTimeframe(tf)}
+                className={`rounded px-2.5 py-1 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] ${
+                  timeframe === tf
+                    ? "bg-[#0D0F14] text-[#FFFDF8]"
+                    : "border border-[#C9C1B0] bg-[#FFFDF8] text-[#525763] hover:border-[#0D0F14] hover:text-[#0D0F14]"
+                }`}
               >
-                Portal Direct
-              </Link>
-            </div>
+                {tf}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* 3. 6-Stat KPI Row */}
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {[
-            {
-              label: "Master Balance",
-              value: strategy.masterBalance ?? "$10,000",
-            },
-            { label: "Estimated ROI (30D)", value: strategy.gain30d },
-            { label: "Historical Max DD", value: strategy.maxDD },
-            { label: "Win Rate", value: strategy.winRate },
-            { label: "Profit Factor", value: strategy.profitFactor ?? "1.85" },
-            { label: "HWM Fee", value: "30% Only on net profit" },
-          ].map((kpi) => (
-            <div
-              key={kpi.label}
-              className="rounded-xl border border-[#cfd3e7] bg-[#ebeef7] p-4"
-            >
-              <p className="text-[11px] text-[#B8989D]">{kpi.label}</p>
-              <p className="mt-1 font-mono text-sm font-bold text-[#0e101c]">
-                {kpi.value}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* 4. Equity Growth & HWM Peak Chart */}
-        <div className="mt-6 rounded-xl border border-[#cfd3e7] bg-[#ebeef7] p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-[#0e101c]">
-                Equity Growth &amp; HWM Peak
-              </h2>
-              <p className="text-xs text-[#B8989D]">
-                Illustrative curve data (sample growth trajectory)
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {TIMEFRAMES.map((tf) => (
-                <button
-                  key={tf}
-                  type="button"
-                  onClick={() => setTimeframe(tf)}
-                  className={`rounded px-2.5 py-1 font-mono text-xs font-semibold transition ${
-                    timeframe === tf
-                      ? "bg-[#181a4a] text-white"
-                      : "border border-[#cfd3e7] bg-[#fbfbfb] text-[#4a5068] hover:border-[#181a4a]/50"
-                  }`}
-                >
-                  {tf}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-6 overflow-hidden rounded-lg border border-[#cfd3e7] bg-[#fbfbfb] p-4">
-            <svg
-              viewBox="0 0 600 190"
-              className="h-48 w-full"
-              preserveAspectRatio="none"
-            >
-              <line
-                x1="0"
-                y1={peakY}
-                x2="600"
-                y2={peakY}
-                stroke="#181a4a"
-                strokeWidth="1.5"
-                strokeDasharray="6 4"
-              />
-              <polyline
-                fill="none"
-                stroke="#181a4a"
-                strokeWidth="2.5"
-                points={points}
-              />
-            </svg>
-            <div className="mt-2 flex items-center justify-between text-[11px] text-[#B8989D]">
-              <span>Timeframe: {timeframe}</span>
-              <span className="font-mono text-[#181a4a]">
-                --- High-Water Mark Peak
-              </span>
-            </div>
+        <div className="mt-6 rounded-lg border border-[#E6E0D3] bg-[#0D0F14] p-4 sm:p-6">
+          <svg
+            viewBox="0 0 600 190"
+            className="h-48 w-full"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label="Illustrative equity growth curve and high-water mark peak line"
+          >
+            <line
+              x1="0"
+              y1={peakY}
+              x2="600"
+              y2={peakY}
+              stroke="#C59B27"
+              strokeWidth="1.5"
+              strokeDasharray="6 4"
+            />
+            <polyline
+              fill="none"
+              stroke="#FFFDF8"
+              strokeWidth="2.5"
+              points={points}
+            />
+          </svg>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A3A9B8]">
+            <span>Timeframe: {timeframe}</span>
+            <span className="font-mono text-[#C59B27]">
+              --- High-Water Mark peak
+            </span>
           </div>
         </div>
+      </Section>
 
-        {/* 5. 2-Column Info Cards */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          {/* Left: Instruments & Trade Rules */}
-          <div className="rounded-xl border border-[#cfd3e7] bg-[#ebeef7] p-6">
-            <h2 className="text-lg font-bold text-[#0e101c]">
-              Instruments &amp; Trade Rules
+      {/* 3. Instruments, Rules & Fees */}
+      <Section bordered={false}>
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+              Instruments &amp; trade rules
             </h2>
             <div className="mt-4 flex flex-wrap gap-2">
               {(strategy.instruments ?? [strategy.market]).map((inst) => (
                 <span
                   key={inst}
-                  className="rounded-md border border-[#181a4a]/40 bg-[#fbfbfb] px-3 py-1 font-mono text-xs font-semibold text-[#181a4a]"
+                  className="rounded border border-[#C9C1B0] px-3 py-1 font-mono text-xs font-semibold text-[#0D0F14]"
                 >
                   {inst}
                 </span>
               ))}
             </div>
-            <ul className="mt-5 space-y-2.5 text-sm text-[#4a5068]">
+            <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-[#525763]">
               <li>
-                • Fractional and proportional lot scaling supported across
+                Fractional and proportional lot scaling supported across
                 standard and cent accounts.
               </li>
               <li>
-                • Flexible lot modes: <strong className="text-[#0e101c]">Equity Ratio</strong>{" "}
-                or <strong className="text-[#0e101c]">Same as Master</strong> via your
-                configured risk multiplier.
+                Flexible lot modes:{" "}
+                <strong className="text-[#0D0F14]">Equity Ratio</strong> or{" "}
+                <strong className="text-[#0D0F14]">Same as Master</strong> via
+                your configured risk multiplier.
               </li>
               {strategy.maxHardStop && (
                 <li>
-                  • Configured Max Hard Stop:{" "}
-                  <span className="font-mono font-semibold text-[#181a4a]">
+                  Configured Max Hard Stop:{" "}
+                  <span className="font-mono font-semibold text-[#9A6F09]">
                     {strategy.maxHardStop}
                   </span>
                 </li>
@@ -274,28 +293,27 @@ export default function StrategyDetailClient({
             </ul>
           </div>
 
-          {/* Right: Transparent Fee Structure */}
-          <div className="rounded-xl border border-[#cfd3e7] bg-[#ebeef7] p-6">
-            <h2 className="text-lg font-bold text-[#0e101c]">
-              Transparent Fee Structure
+          <div className="border-t border-[#E6E0D3] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+              Transparent fee structure
             </h2>
-            <ul className="mt-4 space-y-3 text-sm text-[#4a5068]">
+            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#525763]">
               <li>
-                <strong className="text-[#0e101c]">
+                <strong className="text-[#0D0F14]">
                   30% High-Water Mark Fee:
                 </strong>{" "}
                 Settled daily at end-of-day strictly on net realized profits
                 above your High-Water Mark ($0.00 during drawdown recovery).
               </li>
               <li>
-                <strong className="text-[#0e101c]">
+                <strong className="text-[#0D0F14]">
                   Monthly VPS Hosting ($8/month):
                 </strong>{" "}
                 Flat monthly fee per connected MT5 terminal with no separate
                 30-day platform access fee.
               </li>
               <li>
-                <strong className="text-[#0e101c]">
+                <strong className="text-[#0D0F14]">
                   $20 per $500 Credit Buffer &amp; Safe Pause:
                 </strong>{" "}
                 Minimum $20 prepaid buffer per $500 balance; reaching $0.00
@@ -303,7 +321,7 @@ export default function StrategyDetailClient({
                 once any currently open position sequence closes.
               </li>
               <li>
-                <strong className="text-[#0e101c]">
+                <strong className="text-[#0D0F14]">
                   0% Management Fee &amp; 0% Volume Fee:
                 </strong>{" "}
                 100% client-retained broker capital custody.
@@ -311,43 +329,23 @@ export default function StrategyDetailClient({
             </ul>
           </div>
         </div>
+      </Section>
 
-        {/* 6. Compliance & Risk Disclosure Box */}
-        <div className="mt-6 rounded-xl border border-[#cfd3e7] bg-[#ebeef7] p-5">
-          <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#181a4a]" />
-            <div className="text-xs leading-relaxed text-[#B8989D]">
-              <strong className="text-[#0e101c]">
-                Compliance &amp; Risk Disclosure:
-              </strong>{" "}
-              Trading XAUUSD and Forex pairs on margin carries a high level of
-              risk and may not be suitable for all investors. Execution results
-              can be affected by broker spreads, slippage, and network latency.
-              Flagshiptrader provides non-custodial copytrading software and
-              does not hold client funds.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 7. Sticky Bottom Action Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#cfd3e7] bg-[#fbfbfb]/90 backdrop-blur-xs">
+      {/* Sticky Bottom Action Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#242833] bg-[#0D0F14] text-[#FFFDF8]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
-            <span className="font-semibold text-[#0e101c]">
-              Selected Strategy: {strategy.name} ({strategy.gain30d} / mo)
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
+            <span className="font-semibold">
+              {strategy.name} ({strategy.gain30d} / mo)
             </span>
-            <span className="font-mono text-[#B8989D]">
-              Recommended Capital: {strategy.minDeposit}+
+            <span className="font-mono text-[#A3A9B8]">
+              Min: {strategy.minDeposit}
             </span>
           </div>
-          <Link
-            href="/systems"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#181a4a] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#232668] sm:text-sm"
-          >
+          <ButtonLink href="/systems" variant="gold" className="py-2 text-xs sm:text-sm">
             Configure &amp; Start Copying
             <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     </div>

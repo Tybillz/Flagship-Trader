@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/systems", label: "Systems" },
   { href: "/execution-flow", label: "Execution Flow" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/software", label: "Software" },
   { href: "/bot-studio", label: "Bot Studio" },
   { href: "/member-area", label: "Member Area" },
@@ -40,14 +41,14 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-4 md:flex lg:gap-6">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative py-1.5 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap py-1.5 text-sm font-medium transition-colors ${
                   active
                     ? "text-[#FFFDF8] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#C59B27]"
                     : "text-[#A3A9B8] hover:text-[#FFFDF8]"
