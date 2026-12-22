@@ -75,7 +75,7 @@ interface BotRequestRow {
 }
 
 const COPY_STATUS_BADGE: Record<string, string> = {
-  CONNECTING: "bg-amber-50 text-[#181a4a] ring-[#181a4a]/40",
+  CONNECTING: "bg-amber-50 text-[#9A6F09] ring-[#181a4a]/40",
   ACTIVE: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   PAUSED: "bg-slate-100 text-slate-700 ring-slate-200",
   DISCONNECTED: "bg-red-50 text-red-700 ring-red-200",
@@ -83,8 +83,8 @@ const COPY_STATUS_BADGE: Record<string, string> = {
 
 const STATUS_BADGE: Record<string, string> = {
   SUBMITTED: "bg-slate-100 text-slate-700 ring-slate-200",
-  SCOPING: "bg-amber-50 text-[#181a4a] ring-[#181a4a]/40",
-  QUOTED: "bg-amber-50 text-[#181a4a] ring-[#181a4a]/50",
+  SCOPING: "bg-amber-50 text-[#9A6F09] ring-[#181a4a]/40",
+  QUOTED: "bg-amber-50 text-[#9A6F09] ring-[#181a4a]/50",
   IN_DEVELOPMENT: "bg-blue-50 text-blue-700 ring-blue-200",
   DELIVERED: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   CANCELLED: "bg-red-50 text-red-700 ring-red-200",
@@ -486,7 +486,7 @@ export default function PortalPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
             Client Workspace
           </p>
           <h1 className="mt-2 text-2xl font-semibold text-slate-900">
@@ -536,7 +536,7 @@ export default function PortalPage() {
             </div>
             <button
               type="submit"
-              className="w-full rounded-md bg-[#181a4a] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
+              className="w-full rounded-md bg-[#0D0F14] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
             >
               {authMode === "login" ? "Sign In" : "Create Account"}
             </button>
@@ -549,7 +549,7 @@ export default function PortalPage() {
               setAuthError(null);
               setAuthMessage(null);
             }}
-            className="mt-4 w-full text-center text-xs font-medium text-[#181a4a] hover:underline"
+            className="mt-4 w-full text-center text-xs font-medium text-[#9A6F09] hover:underline"
           >
             {authMode === "login"
               ? "Need an account? Sign up"
@@ -564,7 +564,7 @@ export default function PortalPage() {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
             Client Workspace
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
@@ -589,7 +589,7 @@ export default function PortalPage() {
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 lg:col-span-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-[#181a4a]" />
+              <KeyRound className="h-5 w-5 text-[#9A6F09]" />
               <h2 className="text-lg font-semibold text-slate-900">
                 Active Licenses
               </h2>
@@ -644,7 +644,7 @@ export default function PortalPage() {
                         )}
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-2">
-                        <p className="font-mono text-xs font-semibold text-[#181a4a]">
+                        <p className="font-mono text-xs font-semibold text-[#9A6F09]">
                           Key: {lic.license_key}
                         </p>
                         <CopyButton value={lic.license_key} label="Copy Key" />
@@ -668,7 +668,7 @@ export default function PortalPage() {
                           type="button"
                           onClick={() => handleDownloadEA(lic.id)}
                           disabled={downloadingId === lic.id}
-                          className="rounded-lg bg-[#181a4a] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#181a4a]/90 disabled:opacity-60"
+                          className="rounded-lg bg-[#0D0F14] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#0D0F14]/90 disabled:opacity-60"
                         >
                           {downloadingId === lic.id
                             ? "Preparing..."
@@ -703,9 +703,9 @@ export default function PortalPage() {
         </div>
 
         {/* MT4/MT5 Account Binding */}
-        <div className="ft-surface-card rounded-xl p-6">
+        <div className="border border-[#E6E0D3] bg-[#FFFDF8] rounded-xl p-6">
           <div className="flex items-center gap-2">
-            <Link2 className="h-5 w-5 text-[#181a4a]" />
+            <Link2 className="h-5 w-5 text-[#9A6F09]" />
             <h2 className="text-lg font-semibold text-slate-900">
               MT4 / MT5 Binding
             </h2>
@@ -783,7 +783,7 @@ export default function PortalPage() {
                 isSelectedLicenseBound ||
                 bindingLoading
               }
-              className="w-full rounded-md bg-[#181a4a] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-md bg-[#0D0F14] px-4 py-2 text-sm font-medium text-white hover:bg-[#9A6F09] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSelectedLicenseBound
                 ? "Already Bound (Locked)"
@@ -798,14 +798,14 @@ export default function PortalPage() {
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 lg:col-span-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Activity className="h-5 w-5 text-[#181a4a]" />
+              <Activity className="h-5 w-5 text-[#9A6F09]" />
               <h2 className="text-lg font-semibold text-slate-900">
                 Copytrading Subscriptions
               </h2>
             </div>
             <Link
               href="/systems"
-              className="text-xs font-medium text-[#181a4a] hover:underline"
+              className="text-xs font-medium text-[#9A6F09] hover:underline"
             >
               + Add Strategy
             </Link>
@@ -885,7 +885,7 @@ export default function PortalPage() {
                             type="button"
                             disabled={updatingSubId === sub.id || resumeLocked}
                             onClick={() => handleCopyStatus(sub.id, "ACTIVE")}
-                            className="rounded border border-[#181a4a]/40 bg-amber-50 px-2.5 py-1 text-xs font-medium text-[#181a4a] hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="rounded border border-[#C59B27]/40 bg-amber-50 px-2.5 py-1 text-xs font-medium text-[#9A6F09] hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {resumeLocked ? "Resume Locked" : "Resume"}
                           </button>
@@ -1065,7 +1065,7 @@ export default function PortalPage() {
                                 setUpdatingSubId(null);
                               }
                             }}
-                            className="shrink-0 rounded bg-[#181a4a] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09] disabled:opacity-50"
+                            className="shrink-0 rounded bg-[#0D0F14] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#9A6F09] disabled:opacity-50"
                           >
                             {updatingSubId === sub.id
                               ? "Generating..."
@@ -1079,10 +1079,10 @@ export default function PortalPage() {
                     {pendingTopup && pendingTopup.subId === sub.id && (
                       <div className="mt-2 rounded border border-indigo-200 bg-indigo-50 p-3 text-[11px] text-slate-800">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="font-semibold text-[#181a4a]">
+                          <p className="font-semibold text-[#9A6F09]">
                             {pendingTopup.title}
                           </p>
-                          <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#181a4a] ring-1 ring-indigo-200">
+                          <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#9A6F09] ring-1 ring-indigo-200">
                             {pendingTopup.reference}
                           </span>
                         </div>
@@ -1094,7 +1094,7 @@ export default function PortalPage() {
                         {pendingTopup.note && (
                           <p className="mt-2 text-slate-600">{pendingTopup.note}</p>
                         )}
-                        <p className="mt-1.5 font-medium text-[#181a4a]">
+                        <p className="mt-1.5 font-medium text-[#9A6F09]">
                           Send the exact amount shown above, keep your receipt or TxID, and your buffer will be credited after admin approval.
                         </p>
                         {pendingTopup.clientMarkedSentAt ? (
@@ -1143,7 +1143,7 @@ export default function PortalPage() {
                                       );
                                     }
                                   }}
-                                  className="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-[#181a4a] file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-white hover:file:bg-[#181a4a]/90 disabled:opacity-60"
+                                  className="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-[#0D0F14] file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-white hover:file:bg-[#0D0F14]/90 disabled:opacity-60"
                                 />
                                 {receiptMsgByRef[pendingTopup.reference] && (
                                   <p
@@ -1235,17 +1235,17 @@ export default function PortalPage() {
         </div>
 
         {/* Custom Bot Request Tracker */}
-        <div className="ft-surface-card rounded-xl p-6">
+        <div className="border border-[#E6E0D3] bg-[#FFFDF8] rounded-xl p-6">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Wrench className="h-5 w-5 text-[#181a4a]" />
+              <Wrench className="h-5 w-5 text-[#9A6F09]" />
               <h2 className="text-lg font-semibold text-slate-900">
                 Custom Bot Tracker
               </h2>
             </div>
             <Link
               href="/bot-studio"
-              className="text-xs font-medium text-[#181a4a] hover:underline"
+              className="text-xs font-medium text-[#9A6F09] hover:underline"
             >
               + New Request
             </Link>
@@ -1278,7 +1278,7 @@ export default function PortalPage() {
                     {req.platform} · {req.timeframe} · {req.market_pairs}
                   </p>
                   {req.status === "QUOTED" && req.quote_amount_ngn != null && (
-                    <p className="mt-2 font-mono text-xs font-semibold text-[#181a4a]">
+                    <p className="mt-2 font-mono text-xs font-semibold text-[#9A6F09]">
                       Quote: ₦{req.quote_amount_ngn.toLocaleString()}
                     </p>
                   )}
@@ -1301,7 +1301,7 @@ export default function PortalPage() {
       </div>
 
       {/* My Orders */}
-      <section className="ft-surface-card mt-8 rounded-xl p-6">
+      <section className="border border-[#E6E0D3] bg-[#FFFDF8] mt-8 rounded-xl p-6">
         <h2 className="text-lg font-semibold text-slate-900">
           My Orders ({orders.length})
         </h2>
@@ -1335,7 +1335,7 @@ export default function PortalPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#181a4a]">
+                        <span className="font-mono text-xs font-semibold text-[#9A6F09]">
                           {order.reference}
                         </span>
                         <CopyButton value={order.reference} label="Copy Ref" />
@@ -1384,7 +1384,7 @@ export default function PortalPage() {
 
                   {isPending && isOpen && (
                     <div className="mt-3 rounded border border-indigo-200 bg-indigo-50 p-3 text-[11px] text-slate-800">
-                      <p className="font-semibold text-[#181a4a]">
+                      <p className="font-semibold text-[#9A6F09]">
                         {order.instructions.title}
                       </p>
                       <ul className="mt-2 space-y-1 font-mono text-[11px]">
@@ -1469,7 +1469,7 @@ export default function PortalPage() {
                                     handleUploadReceipt(order.reference, file);
                                   }
                                 }}
-                                className="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-[#181a4a] file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-white hover:file:bg-[#181a4a]/90 disabled:opacity-60"
+                                className="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-[#0D0F14] file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-white hover:file:bg-[#0D0F14]/90 disabled:opacity-60"
                               />
                               {receiptMsgByRef[order.reference] && (
                                 <p
@@ -1577,7 +1577,7 @@ export default function PortalPage() {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xl"
           >
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#181a4a]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
               Confirm Disconnection
             </p>
             <h3

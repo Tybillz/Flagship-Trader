@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { Product } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
 import { CopyButton } from "@/components/CopyButton";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import { Button } from "@/components/ui/Button";
 import type { BufferTopupProviderId, PaymentInstructions } from "@/lib/payments/types";
 
 interface PendingResult {
@@ -253,154 +256,146 @@ export default function ProductsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
-            Software Catalog
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#0D0F14]">
-            EAs &amp; Institutional Indicators
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            Standalone MT4/MT5 software engineered for XAUUSD and major Forex
-            pairs. Licenses are issued after manual Bank Transfer or USDT
-            verification.
-          </p>
-        </div>
+    <div className="bg-[#FFFDF8] text-[#0D0F14]">
+      <PageHeader
+        title="EAs & Institutional Indicators"
+        description="Standalone MT4/MT5 software engineered for XAUUSD and major Forex pairs. Licenses are issued after manual Bank Transfer or USDT verification."
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex rounded-md border border-[#343A4A] bg-[#161922] p-1">
+              {(["USD", "NGN"] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCurrency(c)}
+                  className={`rounded px-3 py-1.5 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] ${
+                    currency === c
+                      ? "bg-[#C59B27] text-[#0D0F14]"
+                      : "text-[#A3A9B8] hover:text-[#FFFDF8]"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-lg border border-[#D4AF37]/30 bg-[#FBF8F1] p-1">
-            {(["USD", "NGN"] as const).map((c) => (
+            <div className="inline-flex rounded-md border border-[#343A4A] bg-[#161922] p-1">
               <button
-                key={c}
                 type="button"
-                onClick={() => setCurrency(c)}
-                className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium transition ${
-                  currency === c
-                    ? "bg-white text-[#0D0F14] shadow-xs ring-1 ring-[#C59B27]/50"
-                    : "text-slate-600 hover:text-[#0D0F14]"
+                onClick={() => setBilling("lifetime")}
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] ${
+                  billing === "lifetime"
+                    ? "bg-[#C59B27] text-[#0D0F14]"
+                    : "text-[#A3A9B8] hover:text-[#FFFDF8]"
                 }`}
               >
-                {c}
+                Buy Lifetime
               </button>
-            ))}
-          </div>
-
-          <div className="inline-flex rounded-lg border border-[#D4AF37]/30 bg-[#FBF8F1] p-1">
-            <button
-              type="button"
-              onClick={() => setBilling("lifetime")}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                billing === "lifetime"
-                  ? "bg-white text-[#0D0F14] shadow-xs ring-1 ring-[#C59B27]/50"
-                  : "text-slate-600 hover:text-[#0D0F14]"
-              }`}
-            >
-              Buy Lifetime
-            </button>
-            <button
-              type="button"
-              onClick={() => setBilling("monthly")}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                billing === "monthly"
-                  ? "bg-white text-[#0D0F14] shadow-xs ring-1 ring-[#C59B27]/50"
-                  : "text-slate-600 hover:text-[#0D0F14]"
-              }`}
-            >
-              Rent Monthly
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {errorMsg && !checkoutProduct && (
-        <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          {errorMsg}
-        </div>
-      )}
-
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
-        {loadingProducts ? (
-          [0, 1, 2, 3].map((idx) => (
-            <div
-              key={idx}
-              className="ft-surface-card h-64 animate-pulse rounded-xl p-6"
-            />
-          ))
-        ) : (
-          products.map((product) => {
-            const price =
-              billing === "lifetime"
-                ? formatPrice(product.usdLifetime, product.ngnLifetime)
-                : formatPrice(product.usdMonthly, product.ngnMonthly);
-
-            return (
-              <div
-                key={product.id}
-                className="ft-surface-card flex flex-col justify-between rounded-xl border border-[#C59B27]/25 bg-gradient-to-br from-[#FFFDF8] via-[#FBF5E6] to-[#F3E7C8]/65 p-6 shadow-xs transition hover:border-[#C59B27]/55"
+              <button
+                type="button"
+                onClick={() => setBilling("monthly")}
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] ${
+                  billing === "monthly"
+                    ? "bg-[#C59B27] text-[#0D0F14]"
+                    : "text-[#A3A9B8] hover:text-[#FFFDF8]"
+                }`}
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-[#9A6F09]">
-                      {product.category}
-                    </span>
-                    <span className="rounded border border-[#C59B27]/30 bg-white/80 px-2 py-0.5 font-mono text-xs text-[#0D0F14]">
-                      {product.platform}
-                    </span>
-                  </div>
-                  <h2 className="mt-3 text-xl font-semibold text-[#0D0F14]">
-                    {product.name}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {product.summary}
-                  </p>
+                Rent Monthly
+              </button>
+            </div>
+          </div>
+        }
+      />
 
-                  <div className="mt-5 flex items-center gap-6 border-t border-[#C59B27]/20 pt-4">
-                    <div>
-                      <p className="text-xs text-slate-500">Win Rate</p>
-                      <p className="font-mono text-sm font-semibold text-emerald-700">
-                        {product.winRate}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-slate-500">Max DD</p>
-                      <p className="font-mono text-sm font-semibold text-[#0D0F14]">
-                        {product.maxDD}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-[#C59B27]/20 pt-4">
-                  <div>
-                    <p className="text-xs text-slate-500">
-                      {billing === "lifetime" ? "Lifetime License" : "Monthly"}
-                    </p>
-                    <p className="font-mono text-2xl font-semibold text-[#0D0F14]">
-                      {price}
-                      {billing === "monthly" && (
-                        <span className="text-xs font-normal text-slate-500">
-                          /mo
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => openCheckout(product)}
-                    className="rounded-md bg-gradient-to-r from-[#8F6506] via-[#C59B27] to-[#9A6F09] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:brightness-110"
-                  >
-                    {billing === "lifetime"
-                      ? "Purchase License"
-                      : "Start Rental"}
-                  </button>
-                </div>
-              </div>
-            );
-          })
+      <Section bordered={false}>
+        {errorMsg && !checkoutProduct && (
+          <div className="mb-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
+            {errorMsg}
+          </div>
         )}
-      </div>
+
+        <div className="grid gap-8 md:grid-cols-2">
+          {loadingProducts ? (
+            [0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="h-64 animate-pulse rounded-lg border border-[#E6E0D3] bg-[#F5F0E4] p-6"
+              />
+            ))
+          ) : (
+            products.map((product) => {
+              const price =
+                billing === "lifetime"
+                  ? formatPrice(product.usdLifetime, product.ngnLifetime)
+                  : formatPrice(product.usdMonthly, product.ngnMonthly);
+
+              return (
+                <div
+                  key={product.id}
+                  className="flex flex-col justify-between border-t-2 border-[#0D0F14] pt-6"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#9A6F09]">
+                        {product.category}
+                      </span>
+                      <span className="rounded border border-[#C9C1B0] px-2 py-0.5 font-mono text-xs text-[#0D0F14]">
+                        {product.platform}
+                      </span>
+                    </div>
+                    <h2 className="mt-3 text-xl font-bold text-[#0D0F14]">
+                      {product.name}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#525763]">
+                      {product.summary}
+                    </p>
+
+                    <div className="mt-5 flex items-center gap-6 border-t border-[#E6E0D3] pt-4">
+                      <div>
+                        <p className="text-xs text-[#525763]">Win Rate</p>
+                        <p className="font-mono text-sm font-semibold text-emerald-800">
+                          {product.winRate}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-[#525763]">Max DD</p>
+                        <p className="font-mono text-sm font-semibold text-[#0D0F14]">
+                          {product.maxDD}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-[#E6E0D3] pt-4">
+                    <div>
+                      <p className="text-xs text-[#525763]">
+                        {billing === "lifetime" ? "Lifetime License" : "Monthly"}
+                      </p>
+                      <p className="font-mono text-2xl font-bold text-[#0D0F14]">
+                        {price}
+                        {billing === "monthly" && (
+                          <span className="text-xs font-normal text-[#525763]">
+                            /mo
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="gold"
+                      onClick={() => openCheckout(product)}
+                    >
+                      {billing === "lifetime"
+                        ? "Purchase License"
+                        : "Start Rental"}
+                    </Button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </Section>
 
       {checkoutProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0F14]/60 p-4 backdrop-blur-xs">
@@ -648,7 +643,7 @@ export default function ProductsPage() {
                 <button
                   type="button"
                   onClick={closeCheckout}
-                  className="w-full rounded-md bg-gradient-to-r from-[#8F6506] via-[#C59B27] to-[#9A6F09] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+                  className="w-full rounded-md bg-[#C59B27] px-4 py-2.5 text-sm font-semibold text-[#0D0F14] transition-colors hover:bg-[#b58d22]"
                 >
                   Done
                 </button>
@@ -804,7 +799,7 @@ export default function ProductsPage() {
                       !accountsMatch ||
                       submitting
                     }
-                    className="w-1/2 rounded-md bg-gradient-to-r from-[#8F6506] via-[#C59B27] to-[#9A6F09] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-1/2 rounded-md bg-[#C59B27] px-4 py-2 text-sm font-semibold text-[#0D0F14] transition-colors hover:bg-[#b58d22] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting ? "Generating..." : "Confirm & Get Details"}
                   </button>
