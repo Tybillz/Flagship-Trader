@@ -769,6 +769,9 @@ export default function AdminDashboardPage() {
                   typeof meta.client_proof === "string" && meta.client_proof.trim()
                     ? meta.client_proof.trim()
                     : p.tx_hash || null;
+                const hasReceipt =
+                  typeof meta.proof_path === "string" &&
+                  meta.proof_path.trim().length > 0;
 
                 return (
                   <div
@@ -823,6 +826,39 @@ export default function AdminDashboardPage() {
                       )}
                     </div>
                   <div className="flex items-center gap-2">
+                    {hasReceipt && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setLoadError(null);
+                          const { data: sessionData } =
+                            await supabase.auth.getSession();
+                          const token = sessionData.session?.access_token;
+                          if (!token) {
+                            setLoadError("Session expired. Please sign in again.");
+                            return;
+                          }
+                          const res = await fetch(
+                            `/api/admin/payments/${encodeURIComponent(p.reference)}/proof`,
+                            {
+                              headers: { Authorization: `Bearer ${token}` },
+                            }
+                          );
+                          const data = await res.json().catch(() => ({}));
+                          if (!res.ok || !data?.url) {
+                            setLoadError(
+                              data?.error ||
+                                `Failed to load receipt for ${p.reference}.`
+                            );
+                            return;
+                          }
+                          window.open(data.url, "_blank", "noopener,noreferrer");
+                        }}
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                      >
+                        View receipt
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={

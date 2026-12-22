@@ -34,9 +34,61 @@ export default function ProductsPage() {
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null);
   const [clientProofInput, setClientProofInput] = useState("");
   const [markingSent, setMarkingSent] = useState(false);
+  const [uploadingReceipt, setUploadingReceipt] = useState(false);
+  const [receiptMsgByRef, setReceiptMsgByRef] = useState<
+    Record<string, { ok: boolean; text: string }>
+  >({});
   const [markedSentByRef, setMarkedSentByRef] = useState<
     Record<string, { at: string; proof: string | null }>
   >({});
+
+  const handleUploadReceipt = async (reference: string, file: File) => {
+    setUploadingReceipt(true);
+    setReceiptMsgByRef((prev) => ({
+      ...prev,
+      [reference]: { ok: true, text: "Uploading receipt..." },
+    }));
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setReceiptMsgByRef((prev) => ({
+          ...prev,
+          [reference]: { ok: false, text: "Session expired. Please sign in again." },
+        }));
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(
+        `/api/payments/${encodeURIComponent(reference)}/proof`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: fd,
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setReceiptMsgByRef((prev) => ({
+          ...prev,
+          [reference]: { ok: false, text: data?.error || "Receipt upload failed." },
+        }));
+        return;
+      }
+      setReceiptMsgByRef((prev) => ({
+        ...prev,
+        [reference]: { ok: true, text: "Receipt attached successfully." },
+      }));
+    } catch {
+      setReceiptMsgByRef((prev) => ({
+        ...prev,
+        [reference]: { ok: false, text: "Network error while uploading receipt." },
+      }));
+    } finally {
+      setUploadingReceipt(false);
+    }
+  };
 
   const isValidUsdtAddress = (addr?: unknown): addr is string => {
     if (typeof addr !== "string") return false;
@@ -482,6 +534,36 @@ export default function ProductsPage() {
                         }
                         className="w-full rounded-md border border-[#C59B27]/30 bg-white px-3 py-2 text-xs text-[#0D0F14]"
                       />
+                      {pendingResult.provider === "manual_bank" && (
+                        <div className="space-y-1">
+                          <label className="block text-[11px] font-medium text-slate-700">
+                            Attach receipt (optional, JPG/PNG, max 4 MB)
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                            disabled={uploadingReceipt}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                handleUploadReceipt(pendingResult.reference, file);
+                              }
+                            }}
+                            className="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-[#181a4a] file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-white hover:file:bg-[#181a4a]/90 disabled:opacity-60"
+                          />
+                          {receiptMsgByRef[pendingResult.reference] && (
+                            <p
+                              className={`text-[11px] font-medium ${
+                                receiptMsgByRef[pendingResult.reference].ok
+                                  ? "text-emerald-700"
+                                  : "text-red-700"
+                              }`}
+                            >
+                              {receiptMsgByRef[pendingResult.reference].text}
+                            </p>
+                          )}
+                        </div>
+                      )}
                       <button
                         type="button"
                         disabled={markingSent}

@@ -172,6 +172,69 @@ export default function PortalPage() {
     clientProof?: string | null;
   } | null>(null);
   const [clientProofInput, setClientProofInput] = useState("");
+  const [uploadingReceiptRef, setUploadingReceiptRef] = useState<string | null>(
+    null
+  );
+  const [receiptMsgByRef, setReceiptMsgByRef] = useState<
+    Record<string, { ok: boolean; text: string }>
+  >({});
+
+  const handleUploadReceipt = async (reference: string, file: File) => {
+    setUploadingReceiptRef(reference);
+    setReceiptMsgByRef((prev) => ({
+      ...prev,
+      [reference]: { ok: true, text: "Uploading receipt..." },
+    }));
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setReceiptMsgByRef((prev) => ({
+          ...prev,
+          [reference]: {
+            ok: false,
+            text: "Session expired. Please sign in again.",
+          },
+        }));
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(
+        `/api/payments/${encodeURIComponent(reference)}/proof`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: fd,
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setReceiptMsgByRef((prev) => ({
+          ...prev,
+          [reference]: {
+            ok: false,
+            text: data?.error || "Receipt upload failed.",
+          },
+        }));
+        return;
+      }
+      setReceiptMsgByRef((prev) => ({
+        ...prev,
+        [reference]: { ok: true, text: "Receipt attached successfully." },
+      }));
+    } catch {
+      setReceiptMsgByRef((prev) => ({
+        ...prev,
+        [reference]: {
+          ok: false,
+          text: "Network error while uploading receipt.",
+        },
+      }));
+    } finally {
+      setUploadingReceiptRef(null);
+    }
+  };
   const [markingSentRef, setMarkingSentRef] = useState<string | null>(null);
   const [submittedTopupSubIds, setSubmittedTopupSubIds] = useState<string[]>([]);
   const [orders, setOrders] = useState<MemberOrderRow[]>([]);
@@ -1059,6 +1122,45 @@ export default function PortalPage() {
                               }
                               className="w-full rounded border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-800 placeholder:text-slate-400"
                             />
+                            {pendingTopup.provider === "manual_bank" && (
+                              <div className="space-y-1">
+                                <label className="block text-[11px] font-medium text-slate-700">
+                                  Attach receipt (optional, JPG/PNG, max 4 MB)
+                                </label>
+                                <input
+                                  type="file"
+                                  accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                                  disabled={
+                                    uploadingReceiptRef ===
+                                    pendingTopup.reference
+                                  }
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      handleUploadReceipt(
+                                        pendingTopup.reference,
+                                        file
+                                      );
+                                    }
+                                  }}
+                                  className="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-[#181a4a] file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-white hover:file:bg-[#181a4a]/90 disabled:opacity-60"
+                                />
+                                {receiptMsgByRef[pendingTopup.reference] && (
+                                  <p
+                                    className={`text-[11px] font-medium ${
+                                      receiptMsgByRef[pendingTopup.reference].ok
+                                        ? "text-emerald-700"
+                                        : "text-red-700"
+                                    }`}
+                                  >
+                                    {
+                                      receiptMsgByRef[pendingTopup.reference]
+                                        .text
+                                    }
+                                  </p>
+                                )}
+                              </div>
+                            )}
                             <button
                               type="button"
                               disabled={markingSentRef === pendingTopup.reference}
@@ -1350,6 +1452,38 @@ export default function PortalPage() {
                             }
                             className="w-full rounded border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-800 placeholder:text-slate-400"
                           />
+                          {order.provider === "manual_bank" && (
+                            <div className="space-y-1">
+                              <label className="block text-[11px] font-medium text-slate-700">
+                                Attach receipt (optional, JPG/PNG, max 4 MB)
+                              </label>
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                                disabled={
+                                  uploadingReceiptRef === order.reference
+                                }
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    handleUploadReceipt(order.reference, file);
+                                  }
+                                }}
+                                className="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded file:border-0 file:bg-[#181a4a] file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-white hover:file:bg-[#181a4a]/90 disabled:opacity-60"
+                              />
+                              {receiptMsgByRef[order.reference] && (
+                                <p
+                                  className={`text-[11px] font-medium ${
+                                    receiptMsgByRef[order.reference].ok
+                                      ? "text-emerald-700"
+                                      : "text-red-700"
+                                  }`}
+                                >
+                                  {receiptMsgByRef[order.reference].text}
+                                </p>
+                              )}
+                            </div>
+                          )}
                           <button
                             type="button"
                             disabled={markingSentRef === order.reference}
