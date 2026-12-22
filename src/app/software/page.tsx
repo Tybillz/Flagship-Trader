@@ -10,7 +10,11 @@ interface PendingResult {
   provider: BufferTopupProviderId;
   reference: string;
   duplicate?: boolean;
-  instructions: PaymentInstructions;
+  instructions: PaymentInstructions & {
+    bank_account_number?: string;
+    usdt_trc20_address?: string;
+    usdt_bep20_address?: string;
+  };
 }
 
 export default function ProductsPage() {
@@ -30,8 +34,21 @@ export default function ProductsPage() {
   const [pendingResult, setPendingResult] = useState<PendingResult | null>(null);
   const [clientProofInput, setClientProofInput] = useState("");
   const [markingSent, setMarkingSent] = useState(false);
-  const [markedSentAt, setMarkedSentAt] = useState<string | null>(null);
-  const [markedSentProof, setMarkedSentProof] = useState<string | null>(null);
+  const [markedSentByRef, setMarkedSentByRef] = useState<
+    Record<string, { at: string; proof: string | null }>
+  >({});
+
+  const isValidUsdtAddress = (addr?: unknown): addr is string => {
+    if (typeof addr !== "string") return false;
+    const t = addr.trim();
+    if (!t) return false;
+    const lower = t.toLowerCase();
+    return (
+      !lower.includes("not configured") &&
+      !lower.includes("coming soon") &&
+      t.length >= 16
+    );
+  };
 
   useEffect(() => {
     let active = true;
@@ -88,6 +105,7 @@ export default function ProductsPage() {
   const openCheckout = (product: Product) => {
     setErrorMsg(null);
     setPendingResult(null);
+    setClientProofInput("");
     setProvider("manual_bank");
     setBoundAccount("");
     setConfirmAccount("");
@@ -99,6 +117,7 @@ export default function ProductsPage() {
     if (submitting) return;
     setCheckoutProduct(null);
     setPendingResult(null);
+    setClientProofInput("");
     setBoundAccount("");
     setConfirmAccount("");
     setConfirmChecked(false);
@@ -156,6 +175,7 @@ export default function ProductsPage() {
         duplicate: Boolean(data.duplicate),
         instructions: data.instructions,
       });
+      setClientProofInput("");
     } catch {
       setErrorMsg("Network error while creating payment request.");
     } finally {
@@ -379,25 +399,72 @@ export default function ProductsPage() {
                     <CopyButton value={pendingResult.reference} label="Copy Ref" />
                   </div>
                   <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
-                    {pendingResult.instructions.lines.map((line, i) => (
-                      <li key={i} className="font-mono">
-                        {line}
-                      </li>
-                    ))}
+                    {pendingResult.instructions.lines
+                      .filter((line) => {
+                        const l = line.toLowerCase();
+                        if (
+                          l.startsWith("trc20") &&
+                          !isValidUsdtAddress(
+                            pendingResult.instructions.usdt_trc20_address
+                          )
+                        ) {
+                          return false;
+                        }
+                        if (
+                          l.startsWith("bep20") &&
+                          !isValidUsdtAddress(
+                            pendingResult.instructions.usdt_bep20_address
+                          )
+                        ) {
+                          return false;
+                        }
+                        return true;
+                      })
+                      .map((line, i) => (
+                        <li key={i} className="font-mono">
+                          {line}
+                        </li>
+                      ))}
                   </ul>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {pendingResult.instructions.bank_account_number &&
+                      pendingResult.instructions.bank_account_number !==
+                        "Not configured" && (
+                        <CopyButton
+                          value={pendingResult.instructions.bank_account_number}
+                          label="Copy Account #"
+                        />
+                      )}
+                    {isValidUsdtAddress(
+                      pendingResult.instructions.usdt_trc20_address
+                    ) && (
+                      <CopyButton
+                        value={pendingResult.instructions.usdt_trc20_address}
+                        label="Copy TRC20"
+                      />
+                    )}
+                    {isValidUsdtAddress(
+                      pendingResult.instructions.usdt_bep20_address
+                    ) && (
+                      <CopyButton
+                        value={pendingResult.instructions.usdt_bep20_address}
+                        label="Copy BEP20"
+                      />
+                    )}
+                  </div>
                   {pendingResult.instructions.note && (
                     <p className="mt-3 text-xs leading-relaxed text-slate-600">
                       {pendingResult.instructions.note}
                     </p>
                   )}
-                  {markedSentAt ? (
+                  {markedSentByRef[pendingResult.reference] ? (
                     <div className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
                       Payment submitted, awaiting admin verification.
-                      {markedSentProof && (
+                      {markedSentByRef[pendingResult.reference].proof && (
                         <span className="mt-0.5 block font-mono text-[11px] text-emerald-700">
                           {pendingResult.provider === "crypto_usdt"
-                            ? `TxID: ${markedSentProof}`
-                            : `Sender: ${markedSentProof}`}
+                            ? `TxID: ${markedSentByRef[pendingResult.reference].proof}`
+                            : `Sender: ${markedSentByRef[pendingResult.reference].proof}`}
                         </span>
                       )}
                     </div>
@@ -452,11 +519,15 @@ export default function ProductsPage() {
                               );
                               return;
                             }
-                            setMarkedSentAt(
-                              data.client_marked_sent_at ||
-                                new Date().toISOString()
-                            );
-                            setMarkedSentProof(data.client_proof ?? null);
+                            setMarkedSentByRef((prev) => ({
+                              ...prev,
+                              [pendingResult.reference]: {
+                                at:
+                                  data.client_marked_sent_at ||
+                                  new Date().toISOString(),
+                                proof: data.client_proof ?? null,
+                              },
+                            }));
                           } catch {
                             setErrorMsg(
                               "Network error while confirming payment."
