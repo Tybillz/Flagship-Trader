@@ -153,6 +153,28 @@ export async function POST(req: Request) {
         );
       }
 
+      const rawNgn =
+        licenseType === "RENT"
+          ? (product.rent_monthly_ngn ?? product.ngn_monthly)
+          : (product.buy_price_ngn ?? product.ngn_lifetime);
+      const amountNgn = Number(rawNgn);
+      if (!Number.isFinite(amountNgn) || amountNgn <= 0) {
+        return NextResponse.json(
+          { error: "This product does not have a valid NGN price configured." },
+          { status: 400 }
+        );
+      }
+
+      const usdToNgnRate = Number(process.env.PAYSTACK_USD_TO_NGN_RATE ?? 1600);
+      if (!Number.isFinite(usdToNgnRate) || usdToNgnRate <= 0) {
+        return NextResponse.json(
+          { error: "USD to NGN exchange rate is not configured." },
+          { status: 500 }
+        );
+      }
+
+      const amountUsd = Math.round((amountNgn / usdToNgnRate) * 100) / 100;
+
       // Prevent duplicate PENDING license orders for the same user + product + tier + bound account
       const { data: existingPending } = await supabaseAdmin
         .from("payments")
@@ -172,53 +194,70 @@ export async function POST(req: Request) {
 
       if (existingPending) {
         const meta = (existingPending.metadata ?? {}) as Record<string, unknown>;
-        const rate = Number(meta.usd_to_ngn_rate ?? process.env.PAYSTACK_USD_TO_NGN_RATE ?? 1600);
-        const amountUsd = Number(existingPending.amount_usd);
-        const amountNgn = existingPending.amount_ngn != null ? Number(existingPending.amount_ngn) : undefined;
-        return NextResponse.json({
-          provider: existingPending.provider,
-          reference: existingPending.reference,
-          status: "PENDING",
-          duplicate: true,
-          instructions:
-            existingPending.provider === "manual_bank"
-              ? {
-                  title: "Manual Bank Transfer Instructions",
-                  amount_usd: amountUsd,
-                  amount_ngn: amountNgn,
-                  usd_to_ngn_rate: rate,
-                  lines: [
-                    `Bank: ${String(meta.bank_name ?? process.env.BANK_NAME ?? "Not configured")}`,
-                    `Account Name: ${String(meta.bank_account_name ?? process.env.BANK_ACCOUNT_NAME ?? "Not configured")}`,
-                    `Account Number: ${String(meta.bank_account_number ?? process.env.BANK_ACCOUNT_NUMBER ?? "Not configured")}`,
-                    `Amount to Transfer: ₦${(amountNgn ?? Math.round(amountUsd * rate)).toLocaleString("en-NG")} ($${amountUsd.toFixed(2)} @ ₦${rate}/$)`,
-                    `Reference / Narration: ${existingPending.reference}`,
-                  ],
-                  note: "You already have a pending transfer for this license. Include the exact reference in your transfer narration.",
-                }
-              : {
-                  title: "USDT Wallet Transfer Instructions",
-                  amount_usd: amountUsd,
-                  lines: [
-                    `Amount: ${amountUsd.toFixed(2)} USDT`,
-                    `TRC20 Wallet: ${String(meta.usdt_trc20_address ?? process.env.USDT_TRC20_ADDRESS ?? "Not configured")}`,
-                    `BEP20 Wallet: ${String(meta.usdt_bep20_address ?? process.env.USDT_BEP20_ADDRESS ?? "Not configured")}`,
-                    `Payment Reference: ${existingPending.reference}`,
-                  ],
-                  note: "You already have a pending USDT order for this license. Keep your TxID for admin verification.",
-                },
-          authorization_url: null,
-        });
-      }
+        const existingRate = Number(meta.usd_to_ngn_rate);
+        const existingUsd = Number(existingPending.amount_usd);
+        const existingNgn =
+          existingPending.amount_ngn != null
+            ? Number(existingPending.amount_ngn)
+            : NaN;
+        const amountsMatch =
+          existingNgn === amountNgn &&
+          existingUsd === amountUsd &&
+          existingRate === usdToNgnRate;
 
-      const amountUsd =
-        licenseType === "RENT"
-          ? Number(product.rent_monthly_usd ?? product.usd_monthly ?? 85)
-          : Number(product.buy_price_usd ?? product.usd_lifetime ?? 450);
-      const amountNgn =
-        licenseType === "RENT"
-          ? Number(product.rent_monthly_ngn ?? product.ngn_monthly ?? 0)
-          : Number(product.buy_price_ngn ?? product.ngn_lifetime ?? 0);
+        if (amountsMatch) {
+          return NextResponse.json({
+            provider: existingPending.provider,
+            reference: existingPending.reference,
+            status: "PENDING",
+            duplicate: true,
+            instructions:
+              existingPending.provider === "manual_bank"
+                ? {
+                    title: "Manual Bank Transfer Instructions",
+                    amount_usd: existingUsd,
+                    amount_ngn: existingNgn,
+                    usd_to_ngn_rate: existingRate,
+                    bank_account_number: String(
+                      meta.bank_account_number ??
+                        process.env.BANK_ACCOUNT_NUMBER ??
+                        "Not configured"
+                    ),
+                    lines: [
+                      `Bank: ${String(meta.bank_name ?? process.env.BANK_NAME ?? "Not configured")}`,
+                      `Account Name: ${String(meta.bank_account_name ?? process.env.BANK_ACCOUNT_NAME ?? "Not configured")}`,
+                      `Account Number: ${String(meta.bank_account_number ?? process.env.BANK_ACCOUNT_NUMBER ?? "Not configured")}`,
+                      `Amount to Transfer: ₦${existingNgn.toLocaleString("en-NG")} ($${existingUsd.toFixed(2)} @ ₦${existingRate}/$)`,
+                      `Reference / Narration: ${existingPending.reference}`,
+                    ],
+                    note: "You already have a pending transfer for this license. Include the exact reference in your transfer narration.",
+                  }
+                : {
+                    title: "USDT Wallet Transfer Instructions",
+                    amount_usd: existingUsd,
+                    usd_to_ngn_rate: existingRate,
+                    usdt_trc20_address: String(
+                      meta.usdt_trc20_address ??
+                        process.env.USDT_TRC20_ADDRESS ??
+                        "Not configured"
+                    ),
+                    usdt_bep20_address: String(
+                      meta.usdt_bep20_address ??
+                        process.env.USDT_BEP20_ADDRESS ??
+                        "Not configured"
+                    ),
+                    lines: [
+                      `Amount: ${existingUsd.toFixed(2)} USDT`,
+                      `TRC20 Wallet: ${String(meta.usdt_trc20_address ?? process.env.USDT_TRC20_ADDRESS ?? "Not configured")}`,
+                      `BEP20 Wallet: ${String(meta.usdt_bep20_address ?? process.env.USDT_BEP20_ADDRESS ?? "Not configured")}`,
+                      `Payment Reference: ${existingPending.reference}`,
+                    ],
+                    note: "You already have a pending USDT order for this license. Keep your TxID for admin verification.",
+                  },
+            authorization_url: null,
+          });
+        }
+      }
 
       const productSlug = String(
         body.product_slug ?? product.slug ?? product.id
@@ -231,7 +270,7 @@ export async function POST(req: Request) {
         payment_type: "LICENSE_PURCHASE",
         subscription_id: null,
         amount_usd: amountUsd,
-        amount_ngn: amountNgn > 0 ? amountNgn : null,
+        amount_ngn: amountNgn,
         email,
         user_id: userId,
         metadata: {
@@ -243,6 +282,7 @@ export async function POST(req: Request) {
           platform,
           bound_account_number: boundAccount,
           currency: body.currency === "USD" ? "USD" : "NGN",
+          usd_to_ngn_rate: usdToNgnRate,
         },
       });
 

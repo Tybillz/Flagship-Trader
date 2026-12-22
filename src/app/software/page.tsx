@@ -105,12 +105,18 @@ export default function ProductsPage() {
   useEffect(() => {
     let active = true;
     async function load() {
-      const [{ data: userRes }, { data: dbProducts }] = await Promise.all([
+      const [{ data: userRes }, { data: dbProducts }, rateRes] = await Promise.all([
         supabase.auth.getUser(),
         supabase.from("products").select("*").eq("is_active", true),
+        fetch("/api/exchange-rate").then((r) => r.json()).catch(() => null),
       ]);
 
       if (!active) return;
+
+      const usdToNgnRate =
+        rateRes && Number(rateRes.usd_to_ngn_rate) > 0
+          ? Number(rateRes.usd_to_ngn_rate)
+          : 0;
 
       if (userRes?.user) {
         setEmail(userRes.user.email ?? "");
@@ -125,6 +131,17 @@ export default function ProductsPage() {
             const rawDd = p.max_dd != null ? String(p.max_dd) : "4.5";
             const maxDD = rawDd.endsWith("%") ? rawDd : `${rawDd}%`;
 
+            const ngnLifetime = Number(p.buy_price_ngn ?? p.ngn_lifetime ?? 0);
+            const ngnMonthly = Number(p.rent_monthly_ngn ?? p.ngn_monthly ?? 0);
+            const usdLifetime =
+              usdToNgnRate > 0 && ngnLifetime > 0
+                ? Math.round((ngnLifetime / usdToNgnRate) * 100) / 100
+                : 0;
+            const usdMonthly =
+              usdToNgnRate > 0 && ngnMonthly > 0
+                ? Math.round((ngnMonthly / usdToNgnRate) * 100) / 100
+                : 0;
+
             return {
               id: p.id,
               name: p.title ?? p.name ?? "Untitled Product",
@@ -132,10 +149,10 @@ export default function ProductsPage() {
               platform: p.platform ?? "MT5",
               winRate,
               maxDD,
-              usdLifetime: Number(p.buy_price_usd ?? p.usd_lifetime ?? 450),
-              usdMonthly: Number(p.rent_monthly_usd ?? p.usd_monthly ?? 85),
-              ngnLifetime: Number(p.buy_price_ngn ?? p.ngn_lifetime ?? 720000),
-              ngnMonthly: Number(p.rent_monthly_ngn ?? p.ngn_monthly ?? 136000),
+              usdLifetime,
+              usdMonthly,
+              ngnLifetime,
+              ngnMonthly,
               summary: p.description ?? p.summary ?? "",
             };
           })
