@@ -20,20 +20,23 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#cfd3e7] bg-[#fbfbfb]/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-[#242833] bg-[#0D0F14]/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5 bg-transparent">
+        <Link href="/" className="flex items-center gap-2.5">
           <Image
             src="/logo-ft.png"
             alt="Flagshiptrader"
-            width={36}
-            height={36}
+            width={34}
+            height={34}
             priority
-            className="h-9 w-9 shrink-0 bg-transparent object-contain"
+            className="h-8 w-8 shrink-0 object-contain"
           />
-          <span className="text-[17px] tracking-tight">
-            <span className="font-bold text-[#0e101c]">Flagship</span>
-            <span className="font-normal text-[#181a4a]">trader</span>
+          <span
+            className="text-[17px] tracking-tight text-[#FFFDF8]"
+            style={{ fontFamily: "var(--font-archivo), sans-serif", fontVariationSettings: '"wdth" 115' }}
+          >
+            <span className="font-bold">Flagship</span>
+            <span className="font-normal text-[#C59B27]">trader</span>
           </span>
         </Link>
 
@@ -44,10 +47,10 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative py-1.5 text-sm font-medium motion-safe:transition-colors motion-safe:duration-200 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:origin-left after:bg-[#B8860B] after:motion-safe:transition-transform after:motion-safe:duration-200 ${
+                className={`relative py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? "text-[#14171f] after:scale-x-100"
-                    : "text-[#5a6070] hover:text-[#14171f] after:scale-x-0 hover:after:scale-x-100"
+                    ? "text-[#FFFDF8] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#C59B27]"
+                    : "text-[#A3A9B8] hover:text-[#FFFDF8]"
                 }`}
               >
                 {item.label}
@@ -59,7 +62,7 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/systems"
-            className="rounded-lg bg-gradient-to-br from-[#B8860B] to-[#966b06] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(150,107,6,0.65)] motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:brightness-105"
+            className="rounded-md bg-[#C59B27] px-4 py-2 text-sm font-semibold text-[#0D0F14] transition-colors hover:bg-[#b58d22]"
           >
             Start Copying
           </Link>
@@ -68,7 +71,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex items-center justify-center rounded-md border border-[#cfd3e7] p-2 text-[#4a5068] hover:border-[#181a4a]/60 hover:text-[#181a4a] md:hidden"
+          className="inline-flex items-center justify-center rounded-md border border-[#242833] p-2 text-[#FFFDF8] hover:border-[#C59B27] md:hidden"
           aria-label="Toggle navigation"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -76,7 +79,7 @@ export function Navbar() {
       </div>
 
       {open && (
-        <div className="border-t border-[#e2dac9] bg-[#faf8f4] px-4 py-3 motion-safe:transition-all motion-safe:duration-200 md:hidden">
+        <div className="border-t border-[#242833] bg-[#0D0F14] px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
               const active = pathname === item.href;
@@ -85,16 +88,23 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`rounded-md px-3 py-2 text-sm font-medium motion-safe:transition-colors motion-safe:duration-200 ${
+                  className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[#f5efe2] text-[#966b06]"
-                      : "text-[#5a6070] hover:bg-[#f5efe2] hover:text-[#14171f]"
+                      ? "bg-[#1A1E28] text-[#C59B27]"
+                      : "text-[#A3A9B8] hover:bg-[#1A1E28] hover:text-[#FFFDF8]"
                   }`}
                 >
                   {item.label}
                 </Link>
               );
             })}
+            <Link
+              href="/systems"
+              onClick={() => setOpen(false)}
+              className="mt-2 rounded-md bg-[#C59B27] px-3 py-2 text-center text-sm font-semibold text-[#0D0F14]"
+            >
+              Start Copying
+            </Link>
           </div>
         </div>
       )}

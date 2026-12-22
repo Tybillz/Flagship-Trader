@@ -1,207 +1,70 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf8f4;
-  --surface: #f5efe2;
-  --surface-blue: #f3efe6;
-  --foreground: #14171f;
-  --muted: #5a6070;
-  --border: #e2dac9;
-  --border-strong: #d4c8ae;
-  --navy-primary: #0d0f14;
-  --navy-mid: #151821;
-  --navy-hover: #1e2230;
-  --indigo-accent: #966b06;
-  --blue-accent: #b8860b;
-  --footer-bg: #0d0f14;
-  --footer-fg: #d1d5db;
-  --gold-dark: #966b06;
-  --gold-primary: #b8860b;
-  --gold-soft: #d4af37;
+  --obsidian: #0D0F14;
+  --ivory: #FFFDF8;
+  --gold: #C59B27;
+  --gold-text: #9A6F09;
+  --border-ivory: #E6E0D3;
+  --border-obsidian: #242833;
+  --muted-ivory: #525763;
+  --muted-obsidian: #A3A9B8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-navy-primary: var(--navy-primary);
-  --color-navy-hover: var(--navy-hover);
-  --color-gold-dark: var(--gold-dark);
-  --color-gold-primary: var(--gold-primary);
-  --color-gold-soft: var(--gold-soft);
+  --color-obsidian: var(--obsidian);
+  --color-ivory: var(--ivory);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-dm-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--ivory);
+  color: var(--obsidian);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  letter-spacing: -0.025em;
+  font-variation-settings: "wdth" 120;
+  letter-spacing: -0.02em;
 }
 
-/* Crisp frosted ivory header bar */
-header {
-  background: rgba(250, 248, 244, 0.88) !important;
-  backdrop-filter: blur(14px);
-  border-bottom-color: #e2dac9 !important;
-  box-shadow: 0 4px 20px -14px rgba(13, 15, 20, 0.14);
+/* One-shot equity curve animation for hero SVG */
+.hwm-curve-draw {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: hwm-draw 1.8s ease-out 0.15s forwards;
 }
 
-/* Subtle elevation on soft sections */
-section.bg-\[\#fbfbfb\] {
-  background: var(--background) !important;
+.hwm-fade-in {
+  opacity: 0;
+  animation: hwm-reveal 0.6s ease-out 1.4s forwards;
 }
 
-div.bg-\[\#fbfbfb\] {
-  background: transparent !important;
-}
-
-/* Shared champagne-ivory diagonal gradient card surface */
-.ft-surface-card {
-  background: linear-gradient(145deg, #fffdf9 0%, #f5efe2 100%);
-  border: 1px solid #e2dac9;
-  box-shadow: 0 12px 28px -20px rgba(20, 23, 31, 0.25);
-}
-
-footer {
-  background: #0d0f14 !important;
-  color: #9ca3af !important;
-  border-top: 1px solid rgba(212, 175, 55, 0.2) !important;
-}
-
-footer a {
-  color: #9ca3af;
-}
-
-footer a:hover {
-  color: #f3dc8a;
-}
-
-/* Forex Motion Graphics */
-.fx-ticker-wrap {
-  overflow: hidden;
-  width: 100%;
-  white-space: nowrap;
-  position: relative;
-  z-index: 20;
-}
-
-.fx-ticker-track {
-  display: inline-flex;
-  align-items: center;
-  gap: 2.5rem;
-  padding: 0.55rem 0;
-  animation: fx-marquee 32s linear infinite;
-}
-
-.fx-ticker-wrap:hover .fx-ticker-track {
-  animation-play-state: paused;
-}
-
-.fx-ticker-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.fx-backdrop {
-  position: relative;
-  width: 100%;
-  height: 0;
-  overflow: visible;
-  z-index: 0;
-}
-
-.fx-chart-svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 380px;
-  opacity: 0.72;
-}
-
-.fx-line-draw {
-  stroke-dasharray: 1800;
-  stroke-dashoffset: 1800;
-  animation: fx-draw 3.2s ease-out forwards;
-}
-
-.fx-area-float {
-  animation: fx-float 9s ease-in-out infinite alternate;
-}
-
-.fx-candles {
-  animation: fx-float 7s ease-in-out infinite alternate-reverse;
-}
-
-.fx-pulse-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: fx-pulse 2.6s ease-in-out infinite;
-}
-
-.fx-delay-1 {
-  animation-delay: 0.8s;
-}
-
-.fx-delay-2 {
-  animation-delay: 1.6s;
-}
-
-@keyframes fx-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes fx-draw {
+@keyframes hwm-draw {
   to {
     stroke-dashoffset: 0;
   }
 }
 
-@keyframes fx-float {
-  from {
-    transform: translateY(0px);
-  }
+@keyframes hwm-reveal {
   to {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes fx-pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  50% {
-    transform: scale(1.9);
-    opacity: 0.35;
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-ticker-track,
-  .fx-line-draw,
-  .fx-area-float,
-  .fx-candles,
-  .fx-pulse-dot {
+  .hwm-curve-draw {
     animation: none;
-  }
-  .fx-line-draw {
     stroke-dashoffset: 0;
+  }
+  .hwm-fade-in {
+    animation: none;
+    opacity: 1;
   }
 }
