@@ -59,8 +59,11 @@ interface CopySubRow {
   pause_reason?: string | null;
   paused_by?: string | null;
   paused_at?: string | null;
+  grace_started_at?: string | null;
   vps_status?: string | null;
 }
+
+const GRACE_PERIOD_MS = 1 * 60 * 60 * 1000; // 1 hour
 
 interface BotRequestRow {
   id: string;
@@ -914,6 +917,23 @@ export default function PortalPage() {
                 const pauseReason = String(
                   sub.pause_reason ?? "NONE"
                 ).toUpperCase();
+                const isBufferDepleted = pauseReason === "BUFFER_DEPLETED";
+                const graceStartMs = sub.grace_started_at
+                  ? Date.parse(sub.grace_started_at)
+                  : NaN;
+                const graceExpiresMs = Number.isFinite(graceStartMs)
+                  ? graceStartMs + GRACE_PERIOD_MS
+                  : NaN;
+                const inBufferGrace =
+                  isBufferDepleted &&
+                  Number.isFinite(graceExpiresMs) &&
+                  Date.now() < graceExpiresMs;
+                const graceExpiryTime = inBufferGrace
+                  ? new Date(graceExpiresMs).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : null;
                 const isAdminOrBillingLocked =
                   sub.paused_by === "ADMIN" ||
                   ["BILLING_HOLD", "BUFFER_DEPLETED", "ADMIN_HOLD"].includes(
@@ -922,6 +942,7 @@ export default function PortalPage() {
                 const isBelowMinBuffer = currentBuffer < minRequiredBuffer;
                 const resumeLocked =
                   sub.status === "PAUSED" &&
+                  !inBufferGrace &&
                   (isAdminOrBillingLocked || isBelowMinBuffer);
 
                 return (
@@ -954,7 +975,8 @@ export default function PortalPage() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        {sub.status === "ACTIVE" && (
+                        {(sub.status === "ACTIVE" ||
+                          (sub.status === "PAUSED" && inBufferGrace)) && (
                           <button
                             type="button"
                             disabled={updatingSubId === sub.id}
@@ -964,7 +986,7 @@ export default function PortalPage() {
                             Pause
                           </button>
                         )}
-                        {sub.status === "PAUSED" && (
+                        {sub.status === "PAUSED" && !inBufferGrace && (
                           <button
                             type="button"
                             disabled={updatingSubId === sub.id || resumeLocked}
@@ -1064,11 +1086,15 @@ export default function PortalPage() {
                     {(isAdminOrBillingLocked || isBelowMinBuffer) && (
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                         <span>
-                          {isAdminOrBillingLocked
-                            ? `Locked (${pauseReason.replace("_", " ")}): Resume is disabled until billing/admin clearance. Any open position sequence completes normally before new cycles pause.`
-                            : `Credit buffer is below the $${minRequiredBuffer.toFixed(
-                                2
-                              )} minimum required for your account tier ($20 per $500).`}
+                          {inBufferGrace
+                            ? `Credit used up. New trades can still open until ${graceExpiryTime}. Top up to continue, or pause now.`
+                            : isBufferDepleted
+                              ? "Credit used up. Top up to resume copying."
+                              : isAdminOrBillingLocked
+                                ? `Locked (${pauseReason.replace("_", " ")}): Resume is disabled until billing/admin clearance. Any open position sequence completes normally before new cycles pause.`
+                                : `Credit buffer is below the $${minRequiredBuffer.toFixed(
+                                    2
+                                  )} minimum required for your account tier ($20 per $500).`}
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
                           <select
