@@ -9,6 +9,23 @@
   --border-obsidian: #242833;
   --muted-ivory: #525763;
   --muted-obsidian: #A3A9B8;
+
+  /* Blue theme tokens (previewed on homepage, header, and footer) */
+  --navy: #0A1633;
+  --navy-surface: #0F1F45;
+  --navy-deep: #0E1B3B;
+  --blue-white: #FFFFFF;
+  --blue-mist: #F5F7FB;
+  --blue-accent: #1F5BFF;
+  --blue-accent-hover: #1749CC;
+  --blue-accent-light: #7DA2FF;
+  --blue-accent-text: #1644C4;
+  --blue-border-light: #DCE3F0;
+  --blue-border-dark: #1E2E54;
+  --blue-border-dark-hover: #2E4478;
+  --blue-muted-light: #475569;
+  --blue-muted-dark: #B6C3E0;
+  --blue-subtle-dark: #8FA2C9;
 }
 
 @theme inline {
@@ -16,6 +33,21 @@
   --color-ivory: var(--ivory);
   --color-gold: var(--gold);
   --color-gold-text: var(--gold-text);
+  --color-navy: var(--navy);
+  --color-navy-surface: var(--navy-surface);
+  --color-navy-deep: var(--navy-deep);
+  --color-blue-white: var(--blue-white);
+  --color-blue-mist: var(--blue-mist);
+  --color-blue-accent: var(--blue-accent);
+  --color-blue-accent-hover: var(--blue-accent-hover);
+  --color-blue-accent-light: var(--blue-accent-light);
+  --color-blue-accent-text: var(--blue-accent-text);
+  --color-blue-border-light: var(--blue-border-light);
+  --color-blue-border-dark: var(--blue-border-dark);
+  --color-blue-border-dark-hover: var(--blue-border-dark-hover);
+  --color-blue-muted-light: var(--blue-muted-light);
+  --color-blue-muted-dark: var(--blue-muted-dark);
+  --color-blue-subtle-dark: var(--blue-subtle-dark);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
