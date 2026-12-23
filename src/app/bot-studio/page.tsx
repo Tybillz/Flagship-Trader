@@ -273,7 +273,31 @@ export default function AutomationLabPage() {
         <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
           Engineering tiers
         </h2>
-        <div className="mt-6">
+        <div className="mt-6 divide-y divide-[#E6E0D3] border-y border-[#E6E0D3] md:hidden">
+          {AUTOMATION_TIERS.map((t) => (
+            <div key={t.level} className="py-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-[#9A6F09]">
+                  {t.level}
+                </span>
+                <span className="font-mono text-sm font-bold text-[#0D0F14]">
+                  {t.price}
+                </span>
+              </div>
+              <p className="mt-1 text-base font-bold text-[#0D0F14]">{t.name}</p>
+              <p className="mt-1 text-xs text-[#525763]">
+                Turnaround: {t.turnaround}
+              </p>
+              <ul className="mt-3 space-y-1.5 text-sm text-[#525763]">
+                {t.features.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 hidden md:block">
           <DataTable minWidth="640px">
             <thead>
               <tr className="border-b-2 border-[#0D0F14]">

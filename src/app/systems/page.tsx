@@ -98,6 +98,88 @@ export default function StrategiesPage() {
       />
 
       <Section>
+        {/* Mobile stacked blocks (< 768px) */}
+        <div className="divide-y divide-[#E6E0D3] border-y border-[#E6E0D3] md:hidden">
+          {STRATEGIES.map((strategy) => (
+            <div key={strategy.id} className="py-6">
+              <Link
+                href={`/systems/${strategy.slug}`}
+                className="text-lg font-bold text-[#0D0F14] underline-offset-4 hover:text-[#9A6F09] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+              >
+                {strategy.name}
+              </Link>
+              <p className="mt-2 text-sm leading-relaxed text-[#525763]">
+                {strategy.description}
+              </p>
+
+              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+                <div>
+                  <dt className="text-[#525763]">Market</dt>
+                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
+                    {strategy.market}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#525763]">Risk profile</dt>
+                  <dd className="mt-0.5 font-medium text-[#9A6F09]">
+                    {strategy.riskProfile}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#525763]">30-Day gain</dt>
+                  <dd className="mt-0.5 font-mono font-semibold text-[#0D0F14]">
+                    {strategy.gain30d}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#525763]">Max DD</dt>
+                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
+                    {strategy.maxDD}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#525763]">Win rate</dt>
+                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
+                    {strategy.winRate}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#525763]">Min deposit</dt>
+                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
+                    {strategy.minDeposit}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#525763]">Max hard stop</dt>
+                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
+                    {strategy.maxHardStop ?? "—"}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  variant="obsidian"
+                  className="px-4 py-2 text-xs"
+                  onClick={() => setSelected(strategy)}
+                >
+                  Copy Strategy
+                </Button>
+                <Link
+                  href={`/systems/${strategy.slug}`}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#9A6F09] hover:text-[#0D0F14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+                >
+                  Details
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table (>= 768px) */}
+        <div className="hidden md:block">
         <DataTable minWidth="760px">
           <thead>
             <tr className="border-b-2 border-[#0D0F14] text-sm">
@@ -170,6 +252,7 @@ export default function StrategiesPage() {
             ))}
           </tbody>
         </DataTable>
+        </div>
 
         <p className="mt-6 text-xs text-[#525763]">
           Listed figures reflect the strategy specifications configured in

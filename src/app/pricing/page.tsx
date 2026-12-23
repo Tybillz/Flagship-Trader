@@ -56,7 +56,23 @@ export default function PricingPage() {
         <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14] sm:text-3xl">
           Fee schedule
         </h2>
-        <div className="mt-6">
+        <div className="mt-6 divide-y divide-[#E6E0D3] border-y border-[#E6E0D3] md:hidden">
+          {FEE_ROWS.map((row) => (
+            <div key={row.item} className="py-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-semibold text-[#0D0F14]">{row.item}</p>
+                <p className="font-mono text-sm font-bold text-[#9A6F09]">
+                  {row.amount}
+                </p>
+              </div>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#525763]">
+                {row.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 hidden md:block">
           <DataTable minWidth="600px">
             <thead>
               <tr className="border-b-2 border-[#0D0F14]">
