@@ -76,8 +76,15 @@ async function handleSettlement(request: Request) {
       ? bufferBefore
       : Math.max(0, Math.round((bufferBefore - fee) * 100) / 100);
 
-    // Only transition to PAUSED for buffer depletion when an actual HWM fee was charged.
-    const shouldPause = !inDrawdownOrFlat && fee > 0 && bufferAfter <= 0;
+    // Only transition to PAUSED for buffer depletion when an actual HWM fee was charged,
+    // and never overwrite CLIENT_PAUSED, ADMIN_HOLD, or BILLING_HOLD.
+    const existingReason = String(sub.pause_reason ?? "NONE").toUpperCase();
+    const isProtectedPauseReason =
+      existingReason === "CLIENT_PAUSED" ||
+      existingReason === "ADMIN_HOLD" ||
+      existingReason === "BILLING_HOLD";
+    const shouldPause =
+      !inDrawdownOrFlat && fee > 0 && bufferAfter <= 0 && !isProtectedPauseReason;
     const statusAfter = shouldPause ? "PAUSED" : sub.status;
     const pauseReason = shouldPause ? "BUFFER_DEPLETED" : sub.pause_reason;
 
@@ -104,8 +111,10 @@ async function handleSettlement(request: Request) {
       pause_reason: pauseReason,
     };
     if (shouldPause) {
+      const nowIso = new Date().toISOString();
       subUpdate.paused_by = "SYSTEM";
-      subUpdate.paused_at = new Date().toISOString();
+      subUpdate.paused_at = nowIso;
+      subUpdate.grace_started_at = nowIso;
     }
 
     await admin

@@ -72,12 +72,11 @@ export async function PATCH(
         );
       }
 
-      if (currentBuffer < minRequiredBuffer) {
+      if (currentBuffer <= 0) {
         return NextResponse.json(
           {
-            error: `Minimum credit buffer of $${minRequiredBuffer.toFixed(
-              2
-            )} is required to resume (current: $${currentBuffer.toFixed(2)}).`,
+            error:
+              "Credit buffer must be above $0.00 to resume your subscription.",
           },
           { status: 403 }
         );
@@ -85,12 +84,13 @@ export async function PATCH(
     }
 
     const statusUpdate: Record<string, unknown> = { status: nextStatus };
-    const isCurrentlyHeld =
+    const isHardLocked =
       existing.paused_by === "ADMIN" ||
-      LOCKED_REASONS.has(currentPauseReason);
+      currentPauseReason === "BILLING_HOLD" ||
+      currentPauseReason === "ADMIN_HOLD";
 
     if (nextStatus === "PAUSED") {
-      if (isCurrentlyHeld) {
+      if (isHardLocked) {
         return NextResponse.json(
           {
             error:
@@ -102,10 +102,12 @@ export async function PATCH(
       statusUpdate.paused_by = "CLIENT";
       statusUpdate.pause_reason = "CLIENT_PAUSED";
       statusUpdate.paused_at = new Date().toISOString();
+      statusUpdate.grace_started_at = null;
     } else if (nextStatus === "ACTIVE") {
       statusUpdate.paused_by = null;
       statusUpdate.pause_reason = "NONE";
       statusUpdate.paused_at = null;
+      statusUpdate.grace_started_at = null;
     }
 
     // Optional MetaApi CopyFactory sync when METAAPI_TOKEN is configured

@@ -82,19 +82,20 @@ export async function applyBufferTopup(
     applied_topup_refs: [...appliedRefs, reference],
   };
 
-  // Clear BUFFER_DEPLETED / BILLING_HOLD only when tier minimum is met.
-  // NEVER clear an explicit ADMIN_HOLD.
+  // Clear BUFFER_DEPLETED only when tier minimum is met.
+  // NEVER clear CLIENT_PAUSED, ADMIN_HOLD, or BILLING_HOLD.
   let holdCleared = false;
   const pauseReason = String(sub.pause_reason ?? "").toUpperCase();
   if (
     sub.status === "PAUSED" &&
-    (pauseReason === "BUFFER_DEPLETED" || pauseReason === "BILLING_HOLD") &&
+    pauseReason === "BUFFER_DEPLETED" &&
     nextBuffer >= minRequiredBuffer
   ) {
     updatePayload.status = "ACTIVE";
     updatePayload.pause_reason = "NONE";
     updatePayload.paused_by = null;
     updatePayload.paused_at = null;
+    updatePayload.grace_started_at = null;
     holdCleared = true;
   }
 

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
+const GRACE_PERIOD_MS = 1 * 60 * 60 * 1000; // 1 hour
+
 export async function GET(request: Request) {
   const copierKey = process.env.COPIER_API_KEY;
   if (!copierKey) {
@@ -28,7 +30,7 @@ export async function GET(request: Request) {
   const { data: rows, error } = await admin
     .from("copy_subscriptions")
     .select(
-      "account_number, status, strategy_name, risk_multiplier, pause_reason, paused_by, updated_at"
+      "id, account_number, status, strategy_name, risk_multiplier, pause_reason, paused_by, grace_started_at, updated_at"
     )
     .eq("account_number", account)
     .order("updated_at", { ascending: false });
@@ -47,12 +49,26 @@ export async function GET(request: Request) {
     );
   }
 
-  const HELD_REASONS = ["BILLING_HOLD", "ADMIN_HOLD", "BUFFER_DEPLETED"];
   const data = rows[0];
-  const heldRow = rows.find((row) => {
+
+  // Hard blocks with NO grace: BILLING_HOLD, ADMIN_HOLD, paused_by ADMIN, or CLIENT_PAUSED.
+  const hardHeldRow = rows.find((row) => {
     const reason = String(row.pause_reason ?? "NONE").toUpperCase();
-    return HELD_REASONS.includes(reason) || row.paused_by === "ADMIN";
+    return (
+      reason === "ADMIN_HOLD" ||
+      reason === "BILLING_HOLD" ||
+      reason === "CLIENT_PAUSED" ||
+      row.paused_by === "ADMIN"
+    );
   });
+
+  // Grace applies ONLY to BUFFER_DEPLETED, using grace_started_at set by the settlement job.
+  const bufferDepletedRow = rows.find((row) => {
+    const reason = String(row.pause_reason ?? "NONE").toUpperCase();
+    return reason === "BUFFER_DEPLETED";
+  });
+
+  const heldRow = hardHeldRow ?? bufferDepletedRow;
 
   const rawMultiplier =
     data.risk_multiplier !== null && data.risk_multiplier !== undefined
@@ -62,17 +78,47 @@ export async function GET(request: Request) {
     ? Math.min(5.0, Math.max(0.1, rawMultiplier))
     : 1.0;
 
-  const isHeld = Boolean(heldRow);
+  const isHardHeld = Boolean(hardHeldRow);
   const pauseReason = heldRow
     ? String(heldRow.pause_reason ?? "NONE").toUpperCase()
     : String(data.pause_reason ?? "NONE").toUpperCase();
   const pausedBy = heldRow ? heldRow.paused_by ?? null : data.paused_by ?? null;
-  const executionAllowed = data.status === "ACTIVE" && !isHeld;
+
+  let inGrace = false;
+  let graceStartedAt: string | null = null;
+  let graceExpiresAt: string | null = null;
+
+  if (!isHardHeld && bufferDepletedRow) {
+    const storedStart = bufferDepletedRow.grace_started_at as
+      | string
+      | null
+      | undefined;
+    if (storedStart) {
+      graceStartedAt = storedStart;
+      const startMs = Date.parse(storedStart);
+      if (Number.isFinite(startMs)) {
+        const expiresMs = startMs + GRACE_PERIOD_MS;
+        graceExpiresAt = new Date(expiresMs).toISOString();
+        inGrace = Date.now() < expiresMs;
+      }
+    }
+  }
+
+  const executionAllowed =
+    (!isHardHeld && data.status === "ACTIVE" && !bufferDepletedRow) ||
+    (!isHardHeld && inGrace);
+
+  // During grace, return status "ACTIVE" as well as execution_allowed true,
+  // because the MT5 receiver requires both.
+  const responseStatus = !isHardHeld && inGrace ? "ACTIVE" : data.status;
 
   return NextResponse.json({
     account: data.account_number,
-    status: data.status,
+    status: responseStatus,
     execution_allowed: executionAllowed,
+    in_grace: inGrace,
+    grace_started_at: graceStartedAt,
+    grace_expires_at: graceExpiresAt,
     pause_reason: pauseReason,
     paused_by: pausedBy,
     strategy: data.strategy_name,
