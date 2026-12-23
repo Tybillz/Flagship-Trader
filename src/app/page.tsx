@@ -403,7 +403,7 @@ export default function HomePage() {
           </div>
 
           <p className="mt-4 text-xs text-[#525763]">
-            Listed drawdown and hard-stop parameters reflect the strategy
+            Listed drawdown parameters reflect the strategy
             specifications configured in Flagshiptrader. Past performance does
             not guarantee future results.
           </p>
