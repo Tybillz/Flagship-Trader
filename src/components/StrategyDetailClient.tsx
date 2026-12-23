@@ -124,12 +124,6 @@ export default function StrategyDetailClient({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#525763]">Max hard stop</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
-                  {strategy.maxHardStop ?? "—"}
-                </dd>
-              </div>
-              <div>
                 <dt className="text-xs text-[#525763]">Min deposit</dt>
                 <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
                   {strategy.minDeposit}
@@ -282,14 +276,6 @@ export default function StrategyDetailClient({
                 <strong className="text-[#0D0F14]">Same as Master</strong> via
                 your configured risk multiplier.
               </li>
-              {strategy.maxHardStop && (
-                <li>
-                  Configured Max Hard Stop:{" "}
-                  <span className="font-mono font-semibold text-[#9A6F09]">
-                    {strategy.maxHardStop}
-                  </span>
-                </li>
-              )}
             </ul>
           </div>
 

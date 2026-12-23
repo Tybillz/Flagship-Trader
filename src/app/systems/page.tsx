@@ -149,12 +149,6 @@ export default function StrategiesPage() {
                     {strategy.minDeposit}
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-[#525763]">Max hard stop</dt>
-                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
-                    {strategy.maxHardStop ?? "—"}
-                  </dd>
-                </div>
               </dl>
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -190,7 +184,6 @@ export default function StrategiesPage() {
               <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Max DD</th>
               <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Win rate</th>
               <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Min deposit</th>
-              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Max hard stop</th>
               <th className="py-4 text-right font-semibold text-[#0D0F14]">Action</th>
             </tr>
           </thead>
@@ -225,9 +218,6 @@ export default function StrategiesPage() {
                 </td>
                 <td className="py-5 pr-6 font-mono text-sm text-[#0D0F14]">
                   {strategy.minDeposit}
-                </td>
-                <td className="py-5 pr-6 font-mono text-sm text-[#0D0F14]">
-                  {strategy.maxHardStop ?? "—"}
                 </td>
                 <td className="py-5 text-right">
                   <div className="flex flex-col items-end gap-2">

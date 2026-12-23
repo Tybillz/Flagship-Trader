@@ -378,17 +378,6 @@ export default function HomePage() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-4 pr-6 font-medium text-[#525763]">
-                    Max hard stop
-                  </td>
-                  <td className="py-4 pr-6 font-mono text-[#0D0F14]">
-                    {shield?.maxHardStop ?? "—"}
-                  </td>
-                  <td className="py-4 font-mono text-[#0D0F14]">
-                    {accelerator?.maxHardStop ?? "—"}
-                  </td>
-                </tr>
-                <tr>
                   <td className="py-4 pr-6" />
                   <td className="py-5 pr-6">
                     <Link
