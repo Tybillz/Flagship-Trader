@@ -86,7 +86,7 @@ export default function StrategiesPage() {
   };
 
   return (
-    <div className="bg-[#FFFDF8] text-[#0D0F14]">
+    <div className="bg-[#FFFFFF] text-[#0A1633]">
       <PageHeader
         title="Algorithmic systems"
         description="Compare strategies side by side and select one to mirror directly in your broker account. All strategies operate under a 70/30 High-Water Mark profit-share structure."
@@ -99,53 +99,53 @@ export default function StrategiesPage() {
 
       <Section>
         {/* Mobile stacked blocks (< 768px) */}
-        <div className="divide-y divide-[#E6E0D3] border-y border-[#E6E0D3] md:hidden">
+        <div className="divide-y divide-[#DCE3F0] border-y border-[#DCE3F0] md:hidden">
           {STRATEGIES.map((strategy) => (
             <div key={strategy.id} className="py-6">
               <Link
                 href={`/systems/${strategy.slug}`}
-                className="text-lg font-bold text-[#0D0F14] underline-offset-4 hover:text-[#9A6F09] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+                className="text-lg font-bold text-[#0A1633] underline-offset-4 hover:text-[#1644C4] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
               >
                 {strategy.name}
               </Link>
-              <p className="mt-2 text-sm leading-relaxed text-[#525763]">
+              <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                 {strategy.description}
               </p>
 
               <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
                 <div>
-                  <dt className="text-[#525763]">Market</dt>
-                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
+                  <dt className="text-[#475569]">Market</dt>
+                  <dd className="mt-0.5 font-mono text-[#0A1633]">
                     {strategy.market}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#525763]">Risk profile</dt>
-                  <dd className="mt-0.5 font-medium text-[#9A6F09]">
+                  <dt className="text-[#475569]">Risk profile</dt>
+                  <dd className="mt-0.5 font-medium text-[#1644C4]">
                     {strategy.riskProfile}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#525763]">30-Day gain</dt>
-                  <dd className="mt-0.5 font-mono font-semibold text-[#0D0F14]">
+                  <dt className="text-[#475569]">30-Day gain</dt>
+                  <dd className="mt-0.5 font-mono font-semibold text-[#0A1633]">
                     {strategy.gain30d}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#525763]">Max DD</dt>
-                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
+                  <dt className="text-[#475569]">Max DD</dt>
+                  <dd className="mt-0.5 font-mono text-[#0A1633]">
                     {strategy.maxDD}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#525763]">Win rate</dt>
-                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
+                  <dt className="text-[#475569]">Win rate</dt>
+                  <dd className="mt-0.5 font-mono text-[#0A1633]">
                     {strategy.winRate}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#525763]">Min deposit</dt>
-                  <dd className="mt-0.5 font-mono text-[#0D0F14]">
+                  <dt className="text-[#475569]">Min deposit</dt>
+                  <dd className="mt-0.5 font-mono text-[#0A1633]">
                     {strategy.minDeposit}
                   </dd>
                 </div>
@@ -162,7 +162,7 @@ export default function StrategiesPage() {
                 </Button>
                 <Link
                   href={`/systems/${strategy.slug}`}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#9A6F09] hover:text-[#0D0F14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#1644C4] hover:text-[#0A1633] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
                 >
                   Details
                   <ArrowRight className="h-3 w-3" />
@@ -176,47 +176,47 @@ export default function StrategiesPage() {
         <div className="hidden md:block">
         <DataTable minWidth="760px">
           <thead>
-            <tr className="border-b-2 border-[#0D0F14] text-sm">
-              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Strategy</th>
-              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Market</th>
-              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Risk profile</th>
-              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">30-Day gain</th>
-              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Max DD</th>
-              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Win rate</th>
-              <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Min deposit</th>
-              <th className="py-4 text-right font-semibold text-[#0D0F14]">Action</th>
+            <tr className="border-b-2 border-[#0A1633] text-sm">
+              <th className="py-4 pr-6 font-semibold text-[#0A1633]">Strategy</th>
+              <th className="py-4 pr-6 font-semibold text-[#0A1633]">Market</th>
+              <th className="py-4 pr-6 font-semibold text-[#0A1633]">Risk profile</th>
+              <th className="py-4 pr-6 font-semibold text-[#0A1633]">30-Day gain</th>
+              <th className="py-4 pr-6 font-semibold text-[#0A1633]">Max DD</th>
+              <th className="py-4 pr-6 font-semibold text-[#0A1633]">Win rate</th>
+              <th className="py-4 pr-6 font-semibold text-[#0A1633]">Min deposit</th>
+              <th className="py-4 text-right font-semibold text-[#0A1633]">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E6E0D3]">
+          <tbody className="divide-y divide-[#DCE3F0]">
             {STRATEGIES.map((strategy) => (
               <tr key={strategy.id} className="align-top">
                 <td className="py-5 pr-6">
                   <Link
                     href={`/systems/${strategy.slug}`}
-                    className="font-semibold text-[#0D0F14] underline-offset-4 hover:text-[#9A6F09] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+                    className="font-semibold text-[#0A1633] underline-offset-4 hover:text-[#1644C4] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
                   >
                     {strategy.name}
                   </Link>
-                  <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#525763]">
+                  <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#475569]">
                     {strategy.description}
                   </p>
                 </td>
-                <td className="py-5 pr-6 font-mono text-xs text-[#0D0F14]">
+                <td className="py-5 pr-6 font-mono text-xs text-[#0A1633]">
                   {strategy.market}
                 </td>
-                <td className="py-5 pr-6 text-sm font-medium text-[#9A6F09]">
+                <td className="py-5 pr-6 text-sm font-medium text-[#1644C4]">
                   {strategy.riskProfile}
                 </td>
-                <td className="py-5 pr-6 font-mono text-sm font-semibold text-[#0D0F14]">
+                <td className="py-5 pr-6 font-mono text-sm font-semibold text-[#0A1633]">
                   {strategy.gain30d}
                 </td>
-                <td className="py-5 pr-6 font-mono text-sm text-[#0D0F14]">
+                <td className="py-5 pr-6 font-mono text-sm text-[#0A1633]">
                   {strategy.maxDD}
                 </td>
-                <td className="py-5 pr-6 font-mono text-sm text-[#0D0F14]">
+                <td className="py-5 pr-6 font-mono text-sm text-[#0A1633]">
                   {strategy.winRate}
                 </td>
-                <td className="py-5 pr-6 font-mono text-sm text-[#0D0F14]">
+                <td className="py-5 pr-6 font-mono text-sm text-[#0A1633]">
                   {strategy.minDeposit}
                 </td>
                 <td className="py-5 text-right">
@@ -231,7 +231,7 @@ export default function StrategiesPage() {
                     </Button>
                     <Link
                       href={`/systems/${strategy.slug}`}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#9A6F09] hover:text-[#0D0F14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#1644C4] hover:text-[#0A1633] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
                     >
                       Details
                       <ArrowRight className="h-3 w-3" />
@@ -244,7 +244,7 @@ export default function StrategiesPage() {
         </DataTable>
         </div>
 
-        <p className="mt-6 text-xs text-[#525763]">
+        <p className="mt-6 text-xs text-[#475569]">
           Listed figures reflect the strategy specifications configured in
           Flagshiptrader. Trading leveraged derivatives involves risk; past
           performance does not guarantee future results.
@@ -253,20 +253,20 @@ export default function StrategiesPage() {
 
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0F14]/70 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1633]/70 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="copy-modal-title"
         >
-          <div className="w-full max-w-md rounded-lg border border-[#E6E0D3] bg-[#FFFDF8] p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-lg border border-[#DCE3F0] bg-[#FFFFFF] p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-[#9A6F09]">
+                <p className="text-xs font-medium text-[#1644C4]">
                   {selected.market}
                 </p>
                 <h2
                   id="copy-modal-title"
-                  className="mt-1 text-xl font-bold text-[#0D0F14]"
+                  className="mt-1 text-xl font-bold text-[#0A1633]"
                 >
                   Copy {selected.name}
                 </h2>
@@ -275,7 +275,7 @@ export default function StrategiesPage() {
                 type="button"
                 onClick={closeModal}
                 aria-label="Close modal"
-                className="rounded-md p-1.5 text-[#525763] hover:bg-[#F5F0E4] hover:text-[#0D0F14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+                className="rounded-md p-1.5 text-[#475569] hover:bg-[#F5F7FB] hover:text-[#0A1633] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -373,9 +373,9 @@ export default function StrategiesPage() {
                   />
                 </FormField>
 
-                <p className="text-xs text-[#525763]">
+                <p className="text-xs text-[#475569]">
                   Minimum recommended equity:{" "}
-                  <span className="font-mono font-semibold text-[#0D0F14]">
+                  <span className="font-mono font-semibold text-[#0A1633]">
                     {selected.minDeposit}
                   </span>
                   . 70/30 High-Water Mark applies.

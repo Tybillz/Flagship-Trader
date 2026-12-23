@@ -41,7 +41,7 @@ const FEE_ROWS = [
 
 export default function PricingPage() {
   return (
-    <div id="pricing" className="bg-[#FFFDF8] text-[#0D0F14]">
+    <div id="pricing" className="bg-[#FFFFFF] text-[#0A1633]">
       <PageHeader
         title="Pricing & High-Water Mark"
         description="A flat VPS hosting fee paired with a 70/30 end-of-day High-Water Mark profit share. You pay performance fees only when your account crosses above its previous peak."
@@ -53,19 +53,19 @@ export default function PricingPage() {
       />
 
       <Section>
-        <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14] sm:text-3xl">
+        <h2 className="text-2xl font-bold tracking-tight text-[#0A1633] sm:text-3xl">
           Fee schedule
         </h2>
-        <div className="mt-6 divide-y divide-[#E6E0D3] border-y border-[#E6E0D3] md:hidden">
+        <div className="mt-6 divide-y divide-[#DCE3F0] border-y border-[#DCE3F0] md:hidden">
           {FEE_ROWS.map((row) => (
             <div key={row.item} className="py-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-semibold text-[#0D0F14]">{row.item}</p>
-                <p className="font-mono text-sm font-bold text-[#9A6F09]">
+                <p className="font-semibold text-[#0A1633]">{row.item}</p>
+                <p className="font-mono text-sm font-bold text-[#1644C4]">
                   {row.amount}
                 </p>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#525763]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
                 {row.detail}
               </p>
             </div>
@@ -75,28 +75,28 @@ export default function PricingPage() {
         <div className="mt-6 hidden md:block">
           <DataTable minWidth="600px">
             <thead>
-              <tr className="border-b-2 border-[#0D0F14]">
-                <th className="w-1/3 py-4 pr-6 font-semibold text-[#0D0F14]">
+              <tr className="border-b-2 border-[#0A1633]">
+                <th className="w-1/3 py-4 pr-6 font-semibold text-[#0A1633]">
                   Fee item
                 </th>
-                <th className="w-1/5 py-4 pr-6 font-semibold text-[#0D0F14]">
+                <th className="w-1/5 py-4 pr-6 font-semibold text-[#0A1633]">
                   Amount
                 </th>
-                <th className="py-4 font-semibold text-[#0D0F14]">
+                <th className="py-4 font-semibold text-[#0A1633]">
                   How it applies
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6E0D3]">
+            <tbody className="divide-y divide-[#DCE3F0]">
               {FEE_ROWS.map((row) => (
                 <tr key={row.item} className="align-top">
-                  <td className="py-4 pr-6 font-semibold text-[#0D0F14]">
+                  <td className="py-4 pr-6 font-semibold text-[#0A1633]">
                     {row.item}
                   </td>
-                  <td className="py-4 pr-6 font-mono font-bold text-[#9A6F09]">
+                  <td className="py-4 pr-6 font-mono font-bold text-[#1644C4]">
                     {row.amount}
                   </td>
-                  <td className="py-4 text-sm leading-relaxed text-[#525763]">
+                  <td className="py-4 text-sm leading-relaxed text-[#475569]">
                     {row.detail}
                   </td>
                 </tr>

@@ -54,8 +54,8 @@
 }
 
 body {
-  background: var(--ivory);
-  color: var(--obsidian);
+  background: var(--blue-white);
+  color: var(--navy);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }

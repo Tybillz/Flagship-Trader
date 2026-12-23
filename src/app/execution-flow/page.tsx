@@ -42,7 +42,7 @@ const PAUSE_RULES = [
 
 export default function HowItWorksPage() {
   return (
-    <div className="bg-[#FFFDF8] text-[#0D0F14]">
+    <div className="bg-[#FFFFFF] text-[#0A1633]">
       <PageHeader
         title="How Flagshiptrader works"
         description="From connecting your brokerage account to mirroring trades, pausing safely, and resuming when you are ready."
@@ -54,10 +54,10 @@ export default function HowItWorksPage() {
       />
 
       <Section>
-        <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14] sm:text-3xl">
+        <h2 className="text-2xl font-bold tracking-tight text-[#0A1633] sm:text-3xl">
           From signup to copying
         </h2>
-        <ol className="mt-8 border-l-2 border-[#C59B27] pl-6 sm:pl-8">
+        <ol className="mt-8 border-l-2 border-[#1F5BFF] pl-6 sm:pl-8">
           {TIMELINE_STEPS.map((step, idx) => (
             <li
               key={step.number}
@@ -66,16 +66,16 @@ export default function HowItWorksPage() {
               }`}
             >
               <span
-                className="absolute -left-[33px] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#C59B27] bg-[#FFFDF8] sm:-left-[41px]"
+                className="absolute -left-[33px] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#1F5BFF] bg-[#FFFFFF] sm:-left-[41px]"
                 aria-hidden="true"
               />
-              <p className="font-mono text-xs font-semibold text-[#9A6F09]">
+              <p className="font-mono text-xs font-semibold text-[#1644C4]">
                 Step {step.number}
               </p>
-              <h3 className="mt-1 text-xl font-bold text-[#0D0F14]">
+              <h3 className="mt-1 text-xl font-bold text-[#0A1633]">
                 {step.title}
               </h3>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#525763]">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#475569]">
                 {step.body}
               </p>
             </li>
@@ -84,14 +84,14 @@ export default function HowItWorksPage() {
       </Section>
 
       <Section>
-        <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14] sm:text-3xl">
+        <h2 className="text-2xl font-bold tracking-tight text-[#0A1633] sm:text-3xl">
           What triggers a pause and how to resume
         </h2>
-        <div className="mt-8 grid gap-x-10 gap-y-8 border-t border-[#E6E0D3] pt-8 sm:grid-cols-2">
+        <div className="mt-8 grid gap-x-10 gap-y-8 border-t border-[#DCE3F0] pt-8 sm:grid-cols-2">
           {PAUSE_RULES.map((rule) => (
             <div key={rule.title}>
-              <h3 className="text-lg font-bold text-[#0D0F14]">{rule.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#525763]">
+              <h3 className="text-lg font-bold text-[#0A1633]">{rule.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                 {rule.body}
               </p>
             </div>
@@ -100,12 +100,12 @@ export default function HowItWorksPage() {
       </Section>
 
       <Section bordered={false}>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-l-2 border-[#C59B27] pl-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-l-2 border-[#1F5BFF] pl-6">
           <div>
-            <h2 className="text-xl font-bold text-[#0D0F14]">
+            <h2 className="text-xl font-bold text-[#0A1633]">
               See the fee schedule and High-Water Mark examples
             </h2>
-            <p className="mt-1 text-sm text-[#525763]">
+            <p className="mt-1 text-sm text-[#475569]">
               All VPS hosting fees, profit-share rules, calculator, and daily
               settlement ledger live on the Pricing page.
             </p>

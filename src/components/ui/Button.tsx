@@ -4,16 +4,16 @@ import Link from "next/link";
 type ButtonVariant = "gold" | "obsidian" | "outline" | "outlineDark";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  gold: "bg-[#C59B27] text-[#0D0F14] hover:bg-[#b58d22]",
-  obsidian: "bg-[#0D0F14] text-[#FFFDF8] hover:bg-[#1E222E]",
+  gold: "bg-blue-accent text-blue-white hover:bg-blue-accent-hover",
+  obsidian: "bg-navy text-blue-white hover:bg-navy-surface",
   outline:
-    "border border-[#0D0F14]/25 bg-transparent text-[#0D0F14] hover:border-[#0D0F14] hover:bg-[#F5F0E4]",
+    "border border-navy/25 bg-transparent text-navy hover:border-navy hover:bg-blue-mist",
   outlineDark:
-    "border border-[#343A4A] bg-transparent text-[#FFFDF8] hover:border-[#C59B27] hover:text-[#C59B27]",
+    "border border-blue-border-dark-hover bg-transparent text-blue-white hover:border-blue-accent-light hover:text-blue-accent-light",
 };
 
 const BASE_CLASSES =
-  "inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-accent disabled:cursor-not-allowed disabled:opacity-60";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;

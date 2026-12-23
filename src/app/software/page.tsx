@@ -256,22 +256,22 @@ export default function ProductsPage() {
   };
 
   return (
-    <div className="bg-[#FFFDF8] text-[#0D0F14]">
+    <div className="bg-[#FFFFFF] text-[#0A1633]">
       <PageHeader
         title="EAs & Institutional Indicators"
         description="Standalone MT4/MT5 software engineered for XAUUSD and major Forex pairs. Licenses are issued after manual Bank Transfer or USDT verification."
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex rounded-md border border-[#343A4A] bg-[#161922] p-1">
+            <div className="inline-flex rounded-md border border-[#2E4478] bg-[#161922] p-1">
               {(["USD", "NGN"] as const).map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setCurrency(c)}
-                  className={`rounded px-3 py-1.5 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] ${
+                  className={`rounded px-3 py-1.5 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF] ${
                     currency === c
-                      ? "bg-[#C59B27] text-[#0D0F14]"
-                      : "text-[#A3A9B8] hover:text-[#FFFDF8]"
+                      ? "bg-[#1F5BFF] text-[#0A1633]"
+                      : "text-[#B6C3E0] hover:text-[#FFFFFF]"
                   }`}
                 >
                   {c}
@@ -279,14 +279,14 @@ export default function ProductsPage() {
               ))}
             </div>
 
-            <div className="inline-flex rounded-md border border-[#343A4A] bg-[#161922] p-1">
+            <div className="inline-flex rounded-md border border-[#2E4478] bg-[#161922] p-1">
               <button
                 type="button"
                 onClick={() => setBilling("lifetime")}
-                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] ${
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF] ${
                   billing === "lifetime"
-                    ? "bg-[#C59B27] text-[#0D0F14]"
-                    : "text-[#A3A9B8] hover:text-[#FFFDF8]"
+                    ? "bg-[#1F5BFF] text-[#0A1633]"
+                    : "text-[#B6C3E0] hover:text-[#FFFFFF]"
                 }`}
               >
                 Buy Lifetime
@@ -294,10 +294,10 @@ export default function ProductsPage() {
               <button
                 type="button"
                 onClick={() => setBilling("monthly")}
-                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] ${
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF] ${
                   billing === "monthly"
-                    ? "bg-[#C59B27] text-[#0D0F14]"
-                    : "text-[#A3A9B8] hover:text-[#FFFDF8]"
+                    ? "bg-[#1F5BFF] text-[#0A1633]"
+                    : "text-[#B6C3E0] hover:text-[#FFFFFF]"
                 }`}
               >
                 Rent Monthly
@@ -319,7 +319,7 @@ export default function ProductsPage() {
             [0, 1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="h-64 animate-pulse rounded-lg border border-[#E6E0D3] bg-[#F5F0E4] p-6"
+                className="h-64 animate-pulse rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6"
               />
             ))
           ) : (
@@ -332,49 +332,49 @@ export default function ProductsPage() {
               return (
                 <div
                   key={product.id}
-                  className="flex flex-col justify-between border-t-2 border-[#0D0F14] pt-6"
+                  className="flex flex-col justify-between border-t-2 border-[#0A1633] pt-6"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#9A6F09]">
+                      <span className="text-xs font-semibold text-[#1644C4]">
                         {product.category}
                       </span>
-                      <span className="rounded border border-[#C9C1B0] px-2 py-0.5 font-mono text-xs text-[#0D0F14]">
+                      <span className="rounded border border-[#C6D1E6] px-2 py-0.5 font-mono text-xs text-[#0A1633]">
                         {product.platform}
                       </span>
                     </div>
-                    <h2 className="mt-3 text-xl font-bold text-[#0D0F14]">
+                    <h2 className="mt-3 text-xl font-bold text-[#0A1633]">
                       {product.name}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#525763]">
+                    <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                       {product.summary}
                     </p>
 
-                    <div className="mt-5 flex items-center gap-6 border-t border-[#E6E0D3] pt-4">
+                    <div className="mt-5 flex items-center gap-6 border-t border-[#DCE3F0] pt-4">
                       <div>
-                        <p className="text-xs text-[#525763]">Win Rate</p>
+                        <p className="text-xs text-[#475569]">Win Rate</p>
                         <p className="font-mono text-sm font-semibold text-emerald-800">
                           {product.winRate}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-[#525763]">Max DD</p>
-                        <p className="font-mono text-sm font-semibold text-[#0D0F14]">
+                        <p className="text-xs text-[#475569]">Max DD</p>
+                        <p className="font-mono text-sm font-semibold text-[#0A1633]">
                           {product.maxDD}
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-[#E6E0D3] pt-4">
+                  <div className="mt-6 flex items-center justify-between border-t border-[#DCE3F0] pt-4">
                     <div>
-                      <p className="text-xs text-[#525763]">
+                      <p className="text-xs text-[#475569]">
                         {billing === "lifetime" ? "Lifetime License" : "Monthly"}
                       </p>
-                      <p className="font-mono text-2xl font-bold text-[#0D0F14]">
+                      <p className="font-mono text-2xl font-bold text-[#0A1633]">
                         {price}
                         {billing === "monthly" && (
-                          <span className="text-xs font-normal text-[#525763]">
+                          <span className="text-xs font-normal text-[#475569]">
                             /mo
                           </span>
                         )}
@@ -398,16 +398,16 @@ export default function ProductsPage() {
       </Section>
 
       {checkoutProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0F14]/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-xl border border-[#C59B27]/35 bg-[#FFFDF8] p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1633]/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-xl border border-[#1F5BFF]/35 bg-[#FFFFFF] p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#1644C4]">
                   {pendingResult
                     ? "Payment Reference Created"
                     : "Manual Verification Checkout"}
                 </p>
-                <h3 className="mt-1 text-lg font-semibold text-[#0D0F14]">
+                <h3 className="mt-1 text-lg font-semibold text-[#0A1633]">
                   {checkoutProduct.name}
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-600">
@@ -415,7 +415,7 @@ export default function ProductsPage() {
                     ? "Lifetime License"
                     : "Monthly Rental"}{" "}
                   •{" "}
-                  <span className="font-mono font-semibold text-[#0D0F14]">
+                  <span className="font-mono font-semibold text-[#0A1633]">
                     {billing === "lifetime"
                       ? formatPrice(
                           checkoutProduct.usdLifetime,
@@ -452,12 +452,12 @@ export default function ProductsPage() {
                   </div>
                 )}
 
-                <div className="rounded-lg border border-[#C59B27]/35 bg-[#FBF5E6] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
+                <div className="rounded-lg border border-[#1F5BFF]/35 bg-[#FBF5E6] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#1644C4]">
                     {pendingResult.instructions.title}
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <p className="font-mono text-sm font-semibold text-[#0D0F14]">
+                    <p className="font-mono text-sm font-semibold text-[#0A1633]">
                       Reference: {pendingResult.reference}
                     </p>
                     <CopyButton value={pendingResult.reference} label="Copy Ref" />
@@ -533,7 +533,7 @@ export default function ProductsPage() {
                       )}
                     </div>
                   ) : (
-                    <div className="mt-3 space-y-2 border-t border-[#C59B27]/25 pt-3">
+                    <div className="mt-3 space-y-2 border-t border-[#1F5BFF]/25 pt-3">
                       <input
                         type="text"
                         maxLength={100}
@@ -544,7 +544,7 @@ export default function ProductsPage() {
                             ? "Optional: paste USDT TxID"
                             : "Optional: sender name on bank transfer"
                         }
-                        className="w-full rounded-md border border-[#C59B27]/30 bg-white px-3 py-2 text-xs text-[#0D0F14]"
+                        className="w-full rounded-md border border-[#1F5BFF]/30 bg-white px-3 py-2 text-xs text-[#0A1633]"
                       />
                       {pendingResult.provider === "manual_bank" && (
                         <div className="space-y-1">
@@ -643,7 +643,7 @@ export default function ProductsPage() {
                 <button
                   type="button"
                   onClick={closeCheckout}
-                  className="w-full rounded-md bg-[#C59B27] px-4 py-2.5 text-sm font-semibold text-[#0D0F14] transition-colors hover:bg-[#b58d22]"
+                  className="w-full rounded-md bg-[#1F5BFF] px-4 py-2.5 text-sm font-semibold text-[#0A1633] transition-colors hover:bg-[#1749CC]"
                 >
                   Done
                 </button>
@@ -660,7 +660,7 @@ export default function ProductsPage() {
                       onClick={() => setProvider("manual_bank")}
                       className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
                         provider === "manual_bank"
-                          ? "border-[#C59B27] bg-[#FBF5E6] text-[#0D0F14]"
+                          ? "border-[#1F5BFF] bg-[#FBF5E6] text-[#0A1633]"
                           : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                       }`}
                     >
@@ -671,7 +671,7 @@ export default function ProductsPage() {
                       onClick={() => setProvider("crypto_usdt")}
                       className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
                         provider === "crypto_usdt"
-                          ? "border-[#C59B27] bg-[#FBF5E6] text-[#0D0F14]"
+                          ? "border-[#1F5BFF] bg-[#FBF5E6] text-[#0A1633]"
                           : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                       }`}
                     >
@@ -706,7 +706,7 @@ export default function ProductsPage() {
                     readOnly
                     placeholder="Sign in to use your account email"
                     value={email}
-                    className="mt-1 w-full rounded-md border border-[#C59B27]/30 bg-slate-50 px-3 py-2 text-sm text-[#0D0F14]"
+                    className="mt-1 w-full rounded-md border border-[#1F5BFF]/30 bg-slate-50 px-3 py-2 text-sm text-[#0A1633]"
                   />
                 </div>
 
@@ -721,7 +721,7 @@ export default function ProductsPage() {
                       placeholder="e.g. 61029384"
                       value={boundAccount}
                       onChange={(e) => setBoundAccount(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#C59B27]/30 bg-white px-3 py-2 font-mono text-sm text-[#0D0F14]"
+                      className="mt-1 w-full rounded-md border border-[#1F5BFF]/30 bg-white px-3 py-2 font-mono text-sm text-[#0A1633]"
                     />
                   </div>
                   <div>
@@ -734,10 +734,10 @@ export default function ProductsPage() {
                       placeholder="Re-enter account #"
                       value={confirmAccount}
                       onChange={(e) => setConfirmAccount(e.target.value)}
-                      className={`mt-1 w-full rounded-md border bg-white px-3 py-2 font-mono text-sm text-[#0D0F14] ${
+                      className={`mt-1 w-full rounded-md border bg-white px-3 py-2 font-mono text-sm text-[#0A1633] ${
                         confirmAccount && !accountsMatch
                           ? "border-red-400 focus:outline-red-500"
-                          : "border-[#C59B27]/30"
+                          : "border-[#1F5BFF]/30"
                       }`}
                     />
                   </div>
@@ -773,7 +773,7 @@ export default function ProductsPage() {
                     type="checkbox"
                     checked={confirmChecked}
                     onChange={(e) => setConfirmChecked(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-[#C59B27]/50 accent-[#9A6F09]"
+                    className="mt-0.5 h-4 w-4 rounded border-[#1F5BFF]/50 accent-[#1644C4]"
                   />
                   <span>
                     I confirm the account number above is exact and understand
@@ -799,7 +799,7 @@ export default function ProductsPage() {
                       !accountsMatch ||
                       submitting
                     }
-                    className="w-1/2 rounded-md bg-[#C59B27] px-4 py-2 text-sm font-semibold text-[#0D0F14] transition-colors hover:bg-[#b58d22] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-1/2 rounded-md bg-[#1F5BFF] px-4 py-2 text-sm font-semibold text-[#0A1633] transition-colors hover:bg-[#1749CC] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting ? "Generating..." : "Confirm & Get Details"}
                   </button>

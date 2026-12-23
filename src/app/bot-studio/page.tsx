@@ -91,7 +91,7 @@ export default function AutomationLabPage() {
   };
 
   return (
-    <div className="bg-[#FFFDF8] text-[#0D0F14]">
+    <div className="bg-[#FFFFFF] text-[#0A1633]">
       <PageHeader
         title="Bot Studio"
         description="Turn your discretionary trading rules into a disciplined, automated MT4/MT5 Expert Advisor or custom indicator."
@@ -101,31 +101,31 @@ export default function AutomationLabPage() {
       <Section>
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
               Submit custom bot specification
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#525763]">
+            <p className="mt-3 text-sm leading-relaxed text-[#475569]">
               Share your strategy parameters and track engineering progress in
               your{" "}
               <Link
                 href="/member-area"
-                className="font-semibold text-[#9A6F09] underline underline-offset-4 hover:text-[#0D0F14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+                className="font-semibold text-[#1644C4] underline underline-offset-4 hover:text-[#0A1633] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
               >
                 Member Area
               </Link>
               .
             </p>
 
-            <ol className="mt-8 space-y-5 border-l-2 border-[#C59B27] pl-5">
+            <ol className="mt-8 space-y-5 border-l-2 border-[#1F5BFF] pl-5">
               {WORKFLOW_STEPS.map((w) => (
                 <li key={w.step}>
-                  <p className="font-mono text-xs font-semibold text-[#9A6F09]">
+                  <p className="font-mono text-xs font-semibold text-[#1644C4]">
                     Step {w.step}
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#0D0F14]">
+                  <p className="mt-0.5 text-sm font-semibold text-[#0A1633]">
                     {w.title}
                   </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#525763]">
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#475569]">
                     {w.desc}
                   </p>
                 </li>
@@ -158,8 +158,8 @@ export default function AutomationLabPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-8">
                 {/* Group 1: Project & Platform */}
-                <fieldset className="space-y-4 border-t border-[#E6E0D3] pt-6">
-                  <legend className="text-base font-bold text-[#0D0F14]">
+                <fieldset className="space-y-4 border-t border-[#DCE3F0] pt-6">
+                  <legend className="text-base font-bold text-[#0A1633]">
                     Project &amp; platform
                   </legend>
                   <FormField label="Project title" htmlFor="bot-title">
@@ -207,8 +207,8 @@ export default function AutomationLabPage() {
                 </fieldset>
 
                 {/* Group 2: Market & Rules */}
-                <fieldset className="space-y-4 border-t border-[#E6E0D3] pt-6">
-                  <legend className="text-base font-bold text-[#0D0F14]">
+                <fieldset className="space-y-4 border-t border-[#DCE3F0] pt-6">
+                  <legend className="text-base font-bold text-[#0A1633]">
                     Market &amp; rules
                   </legend>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -255,7 +255,7 @@ export default function AutomationLabPage() {
                   </FormField>
                 </fieldset>
 
-                <div className="border-t border-[#E6E0D3] pt-6">
+                <div className="border-t border-[#DCE3F0] pt-6">
                   <Button type="submit" variant="gold" disabled={submitting}>
                     {submitting
                       ? "Submitting..."
@@ -270,25 +270,25 @@ export default function AutomationLabPage() {
 
       {/* Engineering Tiers Table */}
       <Section bordered={false}>
-        <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+        <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
           Engineering tiers
         </h2>
-        <div className="mt-6 divide-y divide-[#E6E0D3] border-y border-[#E6E0D3] md:hidden">
+        <div className="mt-6 divide-y divide-[#DCE3F0] border-y border-[#DCE3F0] md:hidden">
           {AUTOMATION_TIERS.map((t) => (
             <div key={t.level} className="py-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-[#9A6F09]">
+                <span className="font-mono text-xs font-semibold text-[#1644C4]">
                   {t.level}
                 </span>
-                <span className="font-mono text-sm font-bold text-[#0D0F14]">
+                <span className="font-mono text-sm font-bold text-[#0A1633]">
                   {t.price}
                 </span>
               </div>
-              <p className="mt-1 text-base font-bold text-[#0D0F14]">{t.name}</p>
-              <p className="mt-1 text-xs text-[#525763]">
+              <p className="mt-1 text-base font-bold text-[#0A1633]">{t.name}</p>
+              <p className="mt-1 text-xs text-[#475569]">
                 Turnaround: {t.turnaround}
               </p>
-              <ul className="mt-3 space-y-1.5 text-sm text-[#525763]">
+              <ul className="mt-3 space-y-1.5 text-sm text-[#475569]">
                 {t.features.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
@@ -300,31 +300,31 @@ export default function AutomationLabPage() {
         <div className="mt-6 hidden md:block">
           <DataTable minWidth="640px">
             <thead>
-              <tr className="border-b-2 border-[#0D0F14]">
-                <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Tier</th>
-                <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Scope</th>
-                <th className="py-4 pr-6 font-semibold text-[#0D0F14]">
+              <tr className="border-b-2 border-[#0A1633]">
+                <th className="py-4 pr-6 font-semibold text-[#0A1633]">Tier</th>
+                <th className="py-4 pr-6 font-semibold text-[#0A1633]">Scope</th>
+                <th className="py-4 pr-6 font-semibold text-[#0A1633]">
                   Turnaround
                 </th>
-                <th className="py-4 pr-6 font-semibold text-[#0D0F14]">Price</th>
-                <th className="py-4 font-semibold text-[#0D0F14]">Included</th>
+                <th className="py-4 pr-6 font-semibold text-[#0A1633]">Price</th>
+                <th className="py-4 font-semibold text-[#0A1633]">Included</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6E0D3]">
+            <tbody className="divide-y divide-[#DCE3F0]">
               {AUTOMATION_TIERS.map((t) => (
                 <tr key={t.level} className="align-top">
-                  <td className="py-4 pr-6 font-mono text-xs font-semibold text-[#9A6F09]">
+                  <td className="py-4 pr-6 font-mono text-xs font-semibold text-[#1644C4]">
                     {t.level}
                   </td>
-                  <td className="py-4 pr-6 font-semibold text-[#0D0F14]">
+                  <td className="py-4 pr-6 font-semibold text-[#0A1633]">
                     {t.name}
                   </td>
-                  <td className="py-4 pr-6 text-[#525763]">{t.turnaround}</td>
-                  <td className="py-4 pr-6 font-mono font-bold text-[#0D0F14]">
+                  <td className="py-4 pr-6 text-[#475569]">{t.turnaround}</td>
+                  <td className="py-4 pr-6 font-mono font-bold text-[#0A1633]">
                     {t.price}
                   </td>
                   <td className="py-4">
-                    <ul className="space-y-1.5 text-sm text-[#525763]">
+                    <ul className="space-y-1.5 text-sm text-[#475569]">
                       {t.features.map((f) => (
                         <li key={f}>{f}</li>
                       ))}

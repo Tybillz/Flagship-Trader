@@ -41,7 +41,7 @@ export default function RootLayout({
       lang="en"
       className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#FFFDF8] text-[#0D0F14]">
+      <body className="flex min-h-full flex-col bg-[#FFFFFF] text-[#0A1633]">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

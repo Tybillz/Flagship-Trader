@@ -19,18 +19,18 @@ export function FormField({
     <div className={className}>
       <label
         htmlFor={htmlFor}
-        className="block text-sm font-medium text-[#0D0F14]"
+        className="block text-sm font-medium text-navy"
       >
         {label}
       </label>
       <div className="mt-1.5">{children}</div>
-      {helper && <p className="mt-1.5 text-xs text-[#525763]">{helper}</p>}
+      {helper && <p className="mt-1.5 text-xs text-blue-muted-light">{helper}</p>}
     </div>
   );
 }
 
 const CONTROL_BASE =
-  "w-full rounded-md border border-[#C9C1B0] bg-[#FFFDF8] px-3.5 py-2.5 text-sm text-[#0D0F14] placeholder:text-[#787266] transition-colors focus-visible:border-[#9A6F09] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#C59B27]";
+  "w-full rounded-md border border-[#C6D1E6] bg-blue-white px-3.5 py-2.5 text-sm text-navy placeholder:text-[#64748B] transition-colors focus-visible:border-blue-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-accent";
 
 export function Input({
   className = "",

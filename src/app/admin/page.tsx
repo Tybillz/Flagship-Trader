@@ -234,7 +234,7 @@ export default function AdminDashboardPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
         <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 text-center">
-          <Shield className="mx-auto h-8 w-8 text-[#9A6F09]" />
+          <Shield className="mx-auto h-8 w-8 text-[#1644C4]" />
           <h1 className="mt-3 text-xl font-semibold text-slate-900">
             Admin Sign-In Required
           </h1>
@@ -243,7 +243,7 @@ export default function AdminDashboardPage() {
           </p>
           <Link
             href="/member-area"
-            className="mt-5 inline-block rounded-md bg-[#0D0F14] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#9A6F09]"
+            className="mt-5 inline-block rounded-md bg-[#0A1633] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#1644C4]"
           >
             Sign In at Member Area
           </Link>
@@ -272,7 +272,7 @@ export default function AdminDashboardPage() {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6F09]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#1644C4]">
             Operations Console
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
@@ -286,7 +286,7 @@ export default function AdminDashboardPage() {
         <button
           type="button"
           onClick={() => loadOverview()}
-          className="rounded-md border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:border-[#C59B27]/40 hover:text-[#9A6F09]"
+          className="rounded-md border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:border-[#1F5BFF]/40 hover:text-[#1644C4]"
         >
           Refresh Data
         </button>
@@ -301,7 +301,7 @@ export default function AdminDashboardPage() {
       {/* Custom Bot Requests */}
       <section className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6">
         <div className="flex items-center gap-2">
-          <Wrench className="h-5 w-5 text-[#9A6F09]" />
+          <Wrench className="h-5 w-5 text-[#1644C4]" />
           <h2 className="text-lg font-semibold text-slate-900">
             Custom Bot Requests ({botRequests.length})
           </h2>
@@ -433,7 +433,7 @@ export default function AdminDashboardPage() {
                   type="button"
                   disabled={savingId === req.id}
                   onClick={() => saveBotRequest(req)}
-                  className="rounded-md bg-[#0D0F14] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#9A6F09] disabled:opacity-50"
+                  className="rounded-md bg-[#0A1633] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#1644C4] disabled:opacity-50"
                 >
                   {savingId === req.id ? "Saving..." : "Save Request"}
                 </button>
@@ -447,7 +447,7 @@ export default function AdminDashboardPage() {
       <section className="mt-10 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-[#9A6F09]" />
+            <Activity className="h-5 w-5 text-[#1644C4]" />
             <h2 className="text-lg font-semibold text-slate-900">
               Copytrading Subscriptions ({copySubs.length})
             </h2>
@@ -467,8 +467,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setStatusFilter(st)}
                   className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition ${
                     active
-                      ? "bg-[#0D0F14] text-white"
-                      : "border border-[#E5E7EB] bg-white text-slate-600 hover:border-[#C59B27]/40 hover:text-[#9A6F09]"
+                      ? "bg-[#0A1633] text-white"
+                      : "border border-[#E5E7EB] bg-white text-slate-600 hover:border-[#1F5BFF]/40 hover:text-[#1644C4]"
                   }`}
                 >
                   {st} ({count})
@@ -713,7 +713,7 @@ export default function AdminDashboardPage() {
                         type="button"
                         disabled={savingId === sub.id}
                         onClick={() => saveCopySub(sub)}
-                        className="w-full rounded-md bg-[#0D0F14] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#9A6F09] disabled:opacity-50"
+                        className="w-full rounded-md bg-[#0A1633] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#1644C4] disabled:opacity-50"
                       >
                         {savingId === sub.id ? "Saving..." : "Save Changes"}
                       </button>
@@ -776,11 +776,11 @@ export default function AdminDashboardPage() {
                 return (
                   <div
                     key={p.reference}
-                    className="border border-[#E6E0D3] bg-[#FFFDF8] flex flex-wrap items-center justify-between gap-4 rounded-xl p-4"
+                    className="border border-[#DCE3F0] bg-[#FFFFFF] flex flex-wrap items-center justify-between gap-4 rounded-xl p-4"
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#9A6F09]">
+                        <span className="font-mono text-xs font-semibold text-[#1644C4]">
                           {p.reference}
                         </span>
                         <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800 ring-1 ring-amber-200">

@@ -57,13 +57,13 @@ export default function StrategyDetailClient({
   };
 
   return (
-    <div className="bg-[#FFFDF8] pb-24 text-[#0D0F14]">
+    <div className="bg-[#FFFFFF] pb-24 text-[#0A1633]">
       <PageHeader
         meta={
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#A3A9B8]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#B6C3E0]">
             <Link
               href="/systems"
-              className="inline-flex items-center gap-1.5 font-medium text-[#C59B27] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
+              className="inline-flex items-center gap-1.5 font-medium text-[#1F5BFF] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               All systems
@@ -71,7 +71,7 @@ export default function StrategyDetailClient({
             <span>/</span>
             <span>{strategy.market}</span>
             <span>/</span>
-            <span className="text-[#FFFDF8]">{strategy.riskProfile}</span>
+            <span className="text-[#FFFFFF]">{strategy.riskProfile}</span>
           </div>
         }
         title={strategy.name}
@@ -107,66 +107,66 @@ export default function StrategyDetailClient({
       <Section>
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
               Key facts &amp; risk parameters
             </h2>
-            <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-[#E6E0D3] py-6 sm:grid-cols-3">
+            <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-[#DCE3F0] py-6 sm:grid-cols-3">
               <div>
-                <dt className="text-xs text-[#525763]">Risk profile</dt>
-                <dd className="mt-1 text-base font-semibold text-[#9A6F09]">
+                <dt className="text-xs text-[#475569]">Risk profile</dt>
+                <dd className="mt-1 text-base font-semibold text-[#1644C4]">
                   {strategy.riskProfile}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#525763]">Historical Max DD</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                <dt className="text-xs text-[#475569]">Historical Max DD</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
                   {strategy.maxDD}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#525763]">Min deposit</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                <dt className="text-xs text-[#475569]">Min deposit</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
                   {strategy.minDeposit}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#525763]">Master balance</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                <dt className="text-xs text-[#475569]">Master balance</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
                   {strategy.masterBalance ?? "$10,000"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#525763]">30-Day gain (listed)</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                <dt className="text-xs text-[#475569]">30-Day gain (listed)</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
                   {strategy.gain30d}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#525763]">Win rate (listed)</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                <dt className="text-xs text-[#475569]">Win rate (listed)</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
                   {strategy.winRate}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#525763]">Profit factor</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0D0F14]">
+                <dt className="text-xs text-[#475569]">Profit factor</dt>
+                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
                   {strategy.profitFactor ?? "1.85"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#525763]">Performance fee</dt>
-                <dd className="mt-1 font-mono text-sm font-bold text-[#0D0F14]">
+                <dt className="text-xs text-[#475569]">Performance fee</dt>
+                <dd className="mt-1 font-mono text-sm font-bold text-[#0A1633]">
                   30% HWM only
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="border-t border-[#E6E0D3] pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+          <div className="border-t border-[#DCE3F0] pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
               Risk disclosure
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#525763]">
+            <p className="mt-3 text-sm leading-relaxed text-[#475569]">
               Trading XAUUSD and Forex pairs on margin carries a high level of
               risk and may not be suitable for all investors. Execution results
               can be affected by broker spreads, slippage, and network latency.
@@ -190,10 +190,10 @@ export default function StrategyDetailClient({
       <Section>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
               Equity growth &amp; HWM peak
             </h2>
-            <p className="mt-1 text-xs text-[#525763]">
+            <p className="mt-1 text-xs text-[#475569]">
               Illustrative curve data (sample growth trajectory, not actual results)
             </p>
           </div>
@@ -203,10 +203,10 @@ export default function StrategyDetailClient({
                 key={tf}
                 type="button"
                 onClick={() => setTimeframe(tf)}
-                className={`rounded px-2.5 py-1 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27] ${
+                className={`rounded px-2.5 py-1 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF] ${
                   timeframe === tf
-                    ? "bg-[#0D0F14] text-[#FFFDF8]"
-                    : "border border-[#C9C1B0] bg-[#FFFDF8] text-[#525763] hover:border-[#0D0F14] hover:text-[#0D0F14]"
+                    ? "bg-[#0A1633] text-[#FFFFFF]"
+                    : "border border-[#C6D1E6] bg-[#FFFFFF] text-[#475569] hover:border-[#0A1633] hover:text-[#0A1633]"
                 }`}
               >
                 {tf}
@@ -215,7 +215,7 @@ export default function StrategyDetailClient({
           </div>
         </div>
 
-        <div className="mt-6 rounded-lg border border-[#E6E0D3] bg-[#0D0F14] p-4 sm:p-6">
+        <div className="mt-6 rounded-lg border border-[#DCE3F0] bg-[#0A1633] p-4 sm:p-6">
           <svg
             viewBox="0 0 600 190"
             className="h-48 w-full"
@@ -228,20 +228,20 @@ export default function StrategyDetailClient({
               y1={peakY}
               x2="600"
               y2={peakY}
-              stroke="#C59B27"
+              stroke="#1F5BFF"
               strokeWidth="1.5"
               strokeDasharray="6 4"
             />
             <polyline
               fill="none"
-              stroke="#FFFDF8"
+              stroke="#FFFFFF"
               strokeWidth="2.5"
               points={points}
             />
           </svg>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A3A9B8]">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#B6C3E0]">
             <span>Timeframe: {timeframe}</span>
-            <span className="font-mono text-[#C59B27]">
+            <span className="font-mono text-[#1F5BFF]">
               --- High-Water Mark peak
             </span>
           </div>
@@ -252,54 +252,54 @@ export default function StrategyDetailClient({
       <Section bordered={false}>
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
               Instruments &amp; trade rules
             </h2>
             <div className="mt-4 flex flex-wrap gap-2">
               {(strategy.instruments ?? [strategy.market]).map((inst) => (
                 <span
                   key={inst}
-                  className="rounded border border-[#C9C1B0] px-3 py-1 font-mono text-xs font-semibold text-[#0D0F14]"
+                  className="rounded border border-[#C6D1E6] px-3 py-1 font-mono text-xs font-semibold text-[#0A1633]"
                 >
                   {inst}
                 </span>
               ))}
             </div>
-            <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-[#525763]">
+            <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-[#475569]">
               <li>
                 Fractional and proportional lot scaling supported across
                 standard and cent accounts.
               </li>
               <li>
                 Flexible lot modes:{" "}
-                <strong className="text-[#0D0F14]">Equity Ratio</strong> or{" "}
-                <strong className="text-[#0D0F14]">Same as Master</strong> via
+                <strong className="text-[#0A1633]">Equity Ratio</strong> or{" "}
+                <strong className="text-[#0A1633]">Same as Master</strong> via
                 your configured risk multiplier.
               </li>
             </ul>
           </div>
 
-          <div className="border-t border-[#E6E0D3] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <h2 className="text-2xl font-bold tracking-tight text-[#0D0F14]">
+          <div className="border-t border-[#DCE3F0] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
               Transparent fee structure
             </h2>
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#525763]">
+            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#475569]">
               <li>
-                <strong className="text-[#0D0F14]">
+                <strong className="text-[#0A1633]">
                   30% High-Water Mark Fee:
                 </strong>{" "}
                 Settled daily at end-of-day strictly on net realized profits
                 above your High-Water Mark ($0.00 during drawdown recovery).
               </li>
               <li>
-                <strong className="text-[#0D0F14]">
+                <strong className="text-[#0A1633]">
                   Monthly VPS Hosting ($8/month):
                 </strong>{" "}
                 Flat monthly fee per connected MT5 terminal with no separate
                 30-day platform access fee.
               </li>
               <li>
-                <strong className="text-[#0D0F14]">
+                <strong className="text-[#0A1633]">
                   $20 per $500 Credit Buffer &amp; Safe Pause:
                 </strong>{" "}
                 Minimum $20 prepaid buffer per $500 balance; reaching $0.00
@@ -307,7 +307,7 @@ export default function StrategyDetailClient({
                 once any currently open position sequence closes.
               </li>
               <li>
-                <strong className="text-[#0D0F14]">
+                <strong className="text-[#0A1633]">
                   0% Management Fee &amp; 0% Volume Fee:
                 </strong>{" "}
                 100% client-retained broker capital custody.
@@ -318,13 +318,13 @@ export default function StrategyDetailClient({
       </Section>
 
       {/* Sticky Bottom Action Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#242833] bg-[#0D0F14] text-[#FFFDF8]">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1E2E54] bg-[#0A1633] text-[#FFFFFF]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
             <span className="font-semibold">
               {strategy.name} ({strategy.gain30d} / mo)
             </span>
-            <span className="font-mono text-[#A3A9B8]">
+            <span className="font-mono text-[#B6C3E0]">
               Min: {strategy.minDeposit}
             </span>
           </div>

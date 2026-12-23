@@ -56,24 +56,24 @@ export default function HighWaterMarkBreakdown() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold text-[#9A6F09]">
+          <p className="text-xs font-semibold text-[#1644C4]">
             High-Water Mark Accounting
           </p>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0D0F14] sm:text-3xl">
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0A1633] sm:text-3xl">
             End-of-Day 70/30 Settlement Ledger
           </h2>
         </div>
-        <span className="rounded border border-[#C9C1B0] px-3 py-1 text-xs font-medium text-[#525763]">
+        <span className="rounded border border-[#C6D1E6] px-3 py-1 text-xs font-medium text-[#475569]">
           Illustrative Daily Ledger (Sample Only)
         </span>
       </div>
 
       {/* Mobile stacked rows */}
-      <div className="mt-6 divide-y divide-[#E6E0D3] border-y border-[#E6E0D3] md:hidden">
+      <div className="mt-6 divide-y divide-[#DCE3F0] border-y border-[#DCE3F0] md:hidden">
         {LEDGER_ROWS.map((row) => (
           <div key={row.day} className="py-4 text-xs">
             <div className="flex items-center justify-between pb-2">
-              <span className="font-semibold text-[#0D0F14]">{row.day}</span>
+              <span className="font-semibold text-[#0A1633]">{row.day}</span>
               <span
                 className={`font-mono font-semibold ${
                   row.isLoss ? "text-red-700" : "text-emerald-800"
@@ -84,35 +84,35 @@ export default function HighWaterMarkBreakdown() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <p className="text-[#525763]">Net P&amp;L</p>
-                <p className="font-mono font-medium text-[#0D0F14]">
+                <p className="text-[#475569]">Net P&amp;L</p>
+                <p className="font-mono font-medium text-[#0A1633]">
                   {row.net}
                 </p>
               </div>
               <div>
-                <p className="text-[#525763]">30% EOD Deduction</p>
-                <p className="font-mono font-semibold text-[#9A6F09]">
+                <p className="text-[#475569]">30% EOD Deduction</p>
+                <p className="font-mono font-semibold text-[#1644C4]">
                   {row.deduction}
                 </p>
               </div>
               <div>
-                <p className="text-[#525763]">Prior → New HWM</p>
-                <p className="font-mono font-medium text-[#0D0F14]">
+                <p className="text-[#475569]">Prior → New HWM</p>
+                <p className="font-mono font-medium text-[#0A1633]">
                   {row.priorHwm} → {row.newHwm}
                 </p>
               </div>
             </div>
-            <p className="mt-2 text-xs text-[#525763]">{row.note}</p>
+            <p className="mt-2 text-xs text-[#475569]">{row.note}</p>
           </div>
         ))}
         <div className="py-4 text-xs">
-          <div className="flex items-center justify-between font-semibold text-[#0D0F14]">
+          <div className="flex items-center justify-between font-semibold text-[#0A1633]">
             <span>Net Realized: +$150.00</span>
-            <span className="font-mono text-[#9A6F09]">
+            <span className="font-mono text-[#1644C4]">
               Total Deductions: $45.00
             </span>
           </div>
-          <p className="mt-1 text-xs text-[#525763]">
+          <p className="mt-1 text-xs text-[#475569]">
             Client Keeps $105.00 (70%).
           </p>
         </div>
@@ -122,7 +122,7 @@ export default function HighWaterMarkBreakdown() {
       <div className="mt-6 hidden md:block">
         <DataTable minWidth="680px">
           <thead>
-            <tr className="border-b-2 border-[#0D0F14] text-xs font-semibold text-[#0D0F14]">
+            <tr className="border-b-2 border-[#0A1633] text-xs font-semibold text-[#0A1633]">
               <th className="py-3 pr-4">Day</th>
               <th className="py-3 pr-4">Realized</th>
               <th className="py-3 pr-4">Net P&amp;L</th>
@@ -132,10 +132,10 @@ export default function HighWaterMarkBreakdown() {
               <th className="py-3">Note</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E6E0D3] text-xs">
+          <tbody className="divide-y divide-[#DCE3F0] text-xs">
             {LEDGER_ROWS.map((row) => (
               <tr key={row.day}>
-                <td className="py-3.5 pr-4 font-semibold text-[#0D0F14]">
+                <td className="py-3.5 pr-4 font-semibold text-[#0A1633]">
                   {row.day}
                 </td>
                 <td
@@ -145,31 +145,31 @@ export default function HighWaterMarkBreakdown() {
                 >
                   {row.realized}
                 </td>
-                <td className="py-3.5 pr-4 font-mono text-[#0D0F14]">
+                <td className="py-3.5 pr-4 font-mono text-[#0A1633]">
                   {row.net}
                 </td>
-                <td className="py-3.5 pr-4 font-mono text-[#525763]">
+                <td className="py-3.5 pr-4 font-mono text-[#475569]">
                   {row.priorHwm}
                 </td>
-                <td className="py-3.5 pr-4 font-mono font-semibold text-[#9A6F09]">
+                <td className="py-3.5 pr-4 font-mono font-semibold text-[#1644C4]">
                   {row.deduction}
                 </td>
-                <td className="py-3.5 pr-4 font-mono text-[#0D0F14]">
+                <td className="py-3.5 pr-4 font-mono text-[#0A1633]">
                   {row.newHwm}
                 </td>
-                <td className="py-3.5 text-[#525763]">{row.note}</td>
+                <td className="py-3.5 text-[#475569]">{row.note}</td>
               </tr>
             ))}
-            <tr className="border-t-2 border-[#0D0F14] font-semibold">
-              <td className="py-3.5 pr-4 text-[#0D0F14]">Summary</td>
-              <td className="py-3.5 pr-4 font-mono text-[#525763]">—</td>
+            <tr className="border-t-2 border-[#0A1633] font-semibold">
+              <td className="py-3.5 pr-4 text-[#0A1633]">Summary</td>
+              <td className="py-3.5 pr-4 font-mono text-[#475569]">—</td>
               <td className="py-3.5 pr-4 font-mono text-emerald-800">
                 +$150.00
               </td>
-              <td className="py-3.5 pr-4 font-mono text-[#525763]">—</td>
-              <td className="py-3.5 pr-4 font-mono text-[#9A6F09]">$45.00</td>
-              <td className="py-3.5 pr-4 font-mono text-[#0D0F14]">$150.00</td>
-              <td className="py-3.5 text-[#0D0F14]">
+              <td className="py-3.5 pr-4 font-mono text-[#475569]">—</td>
+              <td className="py-3.5 pr-4 font-mono text-[#1644C4]">$45.00</td>
+              <td className="py-3.5 pr-4 font-mono text-[#0A1633]">$150.00</td>
+              <td className="py-3.5 text-[#0A1633]">
                 Client Keeps $105.00 (70%).
               </td>
             </tr>

@@ -16,8 +16,8 @@ export function Section({
   return (
     <section
       id={id}
-      className={`scroll-mt-24 bg-[#FFFDF8] py-12 lg:py-16 ${
-        bordered ? "border-b border-[#E6E0D3]" : ""
+      className={`scroll-mt-24 bg-blue-white py-12 lg:py-16 ${
+        bordered ? "border-b border-blue-border-light" : ""
       } ${className}`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</div>
