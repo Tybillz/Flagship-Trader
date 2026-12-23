@@ -32,6 +32,7 @@ export async function PATCH(
       updatePayload.paused_by = null;
       updatePayload.paused_at = null;
       updatePayload.pause_reason = "NONE";
+      updatePayload.grace_started_at = null;
     }
   }
 
@@ -63,6 +64,9 @@ export async function PATCH(
       );
     }
     updatePayload.credit_buffer_usd = Number(parsed.toFixed(2));
+    if (parsed > 0) {
+      updatePayload.grace_started_at = null;
+    }
   }
 
   if (body.credit_buffer_delta !== undefined) {
@@ -88,6 +92,9 @@ export async function PATCH(
 
     const base = Number(current.credit_buffer_usd ?? 0);
     updatePayload.credit_buffer_usd = Number(Math.max(0, base + delta).toFixed(2));
+    if (delta > 0) {
+      updatePayload.grace_started_at = null;
+    }
   }
 
   const { data, error } = await admin
