@@ -7,6 +7,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
 import { CopyButton } from "@/components/CopyButton";
 import { UpdateTradingPasswordCard } from "@/components/UpdateTradingPasswordCard";
+import { MemberWalletCard } from "@/components/MemberWalletCard";
 
 interface MemberOrderRow {
   reference: string;
@@ -906,6 +907,7 @@ export default function PortalPage() {
               {subActionError}
             </div>
           )}
+          <MemberWalletCard />
           <div className="mt-4 space-y-3">
             {copySubs.length === 0 ? (
               <p className="text-sm text-slate-500">

@@ -7,8 +7,71 @@ export interface ApplyBufferTopupResult {
   duplicate?: boolean;
   error?: string;
   subscription_id?: string;
+  wallet_balance_usd?: number;
   credit_buffer_usd?: number;
+  owed_fees_usd?: number;
+  paid_owed_usd?: number;
   hold_cleared?: boolean;
+}
+
+export async function clearBufferDepletedIfEligible(
+  supabaseAdmin: ReturnType<typeof getSupabaseAdmin>,
+  userId: string,
+  balanceAfter: number,
+  owedAfter: number
+): Promise<{ holdCleared: boolean; error?: string }> {
+  if (owedAfter > 0) {
+    return { holdCleared: false };
+  }
+
+  const { data: approvedSubs, error: queryError } = await supabaseAdmin
+    .from("copy_subscriptions")
+    .select("id, account_balance_usd")
+    .eq("user_id", userId)
+    .eq("verification_status", "APPROVED")
+    .in("status", ["ACTIVE", "PAUSED"]);
+
+  if (queryError) {
+    console.error("Failed to query approved subscriptions for unpause:", queryError);
+    return { holdCleared: false, error: "Failed to check unpause eligibility." };
+  }
+
+  const approvedList = approvedSubs ?? [];
+  const highestSingleMin = approvedList.reduce((maxMin, row) => {
+    const accountBalance = Number(row.account_balance_usd ?? 500);
+    const minReq = Math.max(
+      20,
+      Math.ceil(Math.max(500, accountBalance) / 500) * 20
+    );
+    return Math.max(maxMin, minReq);
+  }, 20);
+
+  if (balanceAfter < highestSingleMin) {
+    return { holdCleared: false };
+  }
+
+  // NEVER clear CLIENT_PAUSED, ADMIN_HOLD, or BILLING_HOLD.
+  const { data: clearedRows, error: clearError } = await supabaseAdmin
+    .from("copy_subscriptions")
+    .update({
+      status: "ACTIVE",
+      pause_reason: "NONE",
+      paused_by: null,
+      paused_at: null,
+      grace_started_at: null,
+    })
+    .eq("user_id", userId)
+    .eq("verification_status", "APPROVED")
+    .eq("status", "PAUSED")
+    .eq("pause_reason", "BUFFER_DEPLETED")
+    .select("id");
+
+  if (clearError) {
+    console.error("Failed to clear BUFFER_DEPLETED hold:", clearError);
+    return { holdCleared: false, error: "Failed to clear buffer hold." };
+  }
+
+  return { holdCleared: Boolean(clearedRows && clearedRows.length > 0) };
 }
 
 export async function applyBufferTopup(
@@ -36,11 +99,11 @@ export async function applyBufferTopup(
   const supabaseAdmin = getSupabaseAdmin();
   const { data: sub, error: fetchError } = await supabaseAdmin
     .from("copy_subscriptions")
-    .select("*")
+    .select("id, user_id")
     .eq("id", subscription_id)
     .single();
 
-  if (fetchError || !sub) {
+  if (fetchError || !sub || !sub.user_id) {
     console.error("Buffer top-up subscription not found:", fetchError);
     return {
       ok: false,
@@ -49,80 +112,50 @@ export async function applyBufferTopup(
     };
   }
 
-  // Strict idempotency guard: skip if this reference was already applied
-  const appliedRefs = Array.isArray(sub.applied_topup_refs)
-    ? (sub.applied_topup_refs as string[])
-    : [];
-  if (
-    sub.last_topup_reference === reference ||
-    appliedRefs.includes(reference)
-  ) {
-    return {
-      ok: true,
-      status: 200,
-      duplicate: true,
-      subscription_id,
-      credit_buffer_usd: Number(sub.credit_buffer_usd ?? 0),
-    };
-  }
-
-  const currentBuffer = Number(sub.credit_buffer_usd ?? 0);
-  const nextBuffer = Number((currentBuffer + creditedUsd).toFixed(2));
-  const accountBalance = Number(
-    sub.account_balance_usd ?? sub.starting_balance_usd ?? 500
-  );
-  const minRequiredBuffer = Math.max(
-    20,
-    Math.ceil(Math.max(500, accountBalance) / 500) * 20
+  // Atomic RPC: applies top-up to owed_fees_usd first, then credits balance_usd,
+  // and enforces idempotency on `reference`.
+  const { data: rpcResult, error: rpcError } = await supabaseAdmin.rpc(
+    "apply_wallet_topup",
+    {
+      p_user_id: sub.user_id,
+      p_amount: creditedUsd,
+      p_reference: `topup:${reference}`,
+      p_subscription_id: subscription_id,
+    }
   );
 
-  const updatePayload: Record<string, unknown> = {
-    credit_buffer_usd: nextBuffer,
-    last_topup_reference: reference,
-    applied_topup_refs: [...appliedRefs, reference],
-  };
-
-  // Clear BUFFER_DEPLETED only when tier minimum is met.
-  // NEVER clear CLIENT_PAUSED, ADMIN_HOLD, or BILLING_HOLD.
-  let holdCleared = false;
-  const pauseReason = String(sub.pause_reason ?? "").toUpperCase();
-  const isApproved =
-    String(sub.verification_status ?? "PENDING_VERIFICATION").toUpperCase() ===
-    "APPROVED";
-  if (
-    isApproved &&
-    sub.status === "PAUSED" &&
-    pauseReason === "BUFFER_DEPLETED" &&
-    nextBuffer >= minRequiredBuffer
-  ) {
-    updatePayload.status = "ACTIVE";
-    updatePayload.pause_reason = "NONE";
-    updatePayload.paused_by = null;
-    updatePayload.paused_at = null;
-    updatePayload.grace_started_at = null;
-    holdCleared = true;
-  }
-
-  const { error: updateError } = await supabaseAdmin
-    .from("copy_subscriptions")
-    .update(updatePayload)
-    .eq("id", subscription_id);
-
-  if (updateError) {
-    console.error("Buffer top-up update error:", updateError);
+  if (rpcError || !rpcResult) {
+    console.error("Wallet top-up RPC error:", rpcError);
     return {
       ok: false,
       status: 500,
-      error: "Failed to credit buffer.",
+      error: "Failed to credit shared client wallet.",
     };
   }
+
+  const duplicate = Boolean(rpcResult.duplicate);
+  const balanceAfter = Number(rpcResult.balance_after ?? 0);
+  const owedAfter = Number(rpcResult.owed_after ?? 0);
+  const paidOwed = duplicate ? 0 : Number(rpcResult.paid_owed ?? 0);
+
+  // Run the unpause check on BOTH new and duplicate top-ups so a retry
+  // after a transient unpause failure still clears BUFFER_DEPLETED.
+  const { holdCleared } = await clearBufferDepletedIfEligible(
+    supabaseAdmin,
+    sub.user_id,
+    balanceAfter,
+    owedAfter
+  );
 
   return {
     ok: true,
     status: 200,
-    duplicate: false,
+    duplicate,
     subscription_id,
-    credit_buffer_usd: nextBuffer,
+    wallet_balance_usd: balanceAfter,
+    credit_buffer_usd: balanceAfter,
+    owed_fees_usd: owedAfter,
+    paid_owed_usd: paidOwed,
     hold_cleared: holdCleared,
   };
 }

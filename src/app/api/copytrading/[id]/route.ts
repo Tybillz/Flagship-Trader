@@ -56,7 +56,6 @@ export async function PATCH(
       20,
       Math.ceil(Number(existing.account_balance_usd ?? 500) / 500) * 20
     );
-    const currentBuffer = Number(existing.credit_buffer_usd ?? 0);
 
     if (nextStatus === "ACTIVE") {
       if (
@@ -85,11 +84,18 @@ export async function PATCH(
         );
       }
 
-      if (currentBuffer <= 0) {
+      const { data: wallet } = await admin
+        .from("client_wallets")
+        .select("balance_usd")
+        .eq("user_id", userData.user.id)
+        .maybeSingle();
+      const walletBalance = Number(wallet?.balance_usd ?? 0);
+
+      if (walletBalance <= 0) {
         return NextResponse.json(
           {
             error:
-              "Credit buffer must be above $0.00 to resume your subscription.",
+              "Your shared credit wallet must be above $0.00 to resume your subscription.",
           },
           { status: 403 }
         );

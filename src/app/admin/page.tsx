@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { RevealCredentialButton } from "@/components/RevealCredentialModal";
 import { AdminVerificationControls } from "@/components/AdminVerificationControls";
+import { AdminWalletPanel } from "@/components/AdminWalletPanel";
 import Link from "next/link";
 import { Shield, Wrench, Activity, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
@@ -180,14 +181,6 @@ export default function AdminDashboardPage() {
 
     if (override?.pause_reason !== undefined) {
       payload.pause_reason = override.pause_reason;
-    }
-
-    const bufferVal =
-      override?.credit_buffer_usd !== undefined
-        ? override.credit_buffer_usd
-        : sub.credit_buffer_usd;
-    if (bufferVal !== undefined && bufferVal !== null) {
-      payload.credit_buffer_usd = Number(bufferVal);
     }
 
     const res = await fetch(`/api/admin/copy-subscriptions/${sub.id}`, {
@@ -675,33 +668,6 @@ export default function AdminDashboardPage() {
                           )
                         }
                         placeholder="VPS Terminal ID"
-                        className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-medium text-slate-600">
-                        Credit Buffer (USD)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        step={0.01}
-                        value={sub.credit_buffer_usd ?? 0}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          setCopySubs((prev) =>
-                            prev.map((s) =>
-                              s.id === sub.id
-                                ? {
-                                    ...s,
-                                    credit_buffer_usd: Number.isFinite(val)
-                                      ? Math.max(0, val)
-                                      : 0,
-                                  }
-                                : s
-                            )
-                          );
-                        }}
                         className="mt-1 w-full rounded-md border border-[#E5E7EB] px-2.5 py-1.5 font-mono text-xs"
                       />
                     </div>

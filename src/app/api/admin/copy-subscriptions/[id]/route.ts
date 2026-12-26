@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { clearBufferDepletedIfEligible } from "@/lib/payments/applyBufferTopup";
 
 export async function PATCH(
   request: Request,
@@ -98,46 +99,93 @@ export async function PATCH(
     updatePayload.risk_multiplier = Math.min(5.0, Math.max(0.1, parsed));
   }
 
-  if (body.credit_buffer_usd !== undefined) {
-    const parsed = Number(body.credit_buffer_usd);
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      return NextResponse.json(
-        { error: "Invalid credit_buffer_usd value." },
-        { status: 400 }
-      );
-    }
-    updatePayload.credit_buffer_usd = Number(parsed.toFixed(2));
-    if (parsed > 0) {
-      updatePayload.grace_started_at = null;
-    }
+  let walletDelta: number | null = null;
+  if (body.credit_buffer_usd !== undefined || body.credit_buffer_delta !== undefined) {
+    return NextResponse.json(
+      {
+        error:
+          "Per-strategy credit_buffer_usd and credit_buffer_delta are no longer supported. Use wallet_delta with a reference.",
+      },
+      { status: 400 }
+    );
   }
 
-  if (body.credit_buffer_delta !== undefined) {
-    const delta = Number(body.credit_buffer_delta);
-    if (!Number.isFinite(delta)) {
+  if (body.wallet_delta !== undefined) {
+    const parsed = Number(body.wallet_delta);
+    if (!Number.isFinite(parsed) || parsed === 0) {
       return NextResponse.json(
-        { error: "Invalid credit_buffer_delta value." },
+        { error: "Invalid wallet_delta value." },
         { status: 400 }
       );
     }
-    const { data: current, error: fetchError } = await admin
+    if (typeof body.reference !== "string" || !body.reference.trim()) {
+      return NextResponse.json(
+        { error: "A unique reference is required for wallet adjustments." },
+        { status: 400 }
+      );
+    }
+    walletDelta = parsed;
+  }
+
+  let walletResult: Record<string, unknown> | null = null;
+  if (walletDelta !== null) {
+    const { data: subRow, error: subErr } = await admin
       .from("copy_subscriptions")
-      .select("credit_buffer_usd")
+      .select("user_id")
       .eq("id", id)
       .single();
 
-    if (fetchError || !current) {
+    if (subErr || !subRow?.user_id) {
       return NextResponse.json(
         { error: "Subscription not found." },
         { status: 404 }
       );
     }
 
-    const base = Number(current.credit_buffer_usd ?? 0);
-    updatePayload.credit_buffer_usd = Number(Math.max(0, base + delta).toFixed(2));
-    if (delta > 0) {
-      updatePayload.grace_started_at = null;
+    const ref = `admin:${String(body.reference).trim()}`;
+
+    const { data: rpcData, error: rpcErr } = await admin.rpc(
+      "apply_wallet_admin_adjust",
+      {
+        p_user_id: subRow.user_id,
+        p_delta: walletDelta,
+        p_reference: ref,
+        p_subscription_id: id,
+      }
+    );
+
+    if (rpcErr || !rpcData) {
+      return NextResponse.json(
+        { error: "Failed to adjust shared client wallet." },
+        { status: 500 }
+      );
     }
+
+    walletResult = rpcData as Record<string, unknown>;
+
+    if (walletDelta > 0) {
+      await clearBufferDepletedIfEligible(
+        admin,
+        subRow.user_id,
+        Number(rpcData.balance_after ?? 0),
+        Number(rpcData.owed_after ?? 0)
+      );
+    }
+  }
+
+  if (Object.keys(updatePayload).length === 0) {
+    const { data: existing, error: existingErr } = await admin
+      .from("copy_subscriptions")
+      .select("*")
+      .eq("id", id)
+      .single();
+    if (existingErr || !existing) {
+      return NextResponse.json(
+        { error: "Subscription not found." },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({ subscription: existing, wallet: walletResult });
   }
 
   const { data, error } = await admin
@@ -159,5 +207,5 @@ export async function PATCH(
     );
   }
 
-  return NextResponse.json({ subscription: data });
+  return NextResponse.json({ subscription: data, wallet: walletResult });
 }

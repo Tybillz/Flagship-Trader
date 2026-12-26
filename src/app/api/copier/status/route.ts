@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   const { data: rows, error } = await admin
     .from("copy_subscriptions")
     .select(
-      "id, account_number, status, verification_status, strategy_name, risk_multiplier, pause_reason, paused_by, grace_started_at, updated_at"
+      "id, user_id, account_number, status, verification_status, strategy_name, risk_multiplier, pause_reason, paused_by, grace_started_at, updated_at"
     )
     .eq("account_number", account)
     .order("updated_at", { ascending: false });
@@ -109,9 +109,25 @@ export async function GET(request: Request) {
   ).toUpperCase();
   const isApproved = verificationStatus === "APPROVED";
 
+  // Check shared client wallet balance; block new trades when wallet is $0
+  // except during the 1-hour BUFFER_DEPLETED grace window.
+  let walletBalanceUsd = 0;
+  if (data.user_id) {
+    const { data: wallet } = await admin
+      .from("client_wallets")
+      .select("balance_usd")
+      .eq("user_id", data.user_id)
+      .maybeSingle();
+    walletBalanceUsd = Number(wallet?.balance_usd ?? 0);
+  }
+  const hasWalletFunds = walletBalanceUsd > 0;
+
   const executionAllowed =
     isApproved &&
-    ((!isHardHeld && data.status === "ACTIVE" && !bufferDepletedRow) ||
+    ((!isHardHeld &&
+      data.status === "ACTIVE" &&
+      !bufferDepletedRow &&
+      hasWalletFunds) ||
       (!isHardHeld && inGrace));
 
   // During grace (only when approved), return status "ACTIVE" as well as
@@ -123,6 +139,7 @@ export async function GET(request: Request) {
     account: data.account_number,
     status: responseStatus,
     verification_status: verificationStatus,
+    wallet_balance_usd: walletBalanceUsd,
     execution_allowed: executionAllowed,
     in_grace: inGrace,
     grace_started_at: graceStartedAt,

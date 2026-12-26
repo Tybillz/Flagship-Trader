@@ -31,9 +31,7 @@ async function handleSettlement(request: Request) {
 
   const { data: subs, error: fetchErr } = await admin
     .from("copy_subscriptions")
-    .select(
-      "id, status, hwm_usd, cumulative_net_pnl_usd, credit_buffer_usd, pause_reason"
-    )
+    .select("id")
     .in("status", ["ACTIVE", "PAUSED"]);
 
   if (fetchErr) {
@@ -43,93 +41,43 @@ async function handleSettlement(request: Request) {
     );
   }
 
-  const { data: existingLogs } = await admin
-    .from("hwm_settlement_logs")
-    .select("subscription_id")
-    .eq("settlement_date", settlementDate);
-
-  const settledSet = new Set(
-    (existingLogs ?? []).map((l) => l.subscription_id as string)
-  );
-
   let processed = 0;
   let skipped = 0;
   let pausedForBuffer = 0;
+  let failed = 0;
 
   for (const sub of subs ?? []) {
-    if (settledSet.has(sub.id)) {
+    // Single atomic DB transaction: idempotency check, fee deduction (or
+    // unpaid owed_fees_usd recording), ledger entry, HWM settlement log,
+    // HWM update, and shared 1-hour grace on wallet depletion.
+    const { data: result, error: rpcErr } = await admin.rpc(
+      "settle_subscription_hwm",
+      {
+        p_subscription_id: sub.id,
+        p_settlement_date: settlementDate,
+      }
+    );
+
+    if (rpcErr || !result) {
+      console.error("HWM settlement RPC error:", rpcErr);
+      failed++;
+      continue;
+    }
+
+    if (result.skipped) {
       skipped++;
       continue;
     }
 
-    const prevHwm = Number(sub.hwm_usd ?? 0);
-    const netRealizedPnl = Number(sub.cumulative_net_pnl_usd ?? 0);
-    const bufferBefore = Number(sub.credit_buffer_usd ?? 0);
-
-    const netNewGain = Math.max(0, netRealizedPnl - prevHwm);
-    const inDrawdownOrFlat = netNewGain <= 0;
-
-    // Never charge profit-share or deduct from credit buffer during drawdown or flat periods.
-    const fee = inDrawdownOrFlat ? 0 : Math.round(netNewGain * 0.3 * 100) / 100;
-    const newHwm = inDrawdownOrFlat ? prevHwm : netRealizedPnl;
-    const bufferAfter = inDrawdownOrFlat
-      ? bufferBefore
-      : Math.max(0, Math.round((bufferBefore - fee) * 100) / 100);
-
-    // Only transition to PAUSED for buffer depletion when an actual HWM fee was charged,
-    // and never overwrite CLIENT_PAUSED, ADMIN_HOLD, or BILLING_HOLD.
-    const existingReason = String(sub.pause_reason ?? "NONE").toUpperCase();
-    const isProtectedPauseReason =
-      existingReason === "CLIENT_PAUSED" ||
-      existingReason === "ADMIN_HOLD" ||
-      existingReason === "BILLING_HOLD";
-    const shouldPause =
-      !inDrawdownOrFlat && fee > 0 && bufferAfter <= 0 && !isProtectedPauseReason;
-    const statusAfter = shouldPause ? "PAUSED" : sub.status;
-    const pauseReason = shouldPause ? "BUFFER_DEPLETED" : sub.pause_reason;
-
-    const { error: logErr } = await admin.from("hwm_settlement_logs").insert({
-      subscription_id: sub.id,
-      settlement_date: settlementDate,
-      realized_pnl_delta: Math.round(netNewGain * 100) / 100,
-      prev_hwm: prevHwm,
-      new_hwm: newHwm,
-      deduction_usd: fee,
-      buffer_before: bufferBefore,
-      buffer_after: bufferAfter,
-      status_after: statusAfter,
-    });
-
-    if (logErr) {
-      continue;
-    }
-
-    const subUpdate: Record<string, unknown> = {
-      hwm_usd: newHwm,
-      credit_buffer_usd: bufferAfter,
-      status: statusAfter,
-      pause_reason: pauseReason,
-    };
-    if (shouldPause) {
-      const nowIso = new Date().toISOString();
-      subUpdate.paused_by = "SYSTEM";
-      subUpdate.paused_at = nowIso;
-      subUpdate.grace_started_at = nowIso;
-    }
-
-    await admin
-      .from("copy_subscriptions")
-      .update(subUpdate)
-      .eq("id", sub.id);
-
     processed++;
-    if (shouldPause) pausedForBuffer++;
+    pausedForBuffer += Number(result.paused_for_buffer ?? 0);
   }
 
   return NextResponse.json({
     settlement_date: settlementDate,
     processed,
     skipped,
+    failed,
     paused_for_buffer: pausedForBuffer,
   });
 }
