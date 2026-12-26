@@ -157,6 +157,24 @@ export async function PATCH(
       );
     }
 
+    if (nextStatus === "DISCONNECTED") {
+      const { error: credDeleteError } = await admin
+        .from("copy_subscription_credentials")
+        .delete()
+        .eq("subscription_id", id)
+        .eq("user_id", userData.user.id);
+
+      if (credDeleteError) {
+        return NextResponse.json(
+          {
+            error:
+              "Subscription disconnected, but failed to delete stored trading credentials.",
+          },
+          { status: 500 }
+        );
+      }
+    }
+
     return NextResponse.json({ subscription: updated });
   } catch {
     return NextResponse.json(

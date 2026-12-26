@@ -6,6 +6,7 @@ import { KeyRound, Link2, Activity, Wrench, LogOut, Download } from "lucide-reac
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
 import { CopyButton } from "@/components/CopyButton";
+import { UpdateTradingPasswordCard } from "@/components/UpdateTradingPasswordCard";
 
 interface MemberOrderRow {
   reference: string;
@@ -1081,6 +1082,10 @@ export default function PortalPage() {
                         </div>
                       );
                     })()}
+
+                    {sub.status !== "DISCONNECTED" && (
+                      <UpdateTradingPasswordCard subscriptionId={sub.id} />
+                    )}
 
                     {/* Lock Banner & Top-Up Action */}
                     {(isAdminOrBillingLocked || isBelowMinBuffer) && (

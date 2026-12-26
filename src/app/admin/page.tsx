@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { RevealCredentialButton } from "@/components/RevealCredentialModal";
 import Link from "next/link";
 import { Shield, Wrench, Activity, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
@@ -587,6 +588,12 @@ export default function AdminDashboardPage() {
                             Billing Hold
                           </button>
                         </>
+                      )}
+                      {sub.status !== "DISCONNECTED" && (
+                        <RevealCredentialButton
+                          subscriptionId={sub.id}
+                          accountNumber={sub.account_number}
+                        />
                       )}
                       {sub.status === "PAUSED" && (
                         <button

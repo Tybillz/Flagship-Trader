@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { encryptBrokerPassword } from "@/lib/credentials";
 
 export async function POST(req: Request) {
   try {
@@ -27,6 +28,8 @@ export async function POST(req: Request) {
       broker_server,
       account_number,
       risk_multiplier,
+      trading_password,
+      password_consent,
     } = body as {
       strategy_id?: string;
       strategy_name?: string;
@@ -34,6 +37,8 @@ export async function POST(req: Request) {
       broker_server?: string;
       account_number?: string;
       risk_multiplier?: number | string;
+      trading_password?: string;
+      password_consent?: boolean;
     };
 
     if (
@@ -45,6 +50,23 @@ export async function POST(req: Request) {
     ) {
       return NextResponse.json(
         { error: "All copytrading connection fields are required." },
+        { status: 400 }
+      );
+    }
+
+    if (typeof trading_password !== "string" || !trading_password.trim()) {
+      return NextResponse.json(
+        { error: "MT5 master (trading) password is required." },
+        { status: 400 }
+      );
+    }
+
+    if (password_consent !== true) {
+      return NextResponse.json(
+        {
+          error:
+            "You must confirm consent for sharing your MT5 trading password.",
+        },
         { status: 400 }
       );
     }
@@ -88,6 +110,16 @@ export async function POST(req: Request) {
       );
     }
 
+    let encryptedPassword: string;
+    try {
+      encryptedPassword = encryptBrokerPassword(trading_password);
+    } catch {
+      return NextResponse.json(
+        { error: "Server credential encryption is unavailable." },
+        { status: 500 }
+      );
+    }
+
     const { data, error } = await admin
       .from("copy_subscriptions")
       .insert({
@@ -113,6 +145,24 @@ export async function POST(req: Request) {
       }
       return NextResponse.json(
         { error: "Failed to create copytrading subscription." },
+        { status: 500 }
+      );
+    }
+
+    const { error: credError } = await admin
+      .from("copy_subscription_credentials")
+      .insert({
+        subscription_id: data.id,
+        user_id: userData.user.id,
+        encrypted_password: encryptedPassword,
+        key_version: "v1",
+        consent_accepted_at: new Date().toISOString(),
+      });
+
+    if (credError) {
+      await admin.from("copy_subscriptions").delete().eq("id", data.id);
+      return NextResponse.json(
+        { error: "Failed to store encrypted trading credentials." },
         { status: 500 }
       );
     }

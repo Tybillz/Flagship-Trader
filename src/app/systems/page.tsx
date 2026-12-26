@@ -28,6 +28,8 @@ export default function StrategiesPage() {
   const [platform, setPlatform] = useState<"MT5">("MT5");
   const [broker, setBroker] = useState("");
   const [accountId, setAccountId] = useState("");
+  const [tradingPassword, setTradingPassword] = useState("");
+  const [passwordConsent, setPasswordConsent] = useState(false);
   const [riskMultiplier, setRiskMultiplier] = useState("1.0");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -63,6 +65,8 @@ export default function StrategiesPage() {
           broker_server: broker.trim(),
           account_number: accountId,
           risk_multiplier: Number(riskMultiplier),
+          trading_password: tradingPassword,
+          password_consent: passwordConsent,
         }),
       });
       const data = await res.json();
@@ -70,6 +74,8 @@ export default function StrategiesPage() {
         setErrorMsg(data.error || "Unable to create subscription.");
         return;
       }
+      setTradingPassword("");
+      setPasswordConsent(false);
       setSubmitted(true);
     } catch {
       setErrorMsg("Network error while connecting account.");
@@ -83,6 +89,8 @@ export default function StrategiesPage() {
     setSubmitted(false);
     setErrorMsg(null);
     setAccountId("");
+    setTradingPassword("");
+    setPasswordConsent(false);
   };
 
   return (
@@ -371,6 +379,37 @@ export default function StrategiesPage() {
                     className="font-mono"
                   />
                 </FormField>
+
+                <FormField
+                  label="MT5 master (trading) password"
+                  htmlFor="copy-trading-password"
+                  helper="Encrypted on our server with AES-256-GCM. Never share your broker portal password."
+                >
+                  <Input
+                    id="copy-trading-password"
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    placeholder="Enter MT5 trading password"
+                    value={tradingPassword}
+                    onChange={(e) => setTradingPassword(e.target.value)}
+                  />
+                </FormField>
+
+                <label className="flex items-start gap-2.5 rounded-md border border-[#DCE3F0] bg-[#F5F7FB] p-3 text-xs leading-relaxed text-[#334155]">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={passwordConsent}
+                    onChange={(e) => setPasswordConsent(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CBD5E1]"
+                  />
+                  <span>
+                    I understand this MT5 master (trading) password allows trade
+                    execution on my trading account. I confirm this is not my
+                    broker portal password (which must never be shared).
+                  </span>
+                </label>
 
                 <p className="text-xs text-[#475569]">
                   Minimum recommended equity:{" "}
