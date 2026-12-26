@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, Share2 } from "lucide-react";
 import { Strategy } from "@/lib/data";
@@ -8,43 +8,100 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button, ButtonLink } from "@/components/ui/Button";
 
-const TIMEFRAMES = ["7D", "1M", "3M", "6M", "1Y", "ALL"] as const;
-type Timeframe = (typeof TIMEFRAMES)[number];
+interface HistorySummary {
+  balance_usd: number | null;
+  equity_usd: number | null;
+  floating_pnl_usd: number;
+  lowest_equity_usd: number | null;
+  peak_equity_usd: number | null;
+  gain_pct: number;
+  max_drawdown_pct: number;
+  net_closed_pnl_usd: number;
+  total_deposits_usd: number;
+  total_withdrawals_usd: number;
+  closed_trades_count: number;
+  win_rate_pct: number | null;
+  profit_factor: number | null;
+}
 
-const ILLUSTRATIVE_CURVES: Record<Timeframe, number[]> = {
-  "7D": [100, 101.2, 100.8, 102.4, 103.1, 104.0, 104.8],
-  "1M": [100, 102.1, 101.4, 104.5, 106.2, 108.9, 111.4],
-  "3M": [100, 104.0, 108.5, 106.2, 113.8, 119.4, 126.0],
-  "6M": [100, 106.5, 112.0, 118.4, 115.9, 129.2, 138.5],
-  "1Y": [100, 110.2, 121.0, 118.5, 134.0, 148.6, 164.2],
-  ALL: [100, 114.0, 128.5, 124.0, 145.2, 168.0, 189.4],
-};
+interface CurvePoint {
+  date: string;
+  equity: number;
+  gain_pct: number;
+}
+
+interface ClosedDeal {
+  deal_ticket: number;
+  symbol: string | null;
+  deal_type: string;
+  volume: number;
+  open_time: string | null;
+  close_time: string;
+  open_price: number | null;
+  close_price: number | null;
+  profit_usd: number;
+  swap_usd: number;
+  commission_usd: number;
+  net_pnl_usd: number;
+}
+
+interface MasterHistoryResponse {
+  has_data: boolean;
+  account_mode?: "LIVE" | "DEMO";
+  last_updated: string | null;
+  summary: HistorySummary | null;
+  curve: CurvePoint[];
+  deals: ClosedDeal[];
+}
+
+function fmtUsd(val: number | null | undefined): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return "—";
+  return `${val < 0 ? "-" : ""}$${Math.abs(val).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function fmtDateTime(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 export default function StrategyDetailClient({
   strategy,
 }: {
   strategy: Strategy;
 }) {
-  const [timeframe, setTimeframe] = useState<Timeframe>("1M");
   const [copied, setCopied] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [history, setHistory] = useState<MasterHistoryResponse | null>(null);
 
-  const series = ILLUSTRATIVE_CURVES[timeframe];
-  const minVal = Math.min(...series) - 2;
-  const maxVal = Math.max(...series) + 2;
-  const peakVal = Math.max(...series);
-
-  const points = series
-    .map((val, idx) => {
-      const x = (idx / (series.length - 1)) * 600;
-      const y = 180 - ((val - minVal) / (maxVal - minVal)) * 150;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
-
-  const peakY = (
-    180 -
-    ((peakVal - minVal) / (maxVal - minVal)) * 150
-  ).toFixed(1);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    fetch(`/api/master-history?strategy_id=${encodeURIComponent(strategy.id)}`)
+      .then((res) => res.json())
+      .then((data: MasterHistoryResponse) => {
+        if (active) setHistory(data);
+      })
+      .catch(() => {
+        if (active) setHistory(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [strategy.id]);
 
   const handleShare = async () => {
     try {
@@ -55,6 +112,26 @@ export default function StrategyDetailClient({
       // Clipboard unavailable
     }
   };
+
+  const hasData = Boolean(history?.has_data && history.summary);
+  const summary = history?.summary ?? null;
+  const curve = history?.curve ?? [];
+  const deals = history?.deals ?? [];
+
+  const equitySeries = curve.map((c) => c.equity);
+  const minVal = equitySeries.length > 0 ? Math.min(...equitySeries) * 0.99 : 0;
+  const maxVal = equitySeries.length > 0 ? Math.max(...equitySeries) * 1.01 : 1;
+  const span = maxVal - minVal || 1;
+  const points =
+    curve.length > 1
+      ? curve
+          .map((pt, idx) => {
+            const x = (idx / (curve.length - 1)) * 600;
+            const y = 180 - ((pt.equity - minVal) / span) * 150;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(" ")
+      : "";
 
   return (
     <div className="bg-[#FFFFFF] pb-24 text-[#0A1633]">
@@ -72,6 +149,17 @@ export default function StrategyDetailClient({
             <span>{strategy.market}</span>
             <span>/</span>
             <span className="text-[#FFFFFF]">{strategy.riskProfile}</span>
+            {hasData && history?.account_mode && (
+              <span
+                className={`ml-2 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide ${
+                  history.account_mode === "LIVE"
+                    ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40"
+                    : "bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/40"
+                }`}
+              >
+                {history.account_mode}
+              </span>
+            )}
           </div>
         }
         title={strategy.name}
@@ -82,11 +170,7 @@ export default function StrategyDetailClient({
               Start Copying
               <ArrowUpRight className="h-4 w-4" />
             </ButtonLink>
-            <Button
-              type="button"
-              variant="outlineDark"
-              onClick={handleShare}
-            >
+            <Button type="button" variant="outlineDark" onClick={handleShare}>
               {copied ? (
                 <>
                   <Check className="h-4 w-4" />
@@ -103,63 +187,98 @@ export default function StrategyDetailClient({
         }
       />
 
-      {/* 1. Key Facts & Risk First */}
+      {/* 1. Verified Key Facts */}
       <Section>
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
-              Key facts &amp; risk parameters
-            </h2>
-            <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-[#DCE3F0] py-6 sm:grid-cols-3">
-              <div>
-                <dt className="text-xs text-[#475569]">Risk profile</dt>
-                <dd className="mt-1 text-base font-semibold text-[#1644C4]">
-                  {strategy.riskProfile}
-                </dd>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
+                Verified performance summary
+              </h2>
+              {hasData && history?.last_updated && (
+                <span className="font-mono text-xs text-[#475569]">
+                  Last updated: {fmtDateTime(history.last_updated)}
+                </span>
+              )}
+            </div>
+
+            {loading ? (
+              <p className="mt-6 text-sm text-[#475569]">Loading verified data…</p>
+            ) : !hasData || !summary ? (
+              <div className="mt-6 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
+                No verified data yet.
               </div>
-              <div>
-                <dt className="text-xs text-[#475569]">Historical Max DD</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                  {strategy.maxDD}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[#475569]">Min deposit</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                  {strategy.minDeposit}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[#475569]">Master balance</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                  {strategy.masterBalance ?? "$10,000"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[#475569]">30-Day gain (listed)</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                  {strategy.gain30d}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[#475569]">Win rate (listed)</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                  {strategy.winRate}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[#475569]">Profit factor</dt>
-                <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                  {strategy.profitFactor ?? "1.85"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-[#475569]">Performance fee</dt>
-                <dd className="mt-1 font-mono text-sm font-bold text-[#0A1633]">
-                  30% HWM only
-                </dd>
-              </div>
-            </dl>
+            ) : (
+              <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-[#DCE3F0] py-6 sm:grid-cols-3">
+                <div>
+                  <dt className="text-xs text-[#475569]">Time-weighted gain</dt>
+                  <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
+                    {summary.gain_pct >= 0 ? "+" : ""}
+                    {summary.gain_pct.toFixed(2)}%
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#475569]">Max drawdown</dt>
+                  <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
+                    {summary.max_drawdown_pct.toFixed(2)}%
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#475569]">Lowest equity</dt>
+                  <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
+                    {fmtUsd(summary.lowest_equity_usd)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#475569]">Balance</dt>
+                  <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
+                    {fmtUsd(summary.balance_usd)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#475569]">Equity</dt>
+                  <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
+                    {fmtUsd(summary.equity_usd)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#475569]">Open floating P&amp;L</dt>
+                  <dd
+                    className={`mt-1 font-mono text-base font-bold ${
+                      summary.floating_pnl_usd < 0
+                        ? "text-red-700"
+                        : "text-emerald-700"
+                    }`}
+                  >
+                    {fmtUsd(summary.floating_pnl_usd)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#475569]">Deposits</dt>
+                  <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
+                    {fmtUsd(summary.total_deposits_usd)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#475569]">Withdrawals</dt>
+                  <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
+                    {fmtUsd(summary.total_withdrawals_usd)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#475569]">Win rate / PF</dt>
+                  <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
+                    {summary.win_rate_pct !== null
+                      ? `${summary.win_rate_pct.toFixed(1)}%`
+                      : "—"}{" "}
+                    /{" "}
+                    {summary.profit_factor !== null
+                      ? summary.profit_factor.toFixed(2)
+                      : "—"}
+                  </dd>
+                </div>
+              </dl>
+            )}
           </div>
 
           <div className="border-t border-[#DCE3F0] pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
@@ -186,154 +305,101 @@ export default function StrategyDetailClient({
         </div>
       </Section>
 
-      {/* 2. Illustrative Curve */}
+      {/* 2. Verified Balance / Equity Growth */}
       <Section>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
-              Equity growth &amp; HWM peak
-            </h2>
-            <p className="mt-1 text-xs text-[#475569]">
-              Illustrative curve data (sample growth trajectory, not actual results)
-            </p>
+        <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
+          Equity growth curve
+        </h2>
+        {!hasData || curve.length < 2 ? (
+          <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
+            No verified data yet.
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {TIMEFRAMES.map((tf) => (
-              <button
-                key={tf}
-                type="button"
-                onClick={() => setTimeframe(tf)}
-                className={`rounded px-2.5 py-1 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF] ${
-                  timeframe === tf
-                    ? "bg-[#0A1633] text-[#FFFFFF]"
-                    : "border border-[#C6D1E6] bg-[#FFFFFF] text-[#475569] hover:border-[#0A1633] hover:text-[#0A1633]"
-                }`}
-              >
-                {tf}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 rounded-lg border border-[#DCE3F0] bg-[#0A1633] p-4 sm:p-6">
-          <svg
-            viewBox="0 0 600 190"
-            className="h-48 w-full"
-            preserveAspectRatio="none"
-            role="img"
-            aria-label="Illustrative equity growth curve and high-water mark peak line"
-          >
-            <line
-              x1="0"
-              y1={peakY}
-              x2="600"
-              y2={peakY}
-              stroke="#1F5BFF"
-              strokeWidth="1.5"
-              strokeDasharray="6 4"
-            />
-            <polyline
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="2.5"
-              points={points}
-            />
-          </svg>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#B6C3E0]">
-            <span>Timeframe: {timeframe}</span>
-            <span className="font-mono text-[#1F5BFF]">
-              --- High-Water Mark peak
-            </span>
-          </div>
-        </div>
-      </Section>
-
-      {/* 3. Instruments, Rules & Fees */}
-      <Section bordered={false}>
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
-              Instruments &amp; trade rules
-            </h2>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {(strategy.instruments ?? [strategy.market]).map((inst) => (
-                <span
-                  key={inst}
-                  className="rounded border border-[#C6D1E6] px-3 py-1 font-mono text-xs font-semibold text-[#0A1633]"
-                >
-                  {inst}
-                </span>
-              ))}
+        ) : (
+          <div className="mt-4 rounded-xl border border-[#DCE3F0] bg-[#FFFFFF] p-6">
+            <svg viewBox="0 0 600 200" className="h-52 w-full">
+              <polyline
+                fill="none"
+                stroke="#1F5BFF"
+                strokeWidth="2.5"
+                points={points}
+              />
+            </svg>
+            <div className="mt-2 flex justify-between font-mono text-[11px] text-[#475569]">
+              <span>{curve[0].date}</span>
+              <span>{curve[curve.length - 1].date}</span>
             </div>
-            <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-[#475569]">
-              <li>
-                Fractional and proportional lot scaling supported across
-                standard and cent accounts.
-              </li>
-              <li>
-                Flexible lot modes:{" "}
-                <strong className="text-[#0A1633]">Equity Ratio</strong> or{" "}
-                <strong className="text-[#0A1633]">Same as Master</strong> via
-                your configured risk multiplier.
-              </li>
-            </ul>
           </div>
-
-          <div className="border-t border-[#DCE3F0] pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
-              Transparent fee structure
-            </h2>
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#475569]">
-              <li>
-                <strong className="text-[#0A1633]">
-                  30% High-Water Mark Fee:
-                </strong>{" "}
-                Settled daily at end-of-day strictly on net realized profits
-                above your High-Water Mark ($0.00 during drawdown recovery).
-              </li>
-              <li>
-                <strong className="text-[#0A1633]">
-                  Monthly VPS Hosting ($8/month):
-                </strong>{" "}
-                Flat monthly fee per connected MT5 terminal with no separate
-                30-day platform access fee.
-              </li>
-              <li>
-                <strong className="text-[#0A1633]">
-                  $20 per $500 Credit Buffer &amp; Safe Pause:
-                </strong>{" "}
-                Minimum $20 prepaid buffer per $500 balance; reaching $0.00
-                transitions copying to PAUSED, stopping new trading cycles only
-                once any currently open position sequence closes.
-              </li>
-              <li>
-                <strong className="text-[#0A1633]">
-                  0% Management Fee &amp; 0% Volume Fee:
-                </strong>{" "}
-                100% client-retained broker capital custody.
-              </li>
-            </ul>
-          </div>
-        </div>
+        )}
       </Section>
 
-      {/* Sticky Bottom Action Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1E2E54] bg-[#0A1633] text-[#FFFFFF]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
-            <span className="font-semibold">
-              {strategy.name} ({strategy.gain30d} / mo)
-            </span>
-            <span className="font-mono text-[#B6C3E0]">
-              Min: {strategy.minDeposit}
-            </span>
+      {/* 3. Verified Closed Trades */}
+      <Section>
+        <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
+          Closed trade history
+        </h2>
+        {!hasData || deals.length === 0 ? (
+          <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
+            No verified data yet.
           </div>
-          <ButtonLink href="/systems" variant="gold" className="py-2 text-xs sm:text-sm">
-            Configure &amp; Start Copying
-            <ArrowUpRight className="h-4 w-4" />
-          </ButtonLink>
-        </div>
-      </div>
+        ) : (
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#DCE3F0] bg-[#FFFFFF]">
+            <table className="w-full min-w-[780px] text-left text-xs">
+              <thead className="border-b border-[#DCE3F0] bg-[#F5F7FB] font-mono text-[11px] uppercase text-[#475569]">
+                <tr>
+                  <th className="px-3 py-2.5">Symbol</th>
+                  <th className="px-3 py-2.5">Type</th>
+                  <th className="px-3 py-2.5">Lots</th>
+                  <th className="px-3 py-2.5">Open Time</th>
+                  <th className="px-3 py-2.5">Open Price</th>
+                  <th className="px-3 py-2.5">Close Time</th>
+                  <th className="px-3 py-2.5">Close Price</th>
+                  <th className="px-3 py-2.5 text-right">Comm.</th>
+                  <th className="px-3 py-2.5 text-right">Swap</th>
+                  <th className="px-3 py-2.5 text-right">Net P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#DCE3F0] font-mono">
+                {deals.map((d) => (
+                  <tr key={d.deal_ticket} className="hover:bg-[#F5F7FB]/60">
+                    <td className="px-3 py-2 font-semibold text-[#0A1633]">
+                      {d.symbol ?? "—"}
+                    </td>
+                    <td className="px-3 py-2">{d.deal_type}</td>
+                    <td className="px-3 py-2">{Number(d.volume).toFixed(2)}</td>
+                    <td className="px-3 py-2 text-[#475569]">
+                      {fmtDateTime(d.open_time)}
+                    </td>
+                    <td className="px-3 py-2">
+                      {d.open_price !== null ? d.open_price : "—"}
+                    </td>
+                    <td className="px-3 py-2 text-[#475569]">
+                      {fmtDateTime(d.close_time)}
+                    </td>
+                    <td className="px-3 py-2">
+                      {d.close_price !== null ? d.close_price : "—"}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      {fmtUsd(d.commission_usd)}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      {fmtUsd(d.swap_usd)}
+                    </td>
+                    <td
+                      className={`px-3 py-2 text-right font-semibold ${
+                        Number(d.net_pnl_usd) < 0
+                          ? "text-red-700"
+                          : "text-emerald-700"
+                      }`}
+                    >
+                      {fmtUsd(d.net_pnl_usd)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Section>
     </div>
   );
 }
