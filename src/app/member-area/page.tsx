@@ -1152,9 +1152,13 @@ export default function PortalPage() {
                       const hwm = Number(sub.hwm_usd ?? 0);
                       const netPnl = Number(sub.cumulative_net_pnl_usd ?? 0);
                       const inDrawdown = netPnl < hwm;
+                      const gainCents = Math.max(
+                        0,
+                        Math.round((netPnl - hwm) * 100)
+                      );
                       const accruedFee = inDrawdown
                         ? 0
-                        : Math.max(0, Math.round((netPnl - hwm) * 0.3 * 100) / 100);
+                        : Math.floor((gainCents * 3 + 5) / 10) / 100;
                       return (
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-[11px]">
                           <span

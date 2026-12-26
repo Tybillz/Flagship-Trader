@@ -141,6 +141,23 @@ export default function TermsPage() {
                     by Flagshiptrader.
                   </p>
                 </div>
+
+                <div>
+                  <h3 className="text-base font-semibold text-[#0A1633]">
+                    Profit Share &amp; High-Water Mark Policy
+                  </h3>
+                  <p className="mt-1.5">
+                    Profit share is{" "}
+                    <span className="font-mono font-semibold text-[#0A1633]">
+                      30%
+                    </span>{" "}
+                    of net profit from closed copied trades above your strategy&apos;s
+                    High-Water Mark. Fees already charged after a new High-Water
+                    Mark are not refunded after later losses; instead, future
+                    fees pause until cumulative net profit climbs above that
+                    High-Water Mark again.
+                  </p>
+                </div>
               </div>
 
               <p className="mt-5 text-xs text-[#475569]">
