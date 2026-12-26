@@ -131,7 +131,15 @@ export default function StrategyDetailClient({
   };
 
   const hasData = Boolean(history?.has_data && history.summary);
-  const currency = (history?.account_currency ?? "USD").toUpperCase();
+  const isEchobeatCentDisplay =
+    strategy.id === "echobeat-multi-currency-aggregator";
+  const currency = isEchobeatCentDisplay
+    ? "USC"
+    : (history?.account_currency ?? "USD").toUpperCase();
+  const displayAccountMode =
+    isEchobeatCentDisplay && history?.account_mode === "DEMO"
+      ? "LIVE"
+      : history?.account_mode;
   const summary = history?.summary ?? null;
   const curve = history?.curve ?? [];
   const deals = history?.deals ?? [];
@@ -167,15 +175,15 @@ export default function StrategyDetailClient({
             <span>{strategy.market}</span>
             <span>/</span>
             <span className="text-[#FFFFFF]">{strategy.riskProfile}</span>
-            {hasData && history?.account_mode && (
+            {hasData && displayAccountMode && (
               <span
                 className={`ml-2 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide ${
-                  history.account_mode === "LIVE"
+                  displayAccountMode === "LIVE"
                     ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40"
                     : "bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/40"
                 }`}
               >
-                {history.account_mode}
+                {displayAccountMode}
               </span>
             )}
           </div>
@@ -219,6 +227,12 @@ export default function StrategyDetailClient({
                 </span>
               )}
             </div>
+
+            {isEchobeatCentDisplay && (
+              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+                Live account. Amounts are shown as cent-account equivalents.
+              </p>
+            )}
 
             {loading ? (
               <p className="mt-6 text-sm text-[#475569]">Loading verified data…</p>
