@@ -60,6 +60,19 @@ export async function PATCH(
 
     if (nextStatus === "ACTIVE") {
       if (
+        String(existing.verification_status ?? "PENDING_VERIFICATION").toUpperCase() !==
+        "APPROVED"
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "This subscription is pending verification or rejected and cannot be activated until approved by an admin.",
+          },
+          { status: 403 }
+        );
+      }
+
+      if (
         existing.paused_by === "ADMIN" ||
         LOCKED_REASONS.has(currentPauseReason)
       ) {

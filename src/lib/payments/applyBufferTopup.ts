@@ -86,7 +86,11 @@ export async function applyBufferTopup(
   // NEVER clear CLIENT_PAUSED, ADMIN_HOLD, or BILLING_HOLD.
   let holdCleared = false;
   const pauseReason = String(sub.pause_reason ?? "").toUpperCase();
+  const isApproved =
+    String(sub.verification_status ?? "PENDING_VERIFICATION").toUpperCase() ===
+    "APPROVED";
   if (
+    isApproved &&
     sub.status === "PAUSED" &&
     pauseReason === "BUFFER_DEPLETED" &&
     nextBuffer >= minRequiredBuffer

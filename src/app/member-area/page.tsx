@@ -53,6 +53,9 @@ interface CopySubRow {
   account_number: string;
   risk_multiplier: number;
   status: string;
+  verification_status?: string | null;
+  rejection_reason?: string | null;
+  password_reset_allowed?: boolean | null;
   hwm_usd?: number | null;
   cumulative_net_pnl_usd?: number | null;
   credit_buffer_usd?: number | null;
@@ -963,7 +966,12 @@ export default function PortalPage() {
                               "bg-slate-100 text-slate-700 ring-slate-200"
                             }`}
                           >
-                            {sub.status}
+                            {sub.status === "CONNECTING" ||
+                            sub.verification_status === "PENDING_VERIFICATION"
+                              ? "Pending verification"
+                              : sub.verification_status === "REJECTED"
+                                ? "Rejected"
+                                : sub.status}
                           </span>
                           <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-700 ring-1 ring-slate-200">
                             VPS ($8/mo): {sub.vps_status ?? "ACTIVE"}
@@ -1084,7 +1092,19 @@ export default function PortalPage() {
                     })()}
 
                     {sub.status !== "DISCONNECTED" && (
-                      <UpdateTradingPasswordCard subscriptionId={sub.id} />
+                      <UpdateTradingPasswordCard
+                        subscriptionId={sub.id}
+                        accountNumber={sub.account_number}
+                        brokerServer={sub.broker_server}
+                        verificationStatus={sub.verification_status}
+                        rejectionReason={sub.rejection_reason}
+                        passwordResetAllowed={sub.password_reset_allowed}
+                        onUpdated={() => {
+                          if (user) {
+                            void loadPortalData(user.id);
+                          }
+                        }}
+                      />
                     )}
 
                     {/* Lock Banner & Top-Up Action */}

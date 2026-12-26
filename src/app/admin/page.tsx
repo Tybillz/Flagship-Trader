@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { RevealCredentialButton } from "@/components/RevealCredentialModal";
+import { AdminVerificationControls } from "@/components/AdminVerificationControls";
 import Link from "next/link";
 import { Shield, Wrench, Activity, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
@@ -30,6 +31,9 @@ interface CopySubscription {
   risk_multiplier: number;
   credit_buffer_usd?: number | null;
   status: string;
+  verification_status?: string | null;
+  rejection_reason?: string | null;
+  password_reset_allowed?: boolean | null;
   pause_reason?: string | null;
   metaapi_account_id: string | null;
 }
@@ -590,10 +594,24 @@ export default function AdminDashboardPage() {
                         </>
                       )}
                       {sub.status !== "DISCONNECTED" && (
-                        <RevealCredentialButton
-                          subscriptionId={sub.id}
-                          accountNumber={sub.account_number}
-                        />
+                        <>
+                          <AdminVerificationControls
+                            subscriptionId={sub.id}
+                            verificationStatus={sub.verification_status}
+                            passwordResetAllowed={sub.password_reset_allowed}
+                            onUpdated={(updated) =>
+                              setCopySubs((prev) =>
+                                prev.map((s) =>
+                                  s.id === sub.id ? { ...s, ...updated } : s
+                                )
+                              )
+                            }
+                          />
+                          <RevealCredentialButton
+                            subscriptionId={sub.id}
+                            accountNumber={sub.account_number}
+                          />
+                        </>
                       )}
                       {sub.status === "PAUSED" && (
                         <button

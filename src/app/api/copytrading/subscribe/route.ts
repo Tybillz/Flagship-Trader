@@ -132,6 +132,9 @@ export async function POST(req: Request) {
         account_number: trimmedAccount,
         risk_multiplier: multiplier,
         status: "CONNECTING",
+        verification_status: "PENDING_VERIFICATION",
+        rejection_reason: null,
+        password_reset_allowed: false,
       })
       .select()
       .single();

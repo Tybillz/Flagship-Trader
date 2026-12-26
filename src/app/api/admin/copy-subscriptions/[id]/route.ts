@@ -15,6 +15,49 @@ export async function PATCH(
   const admin = getSupabaseAdmin();
   const updatePayload: Record<string, unknown> = {};
 
+  const ALLOWED_REJECTION_REASONS: Record<string, string> = {
+    WRONG_PASSWORD: "Wrong password",
+    WRONG_ACCOUNT_NUMBER: "Wrong account number",
+    WRONG_SERVER: "Wrong server",
+    READ_ONLY_PASSWORD: "Read-only (investor) password",
+  };
+
+  if (body.action !== undefined) {
+    const action = String(body.action).toUpperCase();
+    if (action === "APPROVE") {
+      updatePayload.status = "ACTIVE";
+      updatePayload.verification_status = "APPROVED";
+      updatePayload.rejection_reason = null;
+      updatePayload.password_reset_allowed = false;
+      updatePayload.paused_by = null;
+      updatePayload.paused_at = null;
+      updatePayload.pause_reason = "NONE";
+      updatePayload.grace_started_at = null;
+    } else if (action === "REJECT") {
+      const reasonKey = String(body.rejection_reason ?? "").toUpperCase();
+      if (!ALLOWED_REJECTION_REASONS[reasonKey]) {
+        return NextResponse.json(
+          { error: "Please select a valid rejection reason." },
+          { status: 400 }
+        );
+      }
+      updatePayload.status = "PAUSED";
+      updatePayload.verification_status = "REJECTED";
+      updatePayload.rejection_reason = ALLOWED_REJECTION_REASONS[reasonKey];
+      updatePayload.password_reset_allowed = true;
+      updatePayload.paused_by = "ADMIN";
+      updatePayload.paused_at = new Date().toISOString();
+      updatePayload.pause_reason = "ADMIN_HOLD";
+    } else if (action === "REQUEST_NEW_PASSWORD") {
+      updatePayload.password_reset_allowed = true;
+    } else {
+      return NextResponse.json(
+        { error: "Invalid admin action." },
+        { status: 400 }
+      );
+    }
+  }
+
   if (body.status !== undefined) {
     const nextStatus = String(body.status).toUpperCase();
     updatePayload.status = nextStatus;

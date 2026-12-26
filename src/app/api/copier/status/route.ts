@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   const { data: rows, error } = await admin
     .from("copy_subscriptions")
     .select(
-      "id, account_number, status, strategy_name, risk_multiplier, pause_reason, paused_by, grace_started_at, updated_at"
+      "id, account_number, status, verification_status, strategy_name, risk_multiplier, pause_reason, paused_by, grace_started_at, updated_at"
     )
     .eq("account_number", account)
     .order("updated_at", { ascending: false });
@@ -104,17 +104,25 @@ export async function GET(request: Request) {
     }
   }
 
-  const executionAllowed =
-    (!isHardHeld && data.status === "ACTIVE" && !bufferDepletedRow) ||
-    (!isHardHeld && inGrace);
+  const verificationStatus = String(
+    data.verification_status ?? "PENDING_VERIFICATION"
+  ).toUpperCase();
+  const isApproved = verificationStatus === "APPROVED";
 
-  // During grace, return status "ACTIVE" as well as execution_allowed true,
-  // because the MT5 receiver requires both.
-  const responseStatus = !isHardHeld && inGrace ? "ACTIVE" : data.status;
+  const executionAllowed =
+    isApproved &&
+    ((!isHardHeld && data.status === "ACTIVE" && !bufferDepletedRow) ||
+      (!isHardHeld && inGrace));
+
+  // During grace (only when approved), return status "ACTIVE" as well as
+  // execution_allowed true, because the MT5 receiver requires both.
+  const responseStatus =
+    isApproved && !isHardHeld && inGrace ? "ACTIVE" : data.status;
 
   return NextResponse.json({
     account: data.account_number,
     status: responseStatus,
+    verification_status: verificationStatus,
     execution_allowed: executionAllowed,
     in_grace: inGrace,
     grace_started_at: graceStartedAt,

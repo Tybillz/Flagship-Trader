@@ -46,7 +46,7 @@ export async function PUT(
 
     const { data: sub, error: fetchError } = await admin
       .from("copy_subscriptions")
-      .select("id, status")
+      .select("id, status, verification_status, password_reset_allowed")
       .eq("id", id)
       .eq("user_id", userData.user.id)
       .single();
@@ -62,6 +62,30 @@ export async function PUT(
       return NextResponse.json(
         { error: "Cannot save credentials for a disconnected subscription." },
         { status: 400 }
+      );
+    }
+
+    const { data: existingCred } = await admin
+      .from("copy_subscription_credentials")
+      .select("subscription_id")
+      .eq("subscription_id", id)
+      .maybeSingle();
+
+    const verificationStatus = String(
+      sub.verification_status ?? "PENDING_VERIFICATION"
+    ).toUpperCase();
+    const canSubmitNew =
+      !existingCred ||
+      sub.password_reset_allowed === true ||
+      verificationStatus === "REJECTED";
+
+    if (!canSubmitNew) {
+      return NextResponse.json(
+        {
+          error:
+            "A trading password is already saved. Ask an admin to request a new password before updating it.",
+        },
+        { status: 403 }
       );
     }
 
@@ -96,6 +120,13 @@ export async function PUT(
         { status: 500 }
       );
     }
+
+    // Consume the one-time password reset permission after saving.
+    await admin
+      .from("copy_subscriptions")
+      .update({ password_reset_allowed: false })
+      .eq("id", id)
+      .eq("user_id", userData.user.id);
 
     return NextResponse.json({ saved: true });
   } catch {
