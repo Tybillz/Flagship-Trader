@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import {
+  clientMinWalletUsd,
+  activationShortfallMessage,
+} from "@/lib/wallet/minimum";
 
 export async function PATCH(
   req: Request,
@@ -88,22 +92,22 @@ export async function PATCH(
       const walletBalance = Number(wallet?.balance_usd ?? 0);
       const owedFees = Number(wallet?.owed_fees_usd ?? 0);
 
-      if (owedFees > 0) {
-        return NextResponse.json(
-          {
-            error:
-              "You have unpaid owed fees. Top up your shared credit wallet to clear them before resuming.",
-          },
-          { status: 403 }
-        );
-      }
+      const { data: clientSubs } = await admin
+        .from("copy_subscriptions")
+        .select("status, account_balance_usd")
+        .eq("user_id", userData.user.id)
+        .neq("status", "DISCONNECTED");
 
-      if (walletBalance <= 0) {
+      const minRequiredUsd = clientMinWalletUsd(clientSubs ?? []);
+      const check = activationShortfallMessage({
+        balanceUsd: walletBalance,
+        owedFeesUsd: owedFees,
+        minRequiredUsd,
+      });
+
+      if (check.blocked) {
         return NextResponse.json(
-          {
-            error:
-              "Your shared credit wallet must be above $0.00 to resume your subscription.",
-          },
+          { error: check.message, needed_usd: check.neededUsd, min_required_usd: minRequiredUsd },
           { status: 403 }
         );
       }

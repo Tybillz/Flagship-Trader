@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import {
+  clientMinWalletUsd,
+  activationShortfallMessage,
+} from "@/lib/wallet/minimum";
 import { clearBufferDepletedIfEligible } from "@/lib/payments/applyBufferTopup";
 
 export async function PATCH(
@@ -77,6 +81,46 @@ export async function PATCH(
       updatePayload.paused_at = null;
       updatePayload.pause_reason = "NONE";
       updatePayload.grace_started_at = null;
+    }
+  }
+
+  if (updatePayload.status === "ACTIVE") {
+    const { data: targetSub } = await admin
+      .from("copy_subscriptions")
+      .select("user_id, status")
+      .eq("id", id)
+      .single();
+
+    if (targetSub?.user_id && targetSub.status !== "ACTIVE") {
+      const { data: wallet } = await admin
+        .from("client_wallets")
+        .select("balance_usd, owed_fees_usd")
+        .eq("user_id", targetSub.user_id)
+        .maybeSingle();
+
+      const { data: clientSubs } = await admin
+        .from("copy_subscriptions")
+        .select("status, account_balance_usd")
+        .eq("user_id", targetSub.user_id)
+        .neq("status", "DISCONNECTED");
+
+      const minRequiredUsd = clientMinWalletUsd(clientSubs ?? []);
+      const check = activationShortfallMessage({
+        balanceUsd: Number(wallet?.balance_usd ?? 0),
+        owedFeesUsd: Number(wallet?.owed_fees_usd ?? 0),
+        minRequiredUsd,
+      });
+
+      if (check.blocked) {
+        return NextResponse.json(
+          {
+            error: check.message,
+            needed_usd: check.neededUsd,
+            min_required_usd: minRequiredUsd,
+          },
+          { status: 403 }
+        );
+      }
     }
   }
 

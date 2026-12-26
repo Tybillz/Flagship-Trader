@@ -40,11 +40,11 @@ export async function clearBufferDepletedIfEligible(
   const highestSingleMin = approvedList.reduce((maxMin, row) => {
     const accountBalance = Number(row.account_balance_usd ?? 500);
     const minReq = Math.max(
-      20,
-      Math.ceil(Math.max(500, accountBalance) / 500) * 20
+      10,
+      Math.ceil(Math.max(500, accountBalance) / 500) * 10
     );
     return Math.max(maxMin, minReq);
-  }, 20);
+  }, 10);
 
   if (balanceAfter < highestSingleMin) {
     return { holdCleared: false };
