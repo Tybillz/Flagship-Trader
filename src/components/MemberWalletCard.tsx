@@ -21,12 +21,14 @@ export function MemberWalletCard({
   onProviderChange,
   onTopUp,
   topUpDisabled = false,
+  onWalletLoaded,
 }: {
   minRequiredUsd?: number;
   selectedProvider: "manual_bank" | "crypto_usdt";
   onProviderChange: (provider: "manual_bank" | "crypto_usdt") => void;
   onTopUp?: (currentBalance: number) => void;
   topUpDisabled?: boolean;
+  onWalletLoaded?: (wallet: { balanceUsd: number; owedFeesUsd: number }) => void;
 }) {
   const [balance, setBalance] = useState<number>(0);
   const [owed, setOwed] = useState<number>(0);
@@ -51,9 +53,12 @@ export function MemberWalletCard({
           return;
         }
         if (active) {
-          setBalance(Number(data.balance_usd ?? 0));
-          setOwed(Number(data.owed_fees_usd ?? 0));
+          const nextBalance = Number(data.balance_usd ?? 0);
+          const nextOwed = Number(data.owed_fees_usd ?? 0);
+          setBalance(nextBalance);
+          setOwed(nextOwed);
           setLedger(Array.isArray(data.ledger) ? data.ledger : []);
+          onWalletLoaded?.({ balanceUsd: nextBalance, owedFeesUsd: nextOwed });
         }
       } catch {
         if (active) setError("Network error while loading wallet.");

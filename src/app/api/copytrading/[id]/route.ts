@@ -52,10 +52,6 @@ export async function PATCH(
     const currentPauseReason = String(
       existing.pause_reason ?? "NONE"
     ).toUpperCase();
-    const minRequiredBuffer = Math.max(
-      20,
-      Math.ceil(Number(existing.account_balance_usd ?? 500) / 500) * 20
-    );
 
     if (nextStatus === "ACTIVE") {
       if (
@@ -86,10 +82,21 @@ export async function PATCH(
 
       const { data: wallet } = await admin
         .from("client_wallets")
-        .select("balance_usd")
+        .select("balance_usd, owed_fees_usd")
         .eq("user_id", userData.user.id)
         .maybeSingle();
       const walletBalance = Number(wallet?.balance_usd ?? 0);
+      const owedFees = Number(wallet?.owed_fees_usd ?? 0);
+
+      if (owedFees > 0) {
+        return NextResponse.json(
+          {
+            error:
+              "You have unpaid owed fees. Top up your shared credit wallet to clear them before resuming.",
+          },
+          { status: 403 }
+        );
+      }
 
       if (walletBalance <= 0) {
         return NextResponse.json(
