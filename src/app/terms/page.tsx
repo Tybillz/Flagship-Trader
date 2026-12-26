@@ -132,11 +132,11 @@ export default function TermsPage() {
                     Active copytrading subscriptions require a minimum prepaid
                     credit buffer of{" "}
                     <span className="font-mono font-semibold text-[#0A1633]">
-                      $20 per $500
+                      $10 per $500
                     </span>{" "}
-                    of trading account balance tier (for example, $40 for a
-                    $1,000 account, $80 for a $2,000 account) to settle
-                    end-of-day HWM profit-share deductions. Verified Bank
+                    of trading account balance tier (for example, $20 for a
+                    $1,000 account, $40 for a $2,000 account, $100 for a $5,000
+                    account) to settle end-of-day HWM profit-share deductions. Verified Bank
                     Transfer and USDT top-ups are credited in USD once confirmed
                     by Flagshiptrader.
                   </p>

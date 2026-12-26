@@ -917,12 +917,12 @@ export default function PortalPage() {
               .filter((s) => s.status !== "DISCONNECTED")
               .reduce((maxMin, s) => {
                 const m = Math.max(
-                  20,
+                  10,
                   Math.ceil(Math.max(500, s.account_balance_usd ?? 500) / 500) *
-                    20
+                    10
                 );
                 return Math.max(maxMin, m);
-              }, 20)}
+              }, 10)}
             selectedProvider={selectedProvider}
             onProviderChange={setSelectedProvider}
             topUpDisabled={updatingSubId === "wallet-topup"}
@@ -1011,8 +1011,9 @@ export default function PortalPage() {
             ) : (
               copySubs.map((sub) => {
                 const minRequiredBuffer = Math.max(
-                  20,
-                  Math.ceil((sub.account_balance_usd ?? 500) / 500) * 20
+                  10,
+                  Math.ceil(Math.max(500, sub.account_balance_usd ?? 500) / 500) *
+                    10
                 );
                 const currentBuffer = sub.credit_buffer_usd ?? 0;
                 const pauseReason = String(
@@ -1044,10 +1045,25 @@ export default function PortalPage() {
                   ["BILLING_HOLD", "BUFFER_DEPLETED", "ADMIN_HOLD"].includes(
                     pauseReason
                   );
+                const clientHighestMin = copySubs
+                  .filter((s) => s.status !== "DISCONNECTED")
+                  .reduce(
+                    (maxMin, s) =>
+                      Math.max(
+                        maxMin,
+                        Math.max(
+                          10,
+                          Math.ceil(
+                            Math.max(500, s.account_balance_usd ?? 500) / 500
+                          ) * 10
+                        )
+                      ),
+                    10
+                  );
                 const walletBlocksResume =
                   sharedWallet !== null &&
                   (sharedWallet.owedFeesUsd > 0 ||
-                    sharedWallet.balanceUsd <= 0);
+                    sharedWallet.balanceUsd < clientHighestMin);
                 const resumeLocked =
                   sub.status === "PAUSED" &&
                   !inBufferGrace &&

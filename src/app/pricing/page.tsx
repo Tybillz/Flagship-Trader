@@ -27,9 +27,9 @@ const FEE_ROWS = [
   },
   {
     item: "Prepaid credit buffer",
-    amount: "$20 per $500",
+    amount: "$10 per $500",
     detail:
-      "Minimum prepaid buffer per $500 of trading account balance tier (e.g. $40 for $1,000, $80 for $2,000). Reaching $0.00 pauses new cycles once any open sequence closes.",
+      "Minimum prepaid buffer per $500 of trading account balance tier (e.g. $20 for $1,000, $40 for $2,000, $100 for $5,000). Reaching $0.00 pauses new cycles once any open sequence closes.",
   },
   {
     item: "Management & volume fees",

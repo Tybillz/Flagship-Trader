@@ -113,7 +113,7 @@ export function MemberWalletCard({
           <span>
             {owed > 0
               ? `You have $${owed.toFixed(2)} in owed fees. Top up your shared wallet to resume copying.`
-              : `Shared wallet balance is below the $${minRequiredUsd.toFixed(2)} minimum required for your account tier ($20 per $500).`}
+              : `Shared wallet balance is below the $${minRequiredUsd.toFixed(2)} minimum required for your account tier ($10 per $500).`}
           </span>
         </div>
       )}

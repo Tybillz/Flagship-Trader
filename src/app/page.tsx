@@ -20,7 +20,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How does the $8/month VPS Hosting and 70/30 High-Water Mark work?",
-    a: "You pay a flat $8/month VPS hosting fee per connected MT5 terminal with no separate 30-day platform access fee. Performance fees are 30% of net realized profits—settled daily at end-of-day from your prepaid credit buffer (minimum $20 per $500 account balance)—only when your account reaches a new High-Water Mark.",
+    a: "You pay a flat $8/month VPS hosting fee per connected MT5 terminal with no separate 30-day platform access fee. Performance fees are 30% of net realized profits—settled daily at end-of-day from your prepaid credit buffer (minimum $10 per $500 account balance)—only when your account reaches a new High-Water Mark.",
   },
   {
     q: "What happens if my prepaid credit buffer reaches $0.00?",
@@ -275,7 +275,7 @@ export default function HomePage() {
 
               <div className="grid gap-2 py-6 sm:grid-cols-12 sm:gap-6">
                 <p className="font-mono text-2xl font-bold text-blue-accent-text sm:col-span-4">
-                  $20 / $500
+                  $10 / $500
                 </p>
                 <div className="sm:col-span-8">
                   <h3 className="text-lg font-semibold text-navy">
@@ -283,7 +283,7 @@ export default function HomePage() {
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-blue-muted-light">
                     Performance fees deduct from your prepaid buffer (minimum
-                    $20 per $500 balance). If it hits $0.00, copying pauses new
+                    $10 per $500 balance). If it hits $0.00, copying pauses new
                     cycles only once any open position sequence closes.
                   </p>
                 </div>
