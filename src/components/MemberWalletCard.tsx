@@ -15,7 +15,19 @@ interface LedgerEntry {
   created_at: string;
 }
 
-export function MemberWalletCard() {
+export function MemberWalletCard({
+  minRequiredUsd = 20,
+  selectedProvider,
+  onProviderChange,
+  onTopUp,
+  topUpDisabled = false,
+}: {
+  minRequiredUsd?: number;
+  selectedProvider: "manual_bank" | "crypto_usdt";
+  onProviderChange: (provider: "manual_bank" | "crypto_usdt") => void;
+  onTopUp?: (currentBalance: number) => void;
+  topUpDisabled?: boolean;
+}) {
   const [balance, setBalance] = useState<number>(0);
   const [owed, setOwed] = useState<number>(0);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
@@ -55,6 +67,8 @@ export function MemberWalletCard() {
     };
   }, []);
 
+  const isLowBalance = !loading && !error && (balance < minRequiredUsd || owed > 0);
+
   return (
     <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -67,7 +81,19 @@ export function MemberWalletCard() {
         <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
           <span>
             Balance:{" "}
-            <strong className="text-slate-900">${balance.toFixed(2)}</strong>
+            <strong
+              className={
+                isLowBalance ? "text-red-700" : "text-emerald-700"
+              }
+            >
+              ${balance.toFixed(2)}
+            </strong>
+          </span>
+          <span>
+            Min. Required:{" "}
+            <strong className="text-slate-900">
+              ${minRequiredUsd.toFixed(2)}
+            </strong>
           </span>
           {owed > 0 && (
             <span className="text-red-700">
@@ -76,6 +102,42 @@ export function MemberWalletCard() {
           )}
         </div>
       </div>
+
+      {isLowBalance && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <span>
+            {owed > 0
+              ? `You have $${owed.toFixed(2)} in owed fees. Top up your shared wallet to resume copying.`
+              : `Shared wallet balance is below the $${minRequiredUsd.toFixed(2)} minimum required for your account tier ($20 per $500).`}
+          </span>
+        </div>
+      )}
+
+      {onTopUp && (
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <select
+            aria-label="Payment method"
+            value={selectedProvider}
+            onChange={(e) =>
+              onProviderChange(
+                e.target.value as "manual_bank" | "crypto_usdt"
+              )
+            }
+            className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
+          >
+            <option value="manual_bank">Bank Transfer</option>
+            <option value="crypto_usdt">USDT</option>
+          </select>
+          <button
+            type="button"
+            disabled={topUpDisabled}
+            onClick={() => onTopUp(balance)}
+            className="rounded-md bg-[#0A1633] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1644C4] disabled:opacity-50"
+          >
+            {topUpDisabled ? "Starting..." : "Top Up"}
+          </button>
+        </div>
+      )}
 
       {loading ? (
         <p className="mt-2 text-xs text-slate-500">Loading wallet…</p>

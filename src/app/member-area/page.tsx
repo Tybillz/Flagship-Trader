@@ -907,7 +907,97 @@ export default function PortalPage() {
               {subActionError}
             </div>
           )}
-          <MemberWalletCard />
+          <MemberWalletCard
+            minRequiredUsd={copySubs
+              .filter((s) => s.status !== "DISCONNECTED")
+              .reduce((maxMin, s) => {
+                const m = Math.max(
+                  20,
+                  Math.ceil(Math.max(500, s.account_balance_usd ?? 500) / 500) *
+                    20
+                );
+                return Math.max(maxMin, m);
+              }, 20)}
+            selectedProvider={selectedProvider}
+            onProviderChange={setSelectedProvider}
+            topUpDisabled={updatingSubId === "wallet-topup"}
+            onTopUp={
+              copySubs.find((s) => s.status !== "DISCONNECTED")
+                ? async (currentBalance) => {
+                    const targetSub = copySubs.find(
+                      (s) => s.status !== "DISCONNECTED"
+                    );
+                    if (!targetSub || !user?.email) {
+                      setSubActionError(
+                        "Please sign in again to top up your shared wallet."
+                      );
+                      return;
+                    }
+                    const highestMin = copySubs
+                      .filter((s) => s.status !== "DISCONNECTED")
+                      .reduce((maxMin, s) => {
+                        const m = Math.max(
+                          20,
+                          Math.ceil(
+                            Math.max(500, s.account_balance_usd ?? 500) / 500
+                          ) * 20
+                        );
+                        return Math.max(maxMin, m);
+                      }, 20);
+                    const shortfall = Math.max(
+                      20,
+                      Math.ceil(highestMin - currentBalance)
+                    );
+                    setSubActionError(null);
+                    setUpdatingSubId("wallet-topup");
+                    try {
+                      const { data: sessionData } =
+                        await supabase.auth.getSession();
+                      const token = sessionData.session?.access_token;
+                      if (!token) {
+                        setSubActionError(
+                          "Please sign in again to top up your shared wallet."
+                        );
+                        return;
+                      }
+                      const res = await fetch("/api/payments/initialize", {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                          Authorization: `Bearer ${token}`,
+                        },
+                        body: JSON.stringify({
+                          payment_type: "BUFFER_TOPUP",
+                          provider: selectedProvider,
+                          subscription_id: targetSub.id,
+                          amount_usd: shortfall,
+                          email: user.email,
+                        }),
+                      });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) {
+                        setSubActionError(
+                          data.error || "Unable to start wallet top-up."
+                        );
+                        return;
+                      }
+                      if (data.checkout_url) {
+                        window.location.href = data.checkout_url;
+                      } else {
+                        setActiveTab("orders");
+                        void loadPortalData(user.id);
+                      }
+                    } catch {
+                      setSubActionError(
+                        "Network error while starting wallet top-up."
+                      );
+                    } finally {
+                      setUpdatingSubId(null);
+                    }
+                  }
+                : undefined
+            }
+          />
           <div className="mt-4 space-y-3">
             {copySubs.length === 0 ? (
               <p className="text-sm text-slate-500">
@@ -1023,30 +1113,8 @@ export default function PortalPage() {
                       </div>
                     </div>
 
-                    {/* Balance & Buffer Summary Strip */}
-                    <div className="grid grid-cols-2 gap-3 rounded-md border border-[#E5E7EB] bg-[#FAFAFA] p-3 text-xs sm:grid-cols-4">
-                      <div>
-                        <p className="text-[10px] text-slate-500">
-                          Credit Buffer
-                        </p>
-                        <p
-                          className={`mt-0.5 font-mono font-semibold ${
-                            isBelowMinBuffer
-                              ? "text-red-700"
-                              : "text-emerald-700"
-                          }`}
-                        >
-                          ${currentBuffer.toFixed(2)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-slate-500">
-                          Min. Required
-                        </p>
-                        <p className="mt-0.5 font-mono font-semibold text-slate-900">
-                          ${minRequiredBuffer.toFixed(2)}
-                        </p>
-                      </div>
+                    {/* Strategy HWM Summary Strip */}
+                    <div className="grid grid-cols-2 gap-3 rounded-md border border-[#E5E7EB] bg-[#FAFAFA] p-3 text-xs">
                       <div>
                         <p className="text-[10px] text-slate-500">
                           High-Water Mark
@@ -1109,19 +1177,15 @@ export default function PortalPage() {
                       />
                     )}
 
-                    {/* Lock Banner & Top-Up Action */}
-                    {(isAdminOrBillingLocked || isBelowMinBuffer) && (
+                    {/* Lock Banner */}
+                    {isAdminOrBillingLocked && (
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                         <span>
                           {inBufferGrace
-                            ? `Credit used up. New trades can still open until ${graceExpiryTime}. Top up to continue, or pause now.`
+                            ? `Credit used up. New trades can still open until ${graceExpiryTime}. Top up your shared wallet to continue, or pause now.`
                             : isBufferDepleted
-                              ? "Credit used up. Top up to resume copying."
-                              : isAdminOrBillingLocked
-                                ? `Locked (${pauseReason.replace("_", " ")}): Resume is disabled until billing/admin clearance. Any open position sequence completes normally before new cycles pause.`
-                                : `Credit buffer is below the $${minRequiredBuffer.toFixed(
-                                    2
-                                  )} minimum required for your account tier ($20 per $500).`}
+                              ? "Credit used up. Top up your shared wallet to resume copying."
+                              : `Locked (${pauseReason.replace("_", " ")}): Resume is disabled until billing/admin clearance. Any open position sequence completes normally before new cycles pause.`}
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
                           <select
