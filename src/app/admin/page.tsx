@@ -477,6 +477,27 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="mt-5 space-y-4">
+          {copySubs.length > 0 && (
+            <div className="mb-4 space-y-2">
+              {Array.from(
+                new Map(
+                  copySubs.map((s) => [s.user_id ?? s.id, s])
+                ).values()
+              ).map((clientSub) => (
+                <AdminWalletPanel
+                  key={clientSub.user_id ?? clientSub.id}
+                  subscriptionId={clientSub.id}
+                  clientLabel={
+                    clientSub.client_email ||
+                    (clientSub.user_id
+                      ? `User: ${clientSub.user_id.slice(0, 8)}…`
+                      : clientSub.account_number)
+                  }
+                />
+              ))}
+            </div>
+          )}
+
           {filteredCopySubs.length === 0 ? (
             <div className="rounded-lg border border-dashed border-[#E5E7EB] bg-white p-8 text-center text-sm text-slate-500">
               No copytrading subscriptions in{" "}
@@ -529,12 +550,6 @@ export default function AdminDashboardPage() {
                             : "Unknown client")}{" "}
                         · {sub.platform} {sub.account_number} ·{" "}
                         {sub.broker_server} · {sub.risk_multiplier}x Risk
-                      </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-slate-500">
-                        Credit Buffer:{" "}
-                        <span className="font-semibold text-slate-900">
-                          ${Number(sub.credit_buffer_usd ?? 0).toFixed(2)}
-                        </span>
                       </p>
                     </div>
 
