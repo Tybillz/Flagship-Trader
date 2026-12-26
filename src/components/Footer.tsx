@@ -24,7 +24,7 @@ export function Footer() {
               </span>
             </div>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-blue-muted-dark">
-              Algorithmic copytrading, custom MT4/MT5 engineering, and
+              Algorithmic copytrading, custom MT5 engineering, and
               High-Water Mark 70/30 profit alignment with direct-broker capital
               isolation.
             </p>

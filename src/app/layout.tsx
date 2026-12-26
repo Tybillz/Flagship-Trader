@@ -24,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Flagshiptrader | Institutional Algorithmic Trading & Copytrading",
   description:
-    "Direct-broker algorithmic copytrading, High-Water Mark 70/30 profit sharing, and custom MT4/MT5 engineering.",
+    "Direct-broker algorithmic copytrading, High-Water Mark 70/30 profit sharing, and custom MT5 engineering.",
   icons: {
     icon: "/logo-ft.png",
     apple: "/logo-ft.png",

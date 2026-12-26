@@ -77,7 +77,7 @@ export async function GET(
     const boundAccount = String(license.bound_account_number ?? "").trim();
     if (!boundAccount) {
       return NextResponse.json(
-        { error: "Bind an MT4/MT5 account before downloading." },
+        { error: "Bind an MT5 account before downloading." },
         { status: 403 }
       );
     }

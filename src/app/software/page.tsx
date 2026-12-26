@@ -259,7 +259,7 @@ export default function ProductsPage() {
     <div className="bg-[#FFFFFF] text-[#0A1633]">
       <PageHeader
         title="EAs & Institutional Indicators"
-        description="Standalone MT4/MT5 software engineered for XAUUSD and major Forex pairs. Licenses are issued after manual Bank Transfer or USDT verification."
+        description="Standalone MT5 software engineered for XAUUSD and major Forex pairs. Licenses are issued after manual Bank Transfer or USDT verification."
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex rounded-md border border-[#2E4478] bg-[#161922] p-1">

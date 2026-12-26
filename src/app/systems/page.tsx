@@ -25,7 +25,7 @@ const BROKER_EXAMPLES = [
 
 export default function StrategiesPage() {
   const [selected, setSelected] = useState<Strategy | null>(null);
-  const [platform, setPlatform] = useState<"MT4" | "MT5">("MT5");
+  const [platform, setPlatform] = useState<"MT5">("MT5");
   const [broker, setBroker] = useState("");
   const [accountId, setAccountId] = useState("");
   const [riskMultiplier, setRiskMultiplier] = useState("1.0");
@@ -318,11 +318,10 @@ export default function StrategiesPage() {
                       id="copy-platform"
                       value={platform}
                       onChange={(e) =>
-                        setPlatform(e.target.value as "MT4" | "MT5")
+                        setPlatform(e.target.value as "MT5")
                       }
                     >
                       <option value="MT5">MT5</option>
-                      <option value="MT4">MT4</option>
                     </Select>
                   </FormField>
                   <FormField label="Risk multiplier" htmlFor="copy-risk">
@@ -361,7 +360,7 @@ export default function StrategiesPage() {
                   </datalist>
                 </FormField>
 
-                <FormField label="MT4 / MT5 account number" htmlFor="copy-account">
+                <FormField label="MT5 account number" htmlFor="copy-account">
                   <Input
                     id="copy-account"
                     type="text"

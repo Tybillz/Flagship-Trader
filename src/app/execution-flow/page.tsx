@@ -12,7 +12,7 @@ const TIMELINE_STEPS = [
   {
     number: "02",
     title: "Select a Strategy & Connect Your Terminal",
-    body: "Sign in to the Member Area, choose a strategy from Systems, and submit your MT4/MT5 platform, broker server, account number, and risk multiplier.",
+    body: "Sign in to the Member Area, choose a strategy from Systems, and submit your MT5 platform, broker server, account number, and risk multiplier.",
   },
   {
     number: "03",

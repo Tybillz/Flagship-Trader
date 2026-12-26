@@ -243,7 +243,7 @@ export default function TermsPage() {
                 4. Acceptance &amp; Updates
               </h2>
               <p className="mt-3">
-                By connecting an MT4/MT5 terminal, subscribing to a copytrading
+                By connecting an MT5 terminal, subscribing to a copytrading
                 system, or purchasing custom automation software, you acknowledge
                 and agree to these terms. Flagshiptrader may update these terms
                 to reflect operational or billing improvements; continued use of

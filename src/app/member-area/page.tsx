@@ -499,7 +499,7 @@ export default function PortalPage() {
             {authMode === "login" ? "Sign In to Member Area" : "Create Client Account"}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Access your active licenses, MT4/MT5 bindings, and copytrading
+            Access your active licenses, MT5 bindings, and copytrading
             allocations.
           </p>
 
@@ -681,7 +681,7 @@ export default function PortalPage() {
             </Link>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Standalone MT4/MT5 software licenses (separate from Copytrading
+            Standalone MT5 software licenses (separate from Copytrading
             credit buffers).
           </p>
 
@@ -781,7 +781,7 @@ export default function PortalPage() {
           </div>
         </div>
 
-        {/* MT4/MT5 Account Binding */}
+        {/* MT5 Account Binding */}
         <div
           className={`rounded-xl border border-[#DCE3F0] bg-[#FFFFFF] p-6 ${
             activeTab === "licenses" ? "block" : "hidden"
@@ -790,11 +790,11 @@ export default function PortalPage() {
           <div className="flex items-center gap-2">
             <Link2 className="h-5 w-5 text-[#1644C4]" />
             <h2 className="text-lg font-semibold text-slate-900">
-              MT4 / MT5 Binding
+              MT5 Binding
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-600">
-            Bind once only — once linked to an MT4/MT5 account number, a
+            Bind once only — once linked to an MT5 account number, a
             license cannot be rebound from the portal.
           </p>
 
@@ -834,7 +834,7 @@ export default function PortalPage() {
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700">
-                MT4 / MT5 Account Number
+                MT5 Account Number
               </label>
               <input
                 type="text"

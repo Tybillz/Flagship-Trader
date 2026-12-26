@@ -8,7 +8,7 @@ import { STRATEGIES } from "@/lib/data";
 const FAQ_ITEMS = [
   {
     q: "How does copytrading work with Flagshiptrader?",
-    a: "You connect your own MT4/MT5 brokerage account to our dedicated execution bridge. Whenever a verified Flagshiptrader strategy opens, modifies, or closes a position on XAUUSD or major Forex pairs, your terminal mirrors the trade proportionally based on your configured risk multiplier.",
+    a: "You connect your own MT5 brokerage account to our dedicated execution bridge. Whenever a verified Flagshiptrader strategy opens, modifies, or closes a position on XAUUSD or major Forex pairs, your terminal mirrors the trade proportionally based on your configured risk multiplier.",
   },
   {
     q: "Is my money safe, and do you hold my trading capital?",
@@ -28,11 +28,11 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can I purchase standalone trading bots without copytrading?",
-    a: "Yes. Visit our Software catalog to purchase lifetime licenses or monthly rentals for standalone MT4/MT5 Expert Advisors and indicators.",
+    a: "Yes. Visit our Software catalog to purchase lifetime licenses or monthly rentals for standalone MT5 Expert Advisors and indicators.",
   },
   {
     q: "Can you convert my custom manual trading strategy into an automated bot?",
-    a: "Yes. Through our Bot Studio, our quantitative engineers convert your exact entry, exit, and risk rules into compiled MT4/MT5 Expert Advisors with unencrypted MQL5 source code.",
+    a: "Yes. Through our Bot Studio, our quantitative engineers convert your exact entry, exit, and risk rules into compiled MT5 Expert Advisors with unencrypted MQL5 source code.",
   },
   {
     q: "How do I manage or disconnect my subscription?",
@@ -60,7 +60,7 @@ export default function HomePage() {
                 Algorithmic execution on XAUUSD, paid only on new highs.
               </h1>
               <p className="mt-6 max-w-lg text-base leading-relaxed text-blue-muted-dark">
-                Mirror Flagshiptrader strategies inside your own MT4/MT5
+                Mirror Flagshiptrader strategies inside your own MT5
                 brokerage account. Your capital stays with your broker, paired
                 with a flat $8/month VPS fee and a 70/30 High-Water Mark split.
               </p>
@@ -301,7 +301,7 @@ export default function HomePage() {
               Compare the gold strategies
             </h2>
             <p className="mt-3 text-base text-blue-muted-light">
-              Both systems trade XAUUSD inside your own MT4/MT5 broker account
+              Both systems trade XAUUSD inside your own MT5 broker account
               under the same 70/30 High-Water Mark structure.
             </p>
           </div>
@@ -420,7 +420,7 @@ export default function HomePage() {
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-blue-muted-light">
                 Prefer to run standalone tools without copytrading? The software
-                catalog offers MT4/MT5 Expert Advisors and indicators with
+                catalog offers MT5 Expert Advisors and indicators with
                 lifetime licenses or monthly rentals.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
@@ -440,7 +440,7 @@ export default function HomePage() {
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-blue-muted-light">
                 Have your own XAUUSD or Forex rules? We translate entry, exit,
-                and risk logic into compiled MT4/MT5 Expert Advisors delivered
+                and risk logic into compiled MT5 Expert Advisors delivered
                 with unencrypted MQL5 source code and a 14-day warranty.
               </p>
               <Link
