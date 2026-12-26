@@ -1232,8 +1232,15 @@ export default function PortalPage() {
                                   setSubActionError("Please sign in again to top up your credit buffer.");
                                   return;
                                 }
-                                const currentBuf = Number(sub.credit_buffer_usd ?? 0);
-                                const shortfall = Math.max(20, Math.ceil(minRequiredBuffer - currentBuf));
+                                const walletBalance =
+                                  sharedWallet?.balanceUsd ?? 0;
+                                const owedFees = sharedWallet?.owedFeesUsd ?? 0;
+                                const shortfall = Math.max(
+                                  20,
+                                  Math.ceil(
+                                    minRequiredBuffer - walletBalance + owedFees
+                                  )
+                                );
                                 const res = await fetch("/api/payments/initialize", {
                                   method: "POST",
                                   headers: {
