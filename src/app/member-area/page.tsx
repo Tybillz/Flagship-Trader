@@ -189,6 +189,10 @@ export default function PortalPage() {
   const [receiptMsgByRef, setReceiptMsgByRef] = useState<
     Record<string, { ok: boolean; text: string }>
   >({});
+  const [sharedWallet, setSharedWallet] = useState<{
+    balanceUsd: number;
+    owedFeesUsd: number;
+  } | null>(null);
 
   const handleUploadReceipt = async (reference: string, file: File) => {
     setUploadingReceiptRef(reference);
@@ -908,6 +912,7 @@ export default function PortalPage() {
             </div>
           )}
           <MemberWalletCard
+            onWalletLoaded={setSharedWallet}
             minRequiredUsd={copySubs
               .filter((s) => s.status !== "DISCONNECTED")
               .reduce((maxMin, s) => {
@@ -1030,16 +1035,25 @@ export default function PortalPage() {
                       minute: "2-digit",
                     })
                   : null;
+                const isUnapproved =
+                  String(
+                    sub.verification_status ?? "PENDING_VERIFICATION"
+                  ).toUpperCase() !== "APPROVED";
                 const isAdminOrBillingLocked =
                   sub.paused_by === "ADMIN" ||
                   ["BILLING_HOLD", "BUFFER_DEPLETED", "ADMIN_HOLD"].includes(
                     pauseReason
                   );
-                const isBelowMinBuffer = currentBuffer < minRequiredBuffer;
+                const walletBlocksResume =
+                  sharedWallet !== null &&
+                  (sharedWallet.owedFeesUsd > 0 ||
+                    sharedWallet.balanceUsd <= 0);
                 const resumeLocked =
                   sub.status === "PAUSED" &&
                   !inBufferGrace &&
-                  (isAdminOrBillingLocked || isBelowMinBuffer);
+                  (isUnapproved ||
+                    isAdminOrBillingLocked ||
+                    walletBlocksResume);
 
                 return (
                   <div
