@@ -77,7 +77,7 @@ export async function GET(request: Request) {
         admin
           .from("master_account_daily_snapshots")
           .select(
-            "snapshot_date, account_mode, balance_usd, equity_usd, floating_pnl_usd, peak_equity_usd, lowest_equity_usd, max_drawdown_pct, total_deposits_usd, total_withdrawals_usd, daily_cashflow_usd, updated_at"
+            "snapshot_date, account_mode, account_currency, balance_usd, equity_usd, floating_pnl_usd, peak_equity_usd, lowest_equity_usd, max_drawdown_pct, total_deposits_usd, total_withdrawals_usd, daily_cashflow_usd, updated_at"
           )
           .eq("strategy_id", strategyId)
           .order("snapshot_date", { ascending: true })
@@ -171,6 +171,7 @@ export async function GET(request: Request) {
       {
         has_data: true,
         account_mode: latest ? String(latest.account_mode) : "DEMO",
+        account_currency: latest ? String(latest.account_currency ?? "USD").toUpperCase() : "USD",
         last_updated: latest ? latest.updated_at : null,
         summary: {
           balance_usd: latest ? Number(latest.balance_usd) : null,

@@ -115,6 +115,10 @@ export async function POST(request: Request) {
         String(s.account_mode ?? "DEMO").toUpperCase() === "LIVE"
           ? "LIVE"
           : "DEMO";
+      const accountCurrency =
+        typeof s.account_currency === "string" && s.account_currency.trim()
+          ? s.account_currency.trim().toUpperCase()
+          : "USD";
       const balanceUsd = Number(s.balance_usd);
       const equityUsd = Number(s.equity_usd);
 
@@ -132,6 +136,7 @@ export async function POST(request: Request) {
             strategy_id: strategyId,
             snapshot_date: snapshotDate,
             account_mode: accountMode,
+            account_currency: accountCurrency,
             balance_usd: Math.round(balanceUsd * 100) / 100,
             equity_usd: Math.round(equityUsd * 100) / 100,
             floating_pnl_usd: Math.round(Number(s.floating_pnl_usd ?? 0) * 100) / 100,

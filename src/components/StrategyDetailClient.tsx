@@ -48,15 +48,32 @@ interface ClosedDeal {
 interface MasterHistoryResponse {
   has_data: boolean;
   account_mode?: "LIVE" | "DEMO";
+  account_currency?: string;
   last_updated: string | null;
   summary: HistorySummary | null;
   curve: CurvePoint[];
   deals: ClosedDeal[];
 }
 
-function fmtUsd(val: number | null | undefined): string {
+function fmtMoney(
+  val: number | null | undefined,
+  currency: string
+): string {
   if (val === null || val === undefined || !Number.isFinite(val)) return "—";
-  return `${val < 0 ? "-" : ""}$${Math.abs(val).toLocaleString("en-US", {
+  const isCent = currency.toUpperCase() === "USC";
+  const sign = val < 0 ? "-" : "";
+  const abs = Math.abs(val);
+  if (isCent) {
+    const usd = abs / 100;
+    return `${sign}${abs.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })} USC (${sign}$${usd.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })})`;
+  }
+  return `${sign}$${abs.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -114,6 +131,7 @@ export default function StrategyDetailClient({
   };
 
   const hasData = Boolean(history?.has_data && history.summary);
+  const currency = (history?.account_currency ?? "USD").toUpperCase();
   const summary = history?.summary ?? null;
   const curve = history?.curve ?? [];
   const deals = history?.deals ?? [];
@@ -226,19 +244,19 @@ export default function StrategyDetailClient({
                 <div>
                   <dt className="text-xs text-[#475569]">Lowest equity</dt>
                   <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                    {fmtUsd(summary.lowest_equity_usd)}
+                    {fmtMoney(summary.lowest_equity_usd, currency)}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-[#475569]">Balance</dt>
                   <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                    {fmtUsd(summary.balance_usd)}
+                    {fmtMoney(summary.balance_usd, currency)}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-[#475569]">Equity</dt>
                   <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                    {fmtUsd(summary.equity_usd)}
+                    {fmtMoney(summary.equity_usd, currency)}
                   </dd>
                 </div>
                 <div>
@@ -250,19 +268,19 @@ export default function StrategyDetailClient({
                         : "text-emerald-700"
                     }`}
                   >
-                    {fmtUsd(summary.floating_pnl_usd)}
+                    {fmtMoney(summary.floating_pnl_usd, currency)}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-[#475569]">Deposits</dt>
                   <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                    {fmtUsd(summary.total_deposits_usd)}
+                    {fmtMoney(summary.total_deposits_usd, currency)}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-[#475569]">Withdrawals</dt>
                   <dd className="mt-1 font-mono text-base font-bold text-[#0A1633]">
-                    {fmtUsd(summary.total_withdrawals_usd)}
+                    {fmtMoney(summary.total_withdrawals_usd, currency)}
                   </dd>
                 </div>
                 <div>
@@ -379,10 +397,10 @@ export default function StrategyDetailClient({
                       {d.close_price !== null ? d.close_price : "—"}
                     </td>
                     <td className="px-3 py-2 text-right">
-                      {fmtUsd(d.commission_usd)}
+                      {fmtMoney(d.commission_usd, currency)}
                     </td>
                     <td className="px-3 py-2 text-right">
-                      {fmtUsd(d.swap_usd)}
+                      {fmtMoney(d.swap_usd, currency)}
                     </td>
                     <td
                       className={`px-3 py-2 text-right font-semibold ${
@@ -391,7 +409,7 @@ export default function StrategyDetailClient({
                           : "text-emerald-700"
                       }`}
                     >
-                      {fmtUsd(d.net_pnl_usd)}
+                      {fmtMoney(d.net_pnl_usd, currency)}
                     </td>
                   </tr>
                 ))}
