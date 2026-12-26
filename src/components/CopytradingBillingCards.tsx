@@ -122,7 +122,8 @@ export default function CopytradingBillingCards() {
                 <span>
                   <strong className="text-[#0A1633]">Credit Buffer Rule:</strong>{" "}
                   Minimum $20 prepaid credit buffer per $500 of trading account
-                  balance (e.g., $40 for $1,000, $80 for $2,000).
+                  balance (e.g., $40 for $1,000, $80 for $2,000, and $200 for a
+                  $5,000 account).
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
