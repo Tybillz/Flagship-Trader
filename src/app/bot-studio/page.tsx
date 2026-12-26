@@ -36,7 +36,7 @@ const WORKFLOW_STEPS = [
 
 export default function AutomationLabPage() {
   const [title, setTitle] = useState("");
-  const [platform, setPlatform] = useState<"MT4" | "MT5" | "BOTH">("MT5");
+  const [platform, setPlatform] = useState<"MT5">("MT5");
   const [marketPairs, setMarketPairs] = useState("");
   const [timeframe, setTimeframe] = useState("M15");
   const [budgetTier, setBudgetTier] = useState("Level 2");
@@ -94,7 +94,7 @@ export default function AutomationLabPage() {
     <div className="bg-[#FFFFFF] text-[#0A1633]">
       <PageHeader
         title="Bot Studio"
-        description="Turn your discretionary trading rules into a disciplined, automated MT4/MT5 Expert Advisor or custom indicator."
+        description="Turn your discretionary trading rules into a disciplined, automated MT5 Expert Advisor or custom indicator."
       />
 
       {/* Intake Form */}
@@ -178,12 +178,10 @@ export default function AutomationLabPage() {
                         id="bot-platform"
                         value={platform}
                         onChange={(e) =>
-                          setPlatform(e.target.value as "MT4" | "MT5" | "BOTH")
+                          setPlatform(e.target.value as "MT5")
                         }
                       >
                         <option value="MT5">MetaTrader 5 (MT5)</option>
-                        <option value="MT4">MetaTrader 4 (MT4)</option>
-                        <option value="BOTH">Both MT4 &amp; MT5</option>
                       </Select>
                     </FormField>
                     <FormField label="Engineering tier" htmlFor="bot-tier">

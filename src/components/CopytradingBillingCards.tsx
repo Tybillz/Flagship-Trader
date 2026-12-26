@@ -12,7 +12,7 @@ export default function CopytradingBillingCards() {
         </h2>
         <p className="mt-2 text-sm text-[#475569]">
           Transparent billing for XAUUSD and Multi-Currency Forex copytrading
-          with direct MT4/MT5 broker custody.
+          with direct MT5 broker custody.
         </p>
       </div>
 

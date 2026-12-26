@@ -110,14 +110,14 @@ export async function POST(req: Request) {
 
       if (!boundAccount || !confirmAccount) {
         return NextResponse.json(
-          { error: "MT4/MT5 account number and confirmation are required." },
+          { error: "MT5 account number and confirmation are required." },
           { status: 400 }
         );
       }
 
       if (!ACCOUNT_NUMBER_REGEX.test(boundAccount)) {
         return NextResponse.json(
-          { error: "MT4/MT5 account number must be 4 to 20 digits." },
+          { error: "MT5 account number must be 4 to 20 digits." },
           { status: 400 }
         );
       }

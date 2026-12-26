@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
   if (!ACCOUNT_NUMBER_RE.test(accountNumber)) {
     return NextResponse.json(
-      { error: "Enter a valid numeric MT4/MT5 account number (4–20 digits)." },
+      { error: "Enter a valid numeric MT5 account number (4–20 digits)." },
       { status: 400 }
     );
   }

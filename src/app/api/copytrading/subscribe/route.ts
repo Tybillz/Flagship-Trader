@@ -50,9 +50,9 @@ export async function POST(req: Request) {
     }
 
     const normalizedPlatform = platform.toUpperCase();
-    if (!["MT4", "MT5"].includes(normalizedPlatform)) {
+    if (normalizedPlatform !== "MT5") {
       return NextResponse.json(
-        { error: "Platform must be MT4 or MT5." },
+        { error: "Only MT5 is supported." },
         { status: 400 }
       );
     }

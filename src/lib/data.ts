@@ -89,7 +89,7 @@ export interface Product {
   id: string;
   name: string;
   category: "Expert Advisor" | "Indicator";
-  platform: "MT5" | "MT4 / MT5";
+  platform: "MT5" | "MT5";
   winRate: string;
   maxDD: string;
   usdLifetime: number;
@@ -108,7 +108,7 @@ export const AUTOMATION_TIERS = [
     turnaround: "5–7 Business Days",
     price: "$350+",
     features: [
-      "Custom MT4/MT5 indicator from your exact rules",
+      "Custom MT5 indicator from your exact rules",
       "Non-repainting signal buffers & mobile push alerts",
       "Clean dashboard overlay with win/loss stats",
     ],
