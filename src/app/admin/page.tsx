@@ -4,6 +4,10 @@ import { useEffect, useState, useCallback } from "react";
 import { RevealCredentialButton } from "@/components/RevealCredentialModal";
 import { AdminVerificationControls } from "@/components/AdminVerificationControls";
 import { AdminWalletPanel } from "@/components/AdminWalletPanel";
+import {
+  AdminReporterKeyButtons,
+  AdminHwmDraftsPanel,
+} from "@/components/AdminReporterAndDrafts";
 import Link from "next/link";
 import { Shield, Wrench, Activity, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
@@ -619,6 +623,7 @@ export default function AdminDashboardPage() {
                             subscriptionId={sub.id}
                             accountNumber={sub.account_number}
                           />
+                          <AdminReporterKeyButtons subscriptionId={sub.id} />
                         </>
                       )}
                       {sub.status === "PAUSED" && (
@@ -960,6 +965,8 @@ export default function AdminDashboardPage() {
           </div>
         )}
       </section>
+
+      <AdminHwmDraftsPanel />
     </div>
   );
 }

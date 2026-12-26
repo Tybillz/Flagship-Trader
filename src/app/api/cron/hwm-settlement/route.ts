@@ -14,7 +14,7 @@ function isAuthorizedCron(request: Request): boolean {
   return bearer === secret || headerSecret === secret;
 }
 
-async function handleSettlement(request: Request) {
+async function handleDrafts(request: Request) {
   if (!process.env.CRON_SECRET) {
     return NextResponse.json(
       { error: "CRON_SECRET is not configured." },
@@ -36,22 +36,19 @@ async function handleSettlement(request: Request) {
 
   if (fetchErr) {
     return NextResponse.json(
-      { error: "Failed to load subscriptions for settlement." },
+      { error: "Failed to load subscriptions for draft generation." },
       { status: 500 }
     );
   }
 
-  let processed = 0;
+  let drafted = 0;
   let skipped = 0;
-  let pausedForBuffer = 0;
   let failed = 0;
 
   for (const sub of subs ?? []) {
-    // Single atomic DB transaction: idempotency check, fee deduction (or
-    // unpaid owed_fees_usd recording), ledger entry, HWM settlement log,
-    // HWM update, and shared 1-hour grace on wallet depletion.
+    // Draft-only: never charges client_wallets or updates hwm_usd.
     const { data: result, error: rpcErr } = await admin.rpc(
-      "settle_subscription_hwm",
+      "create_hwm_fee_draft",
       {
         p_subscription_id: sub.id,
         p_settlement_date: settlementDate,
@@ -59,7 +56,6 @@ async function handleSettlement(request: Request) {
     );
 
     if (rpcErr || !result) {
-      console.error("HWM settlement RPC error:", rpcErr);
       failed++;
       continue;
     }
@@ -69,23 +65,22 @@ async function handleSettlement(request: Request) {
       continue;
     }
 
-    processed++;
-    pausedForBuffer += Number(result.paused_for_buffer ?? 0);
+    drafted++;
   }
 
   return NextResponse.json({
     settlement_date: settlementDate,
-    processed,
+    mode: "DRAFT_ONLY",
+    drafted,
     skipped,
     failed,
-    paused_for_buffer: pausedForBuffer,
   });
 }
 
 export async function GET(request: Request) {
-  return handleSettlement(request);
+  return handleDrafts(request);
 }
 
 export async function POST(request: Request) {
-  return handleSettlement(request);
+  return handleDrafts(request);
 }
