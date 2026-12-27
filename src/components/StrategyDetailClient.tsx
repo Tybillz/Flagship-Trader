@@ -131,15 +131,15 @@ export default function StrategyDetailClient({
   };
 
   const hasData = Boolean(history?.has_data && history.summary);
-  const isEchobeatCentDisplay =
-    strategy.id === "echobeat-multi-currency-aggregator";
-  const currency = isEchobeatCentDisplay
+  const isCentLiveDisplay =
+    strategy.id === "echobeat-multi-currency-aggregator" ||
+    strategy.id === "gold-volatility-accelerator";
+  const currency = isCentLiveDisplay
     ? "USC"
     : (history?.account_currency ?? "USD").toUpperCase();
-  const displayAccountMode =
-    isEchobeatCentDisplay && history?.account_mode === "DEMO"
-      ? "LIVE"
-      : history?.account_mode;
+  const displayAccountMode = isCentLiveDisplay
+    ? "LIVE"
+    : history?.account_mode;
   const summary = history?.summary ?? null;
   const curve = history?.curve ?? [];
   const deals = history?.deals ?? [];
@@ -228,7 +228,7 @@ export default function StrategyDetailClient({
               )}
             </div>
 
-            {isEchobeatCentDisplay && (
+            {isCentLiveDisplay && (
               <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
                 Live account. Amounts are shown as cent-account equivalents.
               </p>
