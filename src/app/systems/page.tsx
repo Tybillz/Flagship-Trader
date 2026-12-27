@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X, CheckCircle2, ArrowRight } from "lucide-react";
 import { STRATEGIES, Strategy } from "@/lib/data";
@@ -34,6 +34,15 @@ export default function StrategiesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selected) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selected]);
 
   const handleCopySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -266,8 +275,8 @@ export default function StrategiesPage() {
           aria-modal="true"
           aria-labelledby="copy-modal-title"
         >
-          <div className="w-full max-w-md rounded-lg border border-[#DCE3F0] bg-[#FFFFFF] p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-4">
+          <div className="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-[#DCE3F0] bg-[#FFFFFF] shadow-xl">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#DCE3F0] px-6 py-4">
               <div>
                 <p className="text-xs font-medium text-[#1644C4]">
                   {selected.market}
@@ -289,8 +298,9 @@ export default function StrategiesPage() {
               </button>
             </div>
 
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
             {errorMsg && (
-              <div className="mt-4 rounded-md border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-900">
+              <div className="mb-4 rounded-md border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-900">
                 {errorMsg}{" "}
                 <Link href="/member-area" className="font-semibold underline">
                   Go to Portal →
@@ -299,7 +309,7 @@ export default function StrategiesPage() {
             )}
 
             {submitted ? (
-              <div className="mt-6 rounded-md border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950">
+              <div className="mt-2 rounded-md border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950">
                 <div className="flex items-center gap-2 font-semibold">
                   <CheckCircle2 className="h-5 w-5 text-emerald-700" />
                   Subscription Queued
@@ -319,8 +329,8 @@ export default function StrategiesPage() {
                 </ButtonLink>
               </div>
             ) : (
-              <form onSubmit={handleCopySubmit} className="mt-5 space-y-4">
-                <div className="rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] px-3.5 py-2.5 text-xs text-[#334155]">
+              <form onSubmit={handleCopySubmit} className="space-y-3.5">
+                <div className="rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] px-3 py-2 text-xs leading-snug text-[#334155]">
                   <p>
                     {selected.id === "gold-momentum-engine"
                       ? "Recommended: HFM Pro ECN account. Using the same broker helps your trades match ours more closely. Results can still differ."
@@ -334,11 +344,11 @@ export default function StrategiesPage() {
                     href="https://www.hfm.com/sv/en/?refid=357521"
                     target="_blank"
                     rel="noopener noreferrer sponsored"
-                    className="mt-2.5 inline-flex items-center justify-center rounded-md bg-[#0A1633] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#162752] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
+                    className="mt-2 inline-flex items-center justify-center rounded-md bg-[#0A1633] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#162752] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
                   >
                     Open an HFM account
                   </a>
-                  <p className="mt-1.5 text-[11px] text-[#64748B]">
+                  <p className="mt-1 text-[11px] text-[#64748B]">
                     We may earn a commission from HFM if you use this link.
                   </p>
                 </div>
@@ -451,6 +461,7 @@ export default function StrategiesPage() {
                 </Button>
               </form>
             )}
+            </div>
           </div>
         </div>
       )}
