@@ -29,9 +29,9 @@ export const STRATEGIES: Strategy[] = [
     masterBalance: "—",
     profitFactor: "—",
     instruments: ["XAUUSD"],
-    riskProfile: "Balanced",
+    riskProfile: "Aggressive",
     description:
-      "Selective trend-continuation execution on XAUUSD engineered for lower drawdown, disciplined risk per trade, and steady compounding.",
+      "Automated gold (XAUUSD) strategy that builds positions in steps and closes them at a shared target. It needs room for large drawdowns while trades stay open. Recovery is not guaranteed, and you could lose a large part of your balance.",
   },
   {
     id: "gold-momentum-engine",
@@ -45,9 +45,9 @@ export const STRATEGIES: Strategy[] = [
     masterBalance: "—",
     profitFactor: "—",
     instruments: ["XAUUSD"],
-    riskProfile: "Conservative",
+    riskProfile: "Balanced",
     description:
-      "Session-aware XAUUSD execution balancing breakout entries with structured stop-losses and adaptive risk management.",
+      "Session-aware XAUUSD execution balancing breakout entries with structured stop-losses and adaptive risk management. Up to 5 trades at 0.01 lot per $200, with stop losses of 20 to 60 pips. Losses can add up across open trades, and slippage may increase them.",
   },
   {
     id: "gold-volatility-accelerator",
@@ -64,7 +64,7 @@ export const STRATEGIES: Strategy[] = [
     instruments: ["XAUUSD"],
     riskProfile: "Aggressive",
     description:
-      "High-beta XAUUSD hedge model with wider equity swings and trailing profit protection.",
+      "Automated gold (XAUUSD) strategy using hedging and step-up position sizing. It needs room for wide equity swings while trades stay open. Recovery is not guaranteed, and you could lose a large part of your balance.",
   },
   {
     id: "echobeat-multi-currency-aggregator",
