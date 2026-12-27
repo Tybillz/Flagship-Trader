@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { WHATSAPP_CONTACTS } from "@/lib/whatsapp";
 
 export function Footer() {
   return (
@@ -28,6 +29,19 @@ export function Footer() {
               High-Water Mark 70/30 profit alignment with direct-broker capital
               isolation.
             </p>
+            <div className="mt-4 flex flex-col gap-1.5 text-sm">
+              {WHATSAPP_CONTACTS.map((contact) => (
+                <a
+                  key={contact.href}
+                  href={contact.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-fit transition-colors hover:text-blue-accent-light"
+                >
+                  {contact.label}
+                </a>
+              ))}
+            </div>
           </div>
 
           <div>
