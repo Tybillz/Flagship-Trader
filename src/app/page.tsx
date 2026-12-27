@@ -298,105 +298,110 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <h2 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-              Compare the gold strategies
+              Compare the strategies
             </h2>
             <p className="mt-3 text-base text-blue-muted-light">
-              Both systems trade XAUUSD inside your own MT5 broker account
-              under the same 70/30 High-Water Mark structure.
+              All strategies trade inside your own MT5 broker account under the
+              same 70/30 High-Water Mark structure.
             </p>
           </div>
 
           <div className="mt-10 overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[880px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b-2 border-navy">
-                  <th className="w-1/4 py-4 pr-6 font-semibold text-blue-muted-light">
+                  <th className="w-40 py-4 pr-6 font-semibold text-blue-muted-light">
                     Specification
                   </th>
-                  <th className="w-[37.5%] py-4 pr-6 text-lg font-bold text-navy">
-                    {shield?.name ?? "Gold Capital Shield"}
-                  </th>
-                  <th className="w-[37.5%] py-4 text-lg font-bold text-navy">
-                    {accelerator?.name ?? "Gold Volatility Accelerator"}
-                  </th>
+                  {STRATEGIES.map((s) => (
+                    <th
+                      key={s.id}
+                      className="min-w-[180px] py-4 pr-6 text-base font-bold text-navy last:pr-0"
+                    >
+                      {s.name}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-blue-border-light">
                 <tr>
-                  <td className="py-4 pr-6 font-medium text-blue-muted-light">
+                  <td className="py-4 pr-6 align-top font-medium text-blue-muted-light">
                     Overview
                   </td>
-                  <td className="py-4 pr-6 leading-relaxed text-navy">
-                    {shield?.description}
-                  </td>
-                  <td className="py-4 leading-relaxed text-navy">
-                    {accelerator?.description}
-                  </td>
+                  {STRATEGIES.map((s) => (
+                    <td
+                      key={s.id}
+                      className="py-4 pr-6 align-top leading-relaxed text-navy last:pr-0"
+                    >
+                      {s.description}
+                    </td>
+                  ))}
                 </tr>
                 <tr>
                   <td className="py-4 pr-6 font-medium text-blue-muted-light">
                     Market
                   </td>
-                  <td className="py-4 pr-6 font-mono text-navy">
-                    {shield?.market}
-                  </td>
-                  <td className="py-4 font-mono text-navy">
-                    {accelerator?.market}
-                  </td>
+                  {STRATEGIES.map((s) => (
+                    <td
+                      key={s.id}
+                      className="py-4 pr-6 font-mono text-navy last:pr-0"
+                    >
+                      {s.market}
+                    </td>
+                  ))}
                 </tr>
                 <tr>
                   <td className="py-4 pr-6 font-medium text-blue-muted-light">
                     Risk profile
                   </td>
-                  <td className="py-4 pr-6 font-semibold text-blue-accent-text">
-                    {shield?.riskProfile}
-                  </td>
-                  <td className="py-4 font-semibold text-blue-accent-text">
-                    {accelerator?.riskProfile}
-                  </td>
+                  {STRATEGIES.map((s) => (
+                    <td
+                      key={s.id}
+                      className="py-4 pr-6 font-semibold text-blue-accent-text last:pr-0"
+                    >
+                      {s.riskProfile}
+                    </td>
+                  ))}
                 </tr>
                 <tr>
                   <td className="py-4 pr-6 font-medium text-blue-muted-light">
                     Min deposit
                   </td>
-                  <td className="py-4 pr-6 font-mono text-navy">
-                    {shield?.minDeposit}
-                  </td>
-                  <td className="py-4 font-mono text-navy">
-                    {accelerator?.minDeposit}
-                  </td>
+                  {STRATEGIES.map((s) => (
+                    <td
+                      key={s.id}
+                      className="py-4 pr-6 font-mono text-navy last:pr-0"
+                    >
+                      {s.minDeposit}
+                    </td>
+                  ))}
                 </tr>
                 <tr>
                   <td className="py-4 pr-6 font-medium text-blue-muted-light">
                     Max drawdown (listed)
                   </td>
-                  <td className="py-4 pr-6 font-mono text-navy">
-                    {shield?.maxDD}
-                  </td>
-                  <td className="py-4 font-mono text-navy">
-                    {accelerator?.maxDD}
-                  </td>
+                  {STRATEGIES.map((s) => (
+                    <td
+                      key={s.id}
+                      className="py-4 pr-6 font-mono text-navy last:pr-0"
+                    >
+                      {s.maxDD}
+                    </td>
+                  ))}
                 </tr>
                 <tr>
                   <td className="py-4 pr-6" />
-                  <td className="py-5 pr-6">
-                    <Link
-                      href={`/systems/${shield?.slug ?? "gold-capital-shield"}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-accent-text transition-colors hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-accent"
-                    >
-                      View Gold Capital Shield
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </td>
-                  <td className="py-5">
-                    <Link
-                      href={`/systems/${accelerator?.slug ?? "gold-volatility-accelerator"}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-accent-text transition-colors hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-accent"
-                    >
-                      View Gold Volatility Accelerator
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </td>
+                  {STRATEGIES.map((s) => (
+                    <td key={s.id} className="py-5 pr-6 last:pr-0">
+                      <Link
+                        href={`/systems/${s.slug}`}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-accent-text transition-colors hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-accent"
+                      >
+                        View {s.name}
+                        <ArrowRight className="h-4 w-4 shrink-0" />
+                      </Link>
+                    </td>
+                  ))}
                 </tr>
               </tbody>
             </table>
