@@ -7,6 +7,7 @@ import { Strategy } from "@/lib/data";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import DailyPnlCalendar from "@/components/DailyPnlCalendar";
 
 interface HistorySummary {
   balance_usd: number | null;
@@ -45,6 +46,19 @@ interface ClosedDeal {
   net_pnl_usd: number;
 }
 
+interface OpeningCost {
+  deal_ticket: number;
+  close_time: string;
+  commission_usd: number;
+  swap_usd: number;
+}
+
+interface CashflowEvent {
+  deal_ticket: number;
+  close_time: string;
+  amount_usd: number;
+}
+
 interface MasterHistoryResponse {
   has_data: boolean;
   account_mode?: "LIVE" | "DEMO";
@@ -53,6 +67,8 @@ interface MasterHistoryResponse {
   summary: HistorySummary | null;
   curve: CurvePoint[];
   deals: ClosedDeal[];
+  opening_costs?: OpeningCost[];
+  cashflows?: CashflowEvent[];
 }
 
 function fmtMoney(
@@ -386,7 +402,26 @@ export default function StrategyDetailClient({
         )}
       </Section>
 
-      {/* 3. Verified Closed Trades */}
+      {/* 3. Daily P&L Calendar */}
+      <Section>
+        <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
+          Daily P&amp;L
+        </h2>
+        {!hasData || deals.length === 0 ? (
+          <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
+            No verified data yet.
+          </div>
+        ) : (
+          <DailyPnlCalendar
+            deals={deals}
+            openingCosts={history?.opening_costs ?? []}
+            cashflows={history?.cashflows ?? []}
+            currency={currency}
+          />
+        )}
+      </Section>
+
+      {/* 4. Verified Closed Trades */}
       <Section>
         <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
           Closed trade history

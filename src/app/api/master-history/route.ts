@@ -121,9 +121,26 @@ export async function GET(request: Request) {
     const closedTrades = dealList.filter((d) =>
       ["OUT", "OUT_BY", "INOUT"].includes(String(d.entry_type).toUpperCase())
     );
+    const openingCosts = dealList
+      .filter(
+        (d) =>
+          String(d.entry_type).toUpperCase() === "IN" &&
+          (Number(d.commission_usd ?? 0) !== 0 || Number(d.swap_usd ?? 0) !== 0)
+      )
+      .map((d) => ({
+        deal_ticket: d.deal_ticket,
+        close_time: d.close_time,
+        commission_usd: Number(d.commission_usd ?? 0),
+        swap_usd: Number(d.swap_usd ?? 0),
+      }));
     const cashflows = dealList.filter((d) =>
       ["BALANCE", "CREDIT"].includes(String(d.deal_type).toUpperCase())
     );
+    const cashflowEvents = cashflows.map((d) => ({
+      deal_ticket: d.deal_ticket,
+      close_time: d.close_time,
+      amount_usd: Number(d.net_pnl_usd ?? 0),
+    }));
 
     const wins = closedTrades.filter((d) => Number(d.net_pnl_usd) > 0);
     const losses = closedTrades.filter((d) => Number(d.net_pnl_usd) < 0);
@@ -193,7 +210,14 @@ export async function GET(request: Request) {
           profit_factor: profitFactor,
         },
         curve,
+        snapshots: snapList.map((s) => ({
+          snapshot_date: String(s.snapshot_date),
+          balance_usd: Number(s.balance_usd),
+          daily_cashflow_usd: Number(s.daily_cashflow_usd ?? 0),
+        })),
         deals: closedTrades,
+        opening_costs: openingCosts,
+        cashflows: cashflowEvents,
       },
       {
         status: 200,
