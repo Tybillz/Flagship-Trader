@@ -75,13 +75,13 @@ export const STRATEGIES: Strategy[] = [
     maxDD: "—",
     winRate: "—",
     maxHardStop: "35.0%",
-    minDeposit: "20,000 USC",
+    minDeposit: "50,000 USC",
     masterBalance: "—",
     profitFactor: "—",
     instruments: ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD"],
     riskProfile: "Balanced",
     description:
-      "Strategic Trend continuation model with medium equity swings and trailing profit protection.",
+      "Automated multi-currency strategy that follows trends and uses recovery/grid orders. It needs room for drawdowns while trades stay open. Recovery is not guaranteed, and you could lose a large part of your balance.",
   },
 ];
 
