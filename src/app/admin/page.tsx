@@ -40,6 +40,8 @@ interface CopySubscription {
   rejection_reason?: string | null;
   password_reset_allowed?: boolean | null;
   pause_reason?: string | null;
+  hfm_credit_claimed?: boolean | null;
+  hfm_credit_marked_at?: string | null;
   metaapi_account_id: string | null;
 }
 
@@ -162,7 +164,7 @@ export default function AdminDashboardPage() {
 
   const saveCopySub = async (
     sub: CopySubscription,
-    override?: Partial<CopySubscription>
+    override?: Partial<CopySubscription> & { action?: string }
   ) => {
     setSavingId(sub.id);
     setLoadError(null);
@@ -624,6 +626,36 @@ export default function AdminDashboardPage() {
                             accountNumber={sub.account_number}
                           />
                           <AdminReporterKeyButtons subscriptionId={sub.id} />
+                          {sub.hfm_credit_claimed && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              {sub.hfm_credit_marked_at ? (
+                                <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
+                                  HFM credit added:{" "}
+                                  {new Date(
+                                    sub.hfm_credit_marked_at
+                                  ).toLocaleDateString()}
+                                </span>
+                              ) : (
+                                <>
+                                  <span className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900">
+                                    HFM credit claimed: verify
+                                  </span>
+                                  <button
+                                    type="button"
+                                    disabled={savingId === sub.id}
+                                    onClick={() =>
+                                      saveCopySub(sub, {
+                                        action: "MARK_HFM_CREDIT_ADDED",
+                                      })
+                                    }
+                                    className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                                  >
+                                    Mark credit added
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          )}
                         </>
                       )}
                       {sub.status === "PAUSED" && (

@@ -55,6 +55,43 @@ export async function PATCH(
       updatePayload.pause_reason = "ADMIN_HOLD";
     } else if (action === "REQUEST_NEW_PASSWORD") {
       updatePayload.password_reset_allowed = true;
+    } else if (action === "MARK_HFM_CREDIT_ADDED") {
+      const { data: claimSub, error: claimErr } = await admin
+        .from("copy_subscriptions")
+        .select("id, user_id, hfm_credit_claimed, hfm_credit_marked_at")
+        .eq("id", id)
+        .single();
+
+      if (claimErr || !claimSub) {
+        return NextResponse.json(
+          { error: "Subscription not found." },
+          { status: 404 }
+        );
+      }
+
+      if (!claimSub.hfm_credit_claimed) {
+        return NextResponse.json(
+          { error: "Client did not claim HFM credit on this subscription." },
+          { status: 400 }
+        );
+      }
+
+      const { data: alreadyMarked } = await admin
+        .from("copy_subscriptions")
+        .select("id, hfm_credit_marked_at")
+        .eq("user_id", claimSub.user_id)
+        .not("hfm_credit_marked_at", "is", null)
+        .limit(1)
+        .maybeSingle();
+
+      if (alreadyMarked) {
+        return NextResponse.json(
+          { error: "HFM credit has already been marked for this client." },
+          { status: 409 }
+        );
+      }
+
+      updatePayload.hfm_credit_marked_at = new Date().toISOString();
     } else {
       return NextResponse.json(
         { error: "Invalid admin action." },

@@ -30,6 +30,7 @@ export default function StrategiesPage() {
   const [accountId, setAccountId] = useState("");
   const [tradingPassword, setTradingPassword] = useState("");
   const [passwordConsent, setPasswordConsent] = useState(false);
+  const [hfmCreditClaimed, setHfmCreditClaimed] = useState(false);
   const [riskMultiplier, setRiskMultiplier] = useState("1.0");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -76,6 +77,7 @@ export default function StrategiesPage() {
           risk_multiplier: Number(riskMultiplier),
           trading_password: tradingPassword,
           password_consent: passwordConsent,
+          hfm_credit_claimed: hfmCreditClaimed,
         }),
       });
       const data = await res.json();
@@ -95,6 +97,7 @@ export default function StrategiesPage() {
 
   const closeModal = () => {
     setSelected(null);
+    setHfmCreditClaimed(false);
     setSubmitted(false);
     setErrorMsg(null);
     setAccountId("");
@@ -352,6 +355,15 @@ export default function StrategiesPage() {
                     We may earn a commission from HFM if you use this link.
                   </p>
                 </div>
+                <label className="flex items-start gap-2.5 rounded-md border border-[#DCE3F0] bg-[#FFFFFF] px-3 py-2 text-xs text-[#334155]">
+                  <input
+                    type="checkbox"
+                    checked={hfmCreditClaimed}
+                    onChange={(e) => setHfmCreditClaimed(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CBD5E1]"
+                  />
+                  <span>I opened this HFM account using your link.</span>
+                </label>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormField label="Platform" htmlFor="copy-platform">
                     <Select

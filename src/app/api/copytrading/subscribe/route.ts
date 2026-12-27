@@ -135,6 +135,7 @@ export async function POST(req: Request) {
         verification_status: "PENDING_VERIFICATION",
         rejection_reason: null,
         password_reset_allowed: false,
+        hfm_credit_claimed: Boolean(body.hfm_credit_claimed),
       })
       .select()
       .single();
