@@ -234,11 +234,27 @@ export default function StrategyDetailClient({
               </p>
             )}
 
-            <p className="mt-3 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] px-3.5 py-2 text-xs text-[#334155]">
-              {strategy.id === "gold-momentum-engine"
-                ? "Recommended: HFM Pro ECN account. Using the same broker helps your trades match ours more closely. Results can still differ."
-                : "Recommended broker: HFM. Using the same broker helps your trades match ours more closely. Results can still differ."}
-            </p>
+            <div className="mt-3 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] px-3.5 py-2.5 text-xs text-[#334155]">
+              <p>
+                {strategy.id === "gold-momentum-engine"
+                  ? "Recommended: HFM Pro ECN account. Using the same broker helps your trades match ours more closely. Results can still differ."
+                  : "Recommended broker: HFM. Using the same broker helps your trades match ours more closely. Results can still differ."}{" "}
+                Open your HFM account with our link and get $10 wallet credit
+                toward profit-share fees. Once per client, added after we confirm
+                your account and copying starts. Credit cannot be withdrawn.
+              </p>
+              <a
+                href="https://www.hfm.com/sv/en/?refid=357521"
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                className="mt-2.5 inline-flex items-center justify-center rounded-md bg-[#0A1633] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#162752] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
+              >
+                Open an HFM account
+              </a>
+              <p className="mt-1.5 text-[11px] text-[#64748B]">
+                We may earn a commission from HFM if you use this link.
+              </p>
+            </div>
 
             {loading ? (
               <p className="mt-6 text-sm text-[#475569]">Loading verified data…</p>
