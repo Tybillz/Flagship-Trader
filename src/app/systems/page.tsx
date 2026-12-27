@@ -320,6 +320,11 @@ export default function StrategiesPage() {
               </div>
             ) : (
               <form onSubmit={handleCopySubmit} className="mt-5 space-y-4">
+                <p className="rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] px-3.5 py-2 text-xs text-[#334155]">
+                  {selected.id === "gold-momentum-engine"
+                    ? "Recommended: HFM Pro ECN account. Using the same broker helps your trades match ours more closely. Results can still differ."
+                    : "Recommended broker: HFM. Using the same broker helps your trades match ours more closely. Results can still differ."}
+                </p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormField label="Platform" htmlFor="copy-platform">
                     <Select

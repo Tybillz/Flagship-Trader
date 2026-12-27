@@ -47,7 +47,7 @@ export const STRATEGIES: Strategy[] = [
     instruments: ["XAUUSD"],
     riskProfile: "Balanced",
     description:
-      "Session-aware XAUUSD execution balancing breakout entries with structured stop-losses and adaptive risk management. Up to 5 trades at 0.01 lot per $200, with stop losses of 20 to 60 pips. Losses can add up across open trades, and slippage may increase them.",
+      "Session-aware XAUUSD execution balancing breakout entries with structured stop-losses and adaptive risk management. Losses can add up across open trades, and slippage may increase them.",
   },
   {
     id: "gold-volatility-accelerator",

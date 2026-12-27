@@ -234,6 +234,12 @@ export default function StrategyDetailClient({
               </p>
             )}
 
+            <p className="mt-3 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] px-3.5 py-2 text-xs text-[#334155]">
+              {strategy.id === "gold-momentum-engine"
+                ? "Recommended: HFM Pro ECN account. Using the same broker helps your trades match ours more closely. Results can still differ."
+                : "Recommended broker: HFM. Using the same broker helps your trades match ours more closely. Results can still differ."}
+            </p>
+
             {loading ? (
               <p className="mt-6 text-sm text-[#475569]">Loading verified data…</p>
             ) : !hasData || !summary ? (
