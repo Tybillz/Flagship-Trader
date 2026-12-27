@@ -75,7 +75,7 @@ export const STRATEGIES: Strategy[] = [
     maxDD: "—",
     winRate: "—",
     maxHardStop: "35.0%",
-    minDeposit: "$250",
+    minDeposit: "25,000 USC",
     masterBalance: "—",
     profitFactor: "—",
     instruments: ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD"],
