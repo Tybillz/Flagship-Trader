@@ -11,6 +11,11 @@ import {
 import Link from "next/link";
 import { Shield, Wrench, Activity, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
+import {
+  InactivityGuard,
+  isInactivityExpired,
+  clearInactivityTimer,
+} from "@/components/InactivityGuard";
 
 interface BotRequest {
   id: string;
@@ -88,6 +93,13 @@ export default function AdminDashboardPage() {
   const [approvingRef, setApprovingRef] = useState<string | null>(null);
   const [rejectingRef, setRejectingRef] = useState<string | null>(null);
 
+  const clearAdminData = useCallback(() => {
+    setBotRequests([]);
+    setCopySubs([]);
+    setPendingPayments([]);
+    setAuthState("unauth");
+  }, []);
+
   const loadOverview = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
@@ -97,6 +109,15 @@ export default function AdminDashboardPage() {
     if (!token) {
       setAuthState("unauth");
       setLoading(false);
+      return;
+    }
+
+    if (isInactivityExpired()) {
+      clearInactivityTimer();
+      await supabase.auth.signOut({ scope: "local" });
+      setAuthState("unauth");
+      setLoading(false);
+      window.location.href = "/member-area?reason=inactivity";
       return;
     }
 
@@ -274,6 +295,10 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <InactivityGuard
+        active={authState === "ok" && !loading}
+        onTimeout={clearAdminData}
+      />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#1644C4]">

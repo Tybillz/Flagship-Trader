@@ -8,6 +8,13 @@ import { supabase } from "@/lib/supabase/client";
 import { CopyButton } from "@/components/CopyButton";
 import { UpdateTradingPasswordCard } from "@/components/UpdateTradingPasswordCard";
 import { MemberWalletCard } from "@/components/MemberWalletCard";
+import {
+  InactivityGuard,
+  INACTIVITY_MESSAGE,
+  isInactivityExpired,
+  resetInactivityTimer,
+  clearInactivityTimer,
+} from "@/components/InactivityGuard";
 
 interface MemberOrderRow {
   reference: string;
@@ -328,7 +335,20 @@ export default function PortalPage() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reason") === "inactivity") {
+      setAuthMessage(INACTIVITY_MESSAGE);
+    }
+
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (data.user && isInactivityExpired()) {
+        clearInactivityTimer();
+        await supabase.auth.signOut({ scope: "local" });
+        setUser(null);
+        setAuthMessage(INACTIVITY_MESSAGE);
+        setLoading(false);
+        return;
+      }
       setUser(data.user ?? null);
       if (data.user) loadPortalData(data.user.id);
       setLoading(false);
@@ -337,6 +357,13 @@ export default function PortalPage() {
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         const currentUser = session?.user ?? null;
+        if (currentUser && isInactivityExpired()) {
+          clearInactivityTimer();
+          void supabase.auth.signOut({ scope: "local" });
+          setUser(null);
+          setAuthMessage(INACTIVITY_MESSAGE);
+          return;
+        }
         setUser(currentUser);
         if (currentUser) loadPortalData(currentUser.id);
       }
@@ -346,6 +373,15 @@ export default function PortalPage() {
       listener.subscription.unsubscribe();
     };
   }, [loadPortalData]);
+
+  const clearPrivateData = useCallback(() => {
+    setUser(null);
+    setLicenses([]);
+    setCopySubs([]);
+    setBotRequests([]);
+    setDisconnectTarget(null);
+    setSelectedLicenseId("");
+  }, []);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -357,7 +393,11 @@ export default function PortalPage() {
         email,
         password,
       });
-      if (error) setAuthError(error.message);
+      if (error) {
+        setAuthError(error.message);
+      } else {
+        resetInactivityTimer();
+      }
     } else {
       const { error } = await supabase.auth.signUp({ email, password });
       if (error) {
@@ -577,6 +617,7 @@ export default function PortalPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <InactivityGuard active={Boolean(user)} onTimeout={clearPrivateData} />
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[#1644C4]">
@@ -591,7 +632,10 @@ export default function PortalPage() {
         </div>
         <button
           type="button"
-          onClick={() => supabase.auth.signOut()}
+          onClick={() => {
+            clearInactivityTimer();
+            void supabase.auth.signOut({ scope: "local" });
+          }}
           className="inline-flex w-fit items-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-[#FAFAFA]"
         >
           <LogOut className="h-4 w-4" />
