@@ -108,6 +108,8 @@ function fmtDateTime(iso: string | null | undefined): string {
   });
 }
 
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100, 200] as const;
+
 export default function StrategyDetailClient({
   strategy,
 }: {
@@ -116,6 +118,8 @@ export default function StrategyDetailClient({
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(true);
   const [history, setHistory] = useState<MasterHistoryResponse | null>(null);
+  const [pageSize, setPageSize] = useState<number>(20);
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   useEffect(() => {
     let active = true;
@@ -159,6 +163,11 @@ export default function StrategyDetailClient({
   const summary = history?.summary ?? null;
   const curve = history?.curve ?? [];
   const deals = history?.deals ?? [];
+  const totalPages = Math.max(1, Math.ceil(deals.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIdx = (safePage - 1) * pageSize;
+  const endIdx = Math.min(startIdx + pageSize, deals.length);
+  const visibleDeals = deals.slice(startIdx, endIdx);
 
   const equitySeries = curve.map((c) => c.equity);
   const minVal = equitySeries.length > 0 ? Math.min(...equitySeries) * 0.99 : 0;
@@ -423,70 +432,126 @@ export default function StrategyDetailClient({
 
       {/* 4. Verified Closed Trades */}
       <Section>
-        <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
-          Closed trade history
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
+            Closed trade history
+          </h2>
+          {hasData && deals.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[#475569]">
+              <span className="font-mono">
+                Showing {startIdx + 1}–{endIdx} of {deals.length}
+              </span>
+              <label className="inline-flex items-center gap-1.5">
+                <span>Rows:</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    setPageSize(Number(e.target.value));
+                    setCurrentPage(1);
+                  }}
+                  className="rounded-md border border-[#DCE3F0] bg-[#FFFFFF] px-2 py-1 font-mono text-xs font-medium text-[#0A1633] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
+                >
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+        </div>
         {!hasData || deals.length === 0 ? (
           <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
             No verified data yet.
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#DCE3F0] bg-[#FFFFFF]">
-            <table className="w-full min-w-[780px] text-left text-xs">
-              <thead className="border-b border-[#DCE3F0] bg-[#F5F7FB] font-mono text-[11px] uppercase text-[#475569]">
-                <tr>
-                  <th className="px-3 py-2.5">Symbol</th>
-                  <th className="px-3 py-2.5">Type</th>
-                  <th className="px-3 py-2.5">Lots</th>
-                  <th className="px-3 py-2.5">Open Time</th>
-                  <th className="px-3 py-2.5">Open Price</th>
-                  <th className="px-3 py-2.5">Close Time</th>
-                  <th className="px-3 py-2.5">Close Price</th>
-                  <th className="px-3 py-2.5 text-right">Comm.</th>
-                  <th className="px-3 py-2.5 text-right">Swap</th>
-                  <th className="px-3 py-2.5 text-right">Net P&amp;L</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#DCE3F0] font-mono">
-                {deals.map((d) => (
-                  <tr key={d.deal_ticket} className="hover:bg-[#F5F7FB]/60">
-                    <td className="px-3 py-2 font-semibold text-[#0A1633]">
-                      {d.symbol ?? "—"}
-                    </td>
-                    <td className="px-3 py-2">{d.deal_type}</td>
-                    <td className="px-3 py-2">{Number(d.volume).toFixed(2)}</td>
-                    <td className="px-3 py-2 text-[#475569]">
-                      {fmtDateTime(d.open_time)}
-                    </td>
-                    <td className="px-3 py-2">
-                      {d.open_price !== null ? d.open_price : "—"}
-                    </td>
-                    <td className="px-3 py-2 text-[#475569]">
-                      {fmtDateTime(d.close_time)}
-                    </td>
-                    <td className="px-3 py-2">
-                      {d.close_price !== null ? d.close_price : "—"}
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      {fmtMoney(d.commission_usd, currency)}
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      {fmtMoney(d.swap_usd, currency)}
-                    </td>
-                    <td
-                      className={`px-3 py-2 text-right font-semibold ${
-                        Number(d.net_pnl_usd) < 0
-                          ? "text-red-700"
-                          : "text-emerald-700"
-                      }`}
-                    >
-                      {fmtMoney(d.net_pnl_usd, currency)}
-                    </td>
+          <>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-[#DCE3F0] bg-[#FFFFFF]">
+              <table className="w-full min-w-[780px] text-left text-xs">
+                <thead className="border-b border-[#DCE3F0] bg-[#F5F7FB] font-mono text-[11px] uppercase text-[#475569]">
+                  <tr>
+                    <th className="px-3 py-2.5">Symbol</th>
+                    <th className="px-3 py-2.5">Type</th>
+                    <th className="px-3 py-2.5">Lots</th>
+                    <th className="px-3 py-2.5">Open Time</th>
+                    <th className="px-3 py-2.5">Open Price</th>
+                    <th className="px-3 py-2.5">Close Time</th>
+                    <th className="px-3 py-2.5">Close Price</th>
+                    <th className="px-3 py-2.5 text-right">Comm.</th>
+                    <th className="px-3 py-2.5 text-right">Swap</th>
+                    <th className="px-3 py-2.5 text-right">Net P&amp;L</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#DCE3F0] font-mono">
+                  {visibleDeals.map((d) => (
+                    <tr key={d.deal_ticket} className="hover:bg-[#F5F7FB]/60">
+                      <td className="px-3 py-2 font-semibold text-[#0A1633]">
+                        {d.symbol ?? "—"}
+                      </td>
+                      <td className="px-3 py-2">{d.deal_type}</td>
+                      <td className="px-3 py-2">{Number(d.volume).toFixed(2)}</td>
+                      <td className="px-3 py-2 text-[#475569]">
+                        {fmtDateTime(d.open_time)}
+                      </td>
+                      <td className="px-3 py-2">
+                        {d.open_price !== null ? d.open_price : "—"}
+                      </td>
+                      <td className="px-3 py-2 text-[#475569]">
+                        {fmtDateTime(d.close_time)}
+                      </td>
+                      <td className="px-3 py-2">
+                        {d.close_price !== null ? d.close_price : "—"}
+                      </td>
+                      <td className="px-3 py-2 text-right">
+                        {fmtMoney(d.commission_usd, currency)}
+                      </td>
+                      <td className="px-3 py-2 text-right">
+                        {fmtMoney(d.swap_usd, currency)}
+                      </td>
+                      <td
+                        className={`px-3 py-2 text-right font-semibold ${
+                          Number(d.net_pnl_usd) < 0
+                            ? "text-red-700"
+                            : "text-emerald-700"
+                        }`}
+                      >
+                        {fmtMoney(d.net_pnl_usd, currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {totalPages > 1 && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#475569]">
+                <span className="font-mono">
+                  Page {safePage} of {totalPages}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    className="rounded-md border border-[#DCE3F0] bg-[#FFFFFF] px-3 py-1.5 font-medium text-[#0A1633] transition-colors hover:bg-[#F5F7FB] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(totalPages, p + 1))
+                    }
+                    className="rounded-md border border-[#DCE3F0] bg-[#FFFFFF] px-3 py-1.5 font-medium text-[#0A1633] transition-colors hover:bg-[#F5F7FB] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </Section>
     </div>
