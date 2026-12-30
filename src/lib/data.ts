@@ -90,8 +90,8 @@ export interface Product {
   name: string;
   category: "Expert Advisor" | "Indicator";
   platform: "MT5" | "MT5";
-  winRate: string;
-  maxDD: string;
+  winRate?: string | null;
+  maxDD?: string | null;
   usdLifetime: number;
   usdMonthly: number;
   ngnLifetime: number;

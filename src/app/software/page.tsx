@@ -129,10 +129,19 @@ export default function ProductsPage() {
       if (dbProducts && dbProducts.length > 0) {
         setProducts(
           dbProducts.map((p) => {
-            const rawWin = p.win_rate != null ? String(p.win_rate) : "72.0";
-            const winRate = rawWin.endsWith("%") ? rawWin : `${rawWin}%`;
-            const rawDd = p.max_dd != null ? String(p.max_dd) : "4.5";
-            const maxDD = rawDd.endsWith("%") ? rawDd : `${rawDd}%`;
+            const rawWin = p.win_rate != null ? String(p.win_rate).trim() : "";
+            const winRate = rawWin
+              ? rawWin.endsWith("%")
+                ? rawWin
+                : `${rawWin}%`
+              : null;
+            const dbMaxDd = p.max_drawdown ?? p.max_dd;
+            const rawDd = dbMaxDd != null ? String(dbMaxDd).trim() : "";
+            const maxDD = rawDd
+              ? rawDd.endsWith("%")
+                ? rawDd
+                : `${rawDd}%`
+              : null;
 
             const ngnLifetime = Number(p.buy_price_ngn ?? p.ngn_lifetime ?? 0);
             const ngnMonthly = Number(p.rent_monthly_ngn ?? p.ngn_monthly ?? 0);
@@ -350,20 +359,26 @@ export default function ProductsPage() {
                       {product.summary}
                     </p>
 
-                    <div className="mt-5 flex items-center gap-6 border-t border-[#DCE3F0] pt-4">
-                      <div>
-                        <p className="text-xs text-[#475569]">Win Rate</p>
-                        <p className="font-mono text-sm font-semibold text-emerald-800">
-                          {product.winRate}
-                        </p>
+                    {(product.winRate || product.maxDD) && (
+                      <div className="mt-5 flex items-center gap-6 border-t border-[#DCE3F0] pt-4">
+                        {product.winRate && (
+                          <div>
+                            <p className="text-xs text-[#475569]">Win Rate</p>
+                            <p className="font-mono text-sm font-semibold text-emerald-800">
+                              {product.winRate}
+                            </p>
+                          </div>
+                        )}
+                        {product.maxDD && (
+                          <div>
+                            <p className="text-xs text-[#475569]">Max DD</p>
+                            <p className="font-mono text-sm font-semibold text-[#0A1633]">
+                              {product.maxDD}
+                            </p>
+                          </div>
+                        )}
                       </div>
-                      <div>
-                        <p className="text-xs text-[#475569]">Max DD</p>
-                        <p className="font-mono text-sm font-semibold text-[#0A1633]">
-                          {product.maxDD}
-                        </p>
-                      </div>
-                    </div>
+                    )}
                   </div>
 
                   <div className="mt-6 flex items-center justify-between border-t border-[#DCE3F0] pt-4">
