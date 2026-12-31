@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { X, CheckCircle2, ArrowRight } from "lucide-react";
+import { X, CheckCircle2, ArrowRight, Users } from "lucide-react";
 import { STRATEGIES, Strategy } from "@/lib/data";
 import { supabase } from "@/lib/supabase/client";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -152,7 +152,8 @@ export default function StrategiesPage() {
                 {strategy.name}
               </Link>
               <div className="mt-1.5">
-                <span className="inline-flex items-center rounded-full border border-[#DCE3F0] bg-[#F5F7FB] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#475569]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#1F5BFF] to-[#7C3AED] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+                  <Users className="h-3 w-3 shrink-0" aria-hidden="true" />
                   {formatCopiers(copierCounts[strategy.id] ?? 0)}
                 </span>
               </div>
@@ -246,7 +247,8 @@ export default function StrategiesPage() {
                     {strategy.name}
                   </Link>
                   <div className="mt-1">
-                    <span className="inline-flex items-center rounded-full border border-[#DCE3F0] bg-[#F5F7FB] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#475569]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#1F5BFF] to-[#7C3AED] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+                      <Users className="h-3 w-3 shrink-0" aria-hidden="true" />
                       {formatCopiers(copierCounts[strategy.id] ?? 0)}
                     </span>
                   </div>
