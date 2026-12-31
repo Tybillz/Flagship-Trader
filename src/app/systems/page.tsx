@@ -35,6 +35,29 @@ export default function StrategiesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [copierCounts, setCopierCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("strategies")
+      .select("id, copier_count")
+      .then(({ data }) => {
+        if (!active || !data) return;
+        const next: Record<string, number> = {};
+        for (const row of data) {
+          const n = Number(row.copier_count);
+          next[String(row.id)] = Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+        }
+        setCopierCounts(next);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const formatCopiers = (count: number) =>
+    count === 1 ? "1 copier" : `${count} copiers`;
 
   useEffect(() => {
     if (!selected) return;
@@ -128,6 +151,11 @@ export default function StrategiesPage() {
               >
                 {strategy.name}
               </Link>
+              <div className="mt-1.5">
+                <span className="inline-flex items-center rounded-full border border-[#DCE3F0] bg-[#F5F7FB] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#475569]">
+                  {formatCopiers(copierCounts[strategy.id] ?? 0)}
+                </span>
+              </div>
               <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                 {strategy.description}
               </p>
@@ -217,6 +245,11 @@ export default function StrategiesPage() {
                   >
                     {strategy.name}
                   </Link>
+                  <div className="mt-1">
+                    <span className="inline-flex items-center rounded-full border border-[#DCE3F0] bg-[#F5F7FB] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#475569]">
+                      {formatCopiers(copierCounts[strategy.id] ?? 0)}
+                    </span>
+                  </div>
                   <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#475569]">
                     {strategy.description}
                   </p>
