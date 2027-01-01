@@ -117,3 +117,19 @@ console.log("PASS:", {
   combinedDeposits,
   combinedWithdrawals,
 });
+
+// USC (cent) account test with withdrawal and redeposit
+const uscAccount = computeAccount([
+  { deal_type: "BALANCE", close_time: "2026-12-01T00:00:00Z", net_pnl_usd: 50000 },
+  { deal_type: "BUY", close_time: "2026-12-02T10:00:00Z", net_pnl_usd: 1500 },    // +3.00%
+  { deal_type: "BALANCE", close_time: "2026-12-03T00:00:00Z", net_pnl_usd: -40000 }, // withdrawal (0% P&L)
+  { deal_type: "BUY", close_time: "2026-12-04T10:00:00Z", net_pnl_usd: -575 },     // -5.00% of 11500
+  { deal_type: "BALANCE", close_time: "2026-12-05T00:00:00Z", net_pnl_usd: 40000 },  // redeposit (0% P&L)
+]);
+assert.equal(uscAccount.deposits, 90000);
+assert.equal(uscAccount.withdrawals, 40000);
+assert.equal(uscAccount.netPnl, 925);
+assert.equal(uscAccount.endingBalance, 50925);
+assert.equal(uscAccount.gainPct, -2.15); // (1.03 * 0.95 - 1) * 100 = -2.15%
+assert.equal(uscAccount.maxDd, 5.0);
+console.log("PASS USC:", uscAccount);

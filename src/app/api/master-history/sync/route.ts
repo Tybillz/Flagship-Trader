@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { STRATEGIES } from "@/lib/data";
+
+const VALID_STRATEGY_IDS = new Set(STRATEGIES.map((s) => s.id));
+const USC_STRATEGY_IDS = new Set([
+  "echobeat-multi-currency-aggregator",
+  "gold-volatility-accelerator",
+]);
 
 interface IncomingDeal {
   deal_ticket: number;
@@ -38,6 +45,12 @@ export async function POST(request: Request) {
     if (!strategyId) {
       return NextResponse.json(
         { error: "Missing required field: strategy_id" },
+        { status: 400 }
+      );
+    }
+    if (!VALID_STRATEGY_IDS.has(strategyId)) {
+      return NextResponse.json(
+        { error: `Unknown strategy_id: ${strategyId}` },
         { status: 400 }
       );
     }
@@ -130,8 +143,9 @@ export async function POST(request: Request) {
         String(s.account_mode ?? "DEMO").toUpperCase() === "LIVE"
           ? "LIVE"
           : "DEMO";
-      const accountCurrency =
-        typeof s.account_currency === "string" && s.account_currency.trim()
+      const accountCurrency = USC_STRATEGY_IDS.has(strategyId)
+        ? "USC"
+        : typeof s.account_currency === "string" && s.account_currency.trim()
           ? s.account_currency.trim().toUpperCase()
           : "USD";
       const balanceUsd = Number(s.balance_usd);

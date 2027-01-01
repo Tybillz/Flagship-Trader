@@ -318,7 +318,14 @@ export default function HomePage() {
                       key={s.id}
                       className="min-w-[180px] py-4 pr-6 text-base font-bold text-navy last:pr-0"
                     >
-                      {s.name}
+                      <div className="flex flex-col items-start gap-1.5">
+                        <span>{s.name}</span>
+                        {s.id === "gold-capital-shield" && (
+                          <span className="inline-flex items-center rounded-md border border-[#CBD5E1] bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
+                            Not yet trading
+                          </span>
+                        )}
+                      </div>
                     </th>
                   ))}
                 </tr>

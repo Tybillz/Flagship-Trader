@@ -54,6 +54,13 @@ export async function POST(req: Request) {
       );
     }
 
+    if (strategy_id.trim() === "gold-capital-shield") {
+      return NextResponse.json(
+        { error: "Gold Capital Shield is not yet trading." },
+        { status: 400 }
+      );
+    }
+
     if (typeof trading_password !== "string" || !trading_password.trim()) {
       return NextResponse.json(
         { error: "MT5 master (trading) password is required." },

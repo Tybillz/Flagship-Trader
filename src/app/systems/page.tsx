@@ -201,14 +201,20 @@ export default function StrategiesPage() {
               </dl>
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  variant="obsidian"
-                  className="px-4 py-2 text-xs"
-                  onClick={() => setSelected(strategy)}
-                >
-                  Copy Strategy
-                </Button>
+                {strategy.id === "gold-capital-shield" ? (
+                  <span className="inline-flex items-center rounded-md border border-[#CBD5E1] bg-[#F1F5F9] px-4 py-2 text-xs font-semibold text-[#475569]">
+                    Not yet trading
+                  </span>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="obsidian"
+                    className="px-4 py-2 text-xs"
+                    onClick={() => setSelected(strategy)}
+                  >
+                    Copy Strategy
+                  </Button>
+                )}
                 <Link
                   href={`/systems/${strategy.slug}`}
                   className="inline-flex items-center gap-1 text-xs font-medium text-[#1644C4] hover:text-[#0A1633] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"
@@ -276,14 +282,20 @@ export default function StrategiesPage() {
                 </td>
                 <td className="py-5 text-right">
                   <div className="flex flex-col items-end gap-2">
-                    <Button
-                      type="button"
-                      variant="obsidian"
-                      className="px-3.5 py-2 text-xs whitespace-nowrap"
-                      onClick={() => setSelected(strategy)}
-                    >
-                      Copy Strategy
-                    </Button>
+                    {strategy.id === "gold-capital-shield" ? (
+                      <span className="inline-flex items-center rounded-md border border-[#CBD5E1] bg-[#F1F5F9] px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-[#475569]">
+                        Not yet trading
+                      </span>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="obsidian"
+                        className="px-3.5 py-2 text-xs whitespace-nowrap"
+                        onClick={() => setSelected(strategy)}
+                      >
+                        Copy Strategy
+                      </Button>
+                    )}
                     <Link
                       href={`/systems/${strategy.slug}`}
                       className="inline-flex items-center gap-1 text-xs font-medium text-[#1644C4] hover:text-[#0A1633] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5BFF]"

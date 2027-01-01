@@ -115,13 +115,19 @@ export default function StrategyDetailClient({
 }: {
   strategy: Strategy;
 }) {
+  const isNotYetTrading = strategy.id === "gold-capital-shield";
   const [copied, setCopied] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!isNotYetTrading);
   const [history, setHistory] = useState<MasterHistoryResponse | null>(null);
   const [pageSize, setPageSize] = useState<number>(20);
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   useEffect(() => {
+    if (isNotYetTrading) {
+      setHistory(null);
+      setLoading(false);
+      return;
+    }
     let active = true;
     setLoading(true);
     fetch(`/api/master-history?strategy_id=${encodeURIComponent(strategy.id)}`)
@@ -138,7 +144,7 @@ export default function StrategyDetailClient({
     return () => {
       active = false;
     };
-  }, [strategy.id]);
+  }, [strategy.id, isNotYetTrading]);
 
   const handleShare = async () => {
     try {
@@ -217,10 +223,16 @@ export default function StrategyDetailClient({
         description={strategy.description}
         actions={
           <>
-            <ButtonLink href="/systems" variant="gold">
-              Start Copying
-              <ArrowUpRight className="h-4 w-4" />
-            </ButtonLink>
+            {isNotYetTrading ? (
+              <span className="inline-flex items-center rounded-md border border-[#CBD5E1] bg-[#F1F5F9] px-4 py-2.5 text-sm font-semibold text-[#475569]">
+                Not yet trading
+              </span>
+            ) : (
+              <ButtonLink href="/systems" variant="gold">
+                Start Copying
+                <ArrowUpRight className="h-4 w-4" />
+              </ButtonLink>
+            )}
             <Button type="button" variant="outlineDark" onClick={handleShare}>
               {copied ? (
                 <>
@@ -281,7 +293,11 @@ export default function StrategyDetailClient({
               </p>
             </div>
 
-            {loading ? (
+            {isNotYetTrading ? (
+              <div className="mt-6 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
+                Not yet trading. Performance data will appear here once live trading begins.
+              </div>
+            ) : loading ? (
               <p className="mt-6 text-sm text-[#475569]">Loading verified data…</p>
             ) : !hasData || !summary ? (
               <div className="mt-6 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
@@ -372,10 +388,16 @@ export default function StrategyDetailClient({
               does not hold client funds.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <ButtonLink href="/systems" variant="gold">
-                Configure &amp; Start Copying
-                <ArrowUpRight className="h-4 w-4" />
-              </ButtonLink>
+              {isNotYetTrading ? (
+                <span className="inline-flex items-center rounded-md border border-[#CBD5E1] bg-[#F1F5F9] px-4 py-2.5 text-sm font-semibold text-[#475569]">
+                  Not yet trading
+                </span>
+              ) : (
+                <ButtonLink href="/systems" variant="gold">
+                  Configure &amp; Start Copying
+                  <ArrowUpRight className="h-4 w-4" />
+                </ButtonLink>
+              )}
               <ButtonLink href="/member-area" variant="outline">
                 Member Area
               </ButtonLink>
@@ -389,7 +411,11 @@ export default function StrategyDetailClient({
         <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
           Equity growth curve
         </h2>
-        {!hasData || curve.length < 2 ? (
+        {isNotYetTrading ? (
+          <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
+            Not yet trading.
+          </div>
+        ) : !hasData || curve.length < 2 ? (
           <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
             No verified data yet.
           </div>
@@ -416,7 +442,11 @@ export default function StrategyDetailClient({
         <h2 className="text-2xl font-bold tracking-tight text-[#0A1633]">
           Daily P&amp;L
         </h2>
-        {!hasData || deals.length === 0 ? (
+        {isNotYetTrading ? (
+          <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
+            Not yet trading.
+          </div>
+        ) : !hasData || deals.length === 0 ? (
           <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
             No verified data yet.
           </div>
@@ -461,7 +491,11 @@ export default function StrategyDetailClient({
             </div>
           )}
         </div>
-        {!hasData || deals.length === 0 ? (
+        {isNotYetTrading ? (
+          <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
+            Not yet trading.
+          </div>
+        ) : !hasData || deals.length === 0 ? (
           <div className="mt-4 rounded-lg border border-[#DCE3F0] bg-[#F5F7FB] p-6 text-sm text-[#475569]">
             No verified data yet.
           </div>
