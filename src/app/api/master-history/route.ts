@@ -1,44 +1,10 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-
-function computeTimeWeightedGainPct(
-  snapshots: Array<{
-    snapshot_date: string;
-    equity_usd: number;
-    daily_cashflow_usd: number;
-  }>
-): { gainPct: number; curve: Array<{ date: string; equity: number; gain_pct: number }> } {
-  if (snapshots.length === 0) {
-    return { gainPct: 0, curve: [] };
-  }
-
-  let twr = 1.0;
-  const curve: Array<{ date: string; equity: number; gain_pct: number }> = [];
-
-  for (let i = 0; i < snapshots.length; i++) {
-    const cur = snapshots[i];
-    if (i > 0) {
-      const prevEquity = Number(snapshots[i - 1].equity_usd);
-      const curEquity = Number(cur.equity_usd);
-      const cashflow = Number(cur.daily_cashflow_usd ?? 0);
-      const base = prevEquity + (cashflow > 0 ? cashflow : 0);
-      if (base > 0) {
-        const subReturn = (curEquity - prevEquity - cashflow) / base;
-        twr *= 1 + subReturn;
-      }
-    }
-    curve.push({
-      date: cur.snapshot_date,
-      equity: Number(cur.equity_usd),
-      gain_pct: Math.round((twr - 1) * 10000) / 100,
-    });
-  }
-
-  return {
-    gainPct: Math.round((twr - 1) * 10000) / 100,
-    curve,
-  };
-}
+import {
+  computeCombinedPerformance,
+  type DealRecord,
+  type SnapshotRecord,
+} from "@/lib/master-history/performance";
 
 const PAGE_SIZE = 1000;
 
@@ -77,7 +43,7 @@ export async function GET(request: Request) {
         admin
           .from("master_account_daily_snapshots")
           .select(
-            "snapshot_date, account_mode, account_currency, balance_usd, equity_usd, floating_pnl_usd, peak_equity_usd, lowest_equity_usd, max_drawdown_pct, total_deposits_usd, total_withdrawals_usd, daily_cashflow_usd, updated_at"
+            "snapshot_date, account_key, broker, account_mode, account_currency, balance_usd, equity_usd, floating_pnl_usd, peak_equity_usd, lowest_equity_usd, max_drawdown_pct, total_deposits_usd, total_withdrawals_usd, daily_cashflow_usd, updated_at"
           )
           .eq("strategy_id", strategyId)
           .order("snapshot_date", { ascending: true })
@@ -87,7 +53,7 @@ export async function GET(request: Request) {
         admin
           .from("master_deals")
           .select(
-            "deal_ticket, position_id, deal_type, entry_type, symbol, volume, open_time, close_time, open_price, close_price, profit_usd, swap_usd, commission_usd, net_pnl_usd"
+            "deal_ticket, position_id, account_key, broker, deal_type, entry_type, symbol, volume, open_time, close_time, open_price, close_price, profit_usd, swap_usd, commission_usd, net_pnl_usd"
           )
           .eq("strategy_id", strategyId)
           .order("close_time", { ascending: false })
@@ -148,10 +114,6 @@ export async function GET(request: Request) {
     const grossLossAbs = Math.abs(
       losses.reduce((sum, d) => sum + Number(d.net_pnl_usd), 0)
     );
-    const netClosedPnl = closedTrades.reduce(
-      (sum, d) => sum + Number(d.net_pnl_usd),
-      0
-    );
 
     const winRatePct =
       closedTrades.length > 0
@@ -162,27 +124,36 @@ export async function GET(request: Request) {
         ? Math.round((grossProfit / grossLossAbs) * 100) / 100
         : null;
 
-    const depositsFromDeals = cashflows
-      .filter((d) => Number(d.net_pnl_usd) > 0)
-      .reduce((s, d) => s + Number(d.net_pnl_usd), 0);
-    const withdrawalsFromDeals = Math.abs(
-      cashflows
-        .filter((d) => Number(d.net_pnl_usd) < 0)
-        .reduce((s, d) => s + Number(d.net_pnl_usd), 0)
+    const combined = computeCombinedPerformance(
+      dealList as unknown as DealRecord[],
+      snapList as unknown as SnapshotRecord[]
     );
-
-    const { gainPct, curve } = computeTimeWeightedGainPct(
-      snapList.map((s) => ({
-        snapshot_date: String(s.snapshot_date),
-        equity_usd: Number(s.equity_usd),
-        daily_cashflow_usd: Number(s.daily_cashflow_usd ?? 0),
-      }))
-    );
-
-    const maxDrawdownPct = snapList.reduce(
-      (max, s) => Math.max(max, Number(s.max_drawdown_pct ?? 0)),
-      0
-    );
+    const gainPct = combined.gain_pct;
+    const curve = combined.curve.map(({ date, equity, gain_pct }) => ({
+      date,
+      equity,
+      gain_pct,
+    }));
+    const publicClosedTrades = closedTrades.map((d) => ({
+      deal_ticket: d.deal_ticket,
+      position_id: d.position_id,
+      deal_type: d.deal_type,
+      entry_type: d.entry_type,
+      symbol: d.symbol,
+      volume: d.volume,
+      open_time: d.open_time,
+      close_time: d.close_time,
+      open_price: d.open_price,
+      close_price: d.close_price,
+      profit_usd: d.profit_usd,
+      swap_usd: d.swap_usd,
+      commission_usd: d.commission_usd,
+      net_pnl_usd: d.net_pnl_usd,
+    }));
+    const maxDrawdownPct = combined.max_drawdown_pct;
+    const netClosedPnl = combined.net_closed_pnl_usd;
+    const depositsFromDeals = combined.total_deposits_usd;
+    const withdrawalsFromDeals = combined.total_withdrawals_usd;
 
     return NextResponse.json(
       {
@@ -199,12 +170,9 @@ export async function GET(request: Request) {
           gain_pct: gainPct,
           max_drawdown_pct: Math.round(maxDrawdownPct * 100) / 100,
           net_closed_pnl_usd: Math.round(netClosedPnl * 100) / 100,
-          total_deposits_usd: latest
-            ? Number(latest.total_deposits_usd ?? depositsFromDeals)
-            : Math.round(depositsFromDeals * 100) / 100,
-          total_withdrawals_usd: latest
-            ? Number(latest.total_withdrawals_usd ?? withdrawalsFromDeals)
-            : Math.round(withdrawalsFromDeals * 100) / 100,
+          total_deposits_usd: Math.round(depositsFromDeals * 100) / 100,
+          total_withdrawals_usd: Math.round(withdrawalsFromDeals * 100) / 100,
+          deposits_label: "All accounts combined",
           closed_trades_count: closedTrades.length,
           win_rate_pct: winRatePct,
           profit_factor: profitFactor,
@@ -215,7 +183,7 @@ export async function GET(request: Request) {
           balance_usd: Number(s.balance_usd),
           daily_cashflow_usd: Number(s.daily_cashflow_usd ?? 0),
         })),
-        deals: closedTrades,
+        deals: publicClosedTrades,
         opening_costs: openingCosts,
         cashflows: cashflowEvents,
       },

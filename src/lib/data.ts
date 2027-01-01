@@ -47,7 +47,7 @@ export const STRATEGIES: Strategy[] = [
     instruments: ["XAUUSD"],
     riskProfile: "Balanced",
     description:
-      "Session-aware XAUUSD execution balancing breakout entries with structured stop-losses and adaptive risk management.",
+      "Session-aware XAUUSD execution balancing breakout entries with structured stop-losses and adaptive risk management. This track record combines two trading accounts. The account changed on 14 and 30 December 2026.",
   },
   {
     id: "gold-volatility-accelerator",

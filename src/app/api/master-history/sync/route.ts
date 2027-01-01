@@ -42,6 +42,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const accountKey =
+      typeof body.account_key === "string" ? body.account_key.trim() : "";
+    if (!accountKey) {
+      return NextResponse.json(
+        { error: "Missing required field: account_key" },
+        { status: 400 }
+      );
+    }
+    const broker =
+      typeof body.broker === "string" && body.broker.trim()
+        ? body.broker.trim()
+        : null;
+
     const admin = getSupabaseAdmin();
     let dealsUpserted = 0;
 
@@ -56,6 +69,8 @@ export async function POST(request: Request) {
 
           return {
             strategy_id: strategyId,
+            account_key: accountKey,
+            broker,
             deal_ticket: Math.trunc(Number(d.deal_ticket)),
             position_id:
               d.position_id !== null && d.position_id !== undefined
@@ -92,7 +107,7 @@ export async function POST(request: Request) {
       if (rows.length > 0) {
         const { error: dealErr } = await admin
           .from("master_deals")
-          .upsert(rows, { onConflict: "strategy_id,deal_ticket" });
+          .upsert(rows, { onConflict: "strategy_id,account_key,deal_ticket" });
 
         if (dealErr) {
           return NextResponse.json(
@@ -134,6 +149,8 @@ export async function POST(request: Request) {
         .upsert(
           {
             strategy_id: strategyId,
+            account_key: accountKey,
+            broker,
             snapshot_date: snapshotDate,
             account_mode: accountMode,
             account_currency: accountCurrency,
@@ -148,7 +165,7 @@ export async function POST(request: Request) {
             daily_cashflow_usd: Math.round(Number(s.daily_cashflow_usd ?? 0) * 100) / 100,
             updated_at: new Date().toISOString(),
           },
-          { onConflict: "strategy_id,snapshot_date" }
+          { onConflict: "strategy_id,account_key,snapshot_date" }
         );
 
       if (snapErr) {
